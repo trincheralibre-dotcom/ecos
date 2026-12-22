@@ -89,7 +89,7 @@ function loop() {
  if (r < .25) { play('creak') }
  else if (r < .45) { play('steps'); if (Math.random() < .4) whisperText(T.steps) }
  else if (r < .62) { flicker(L0 === 2); play('cut'); if (!st.c2 && Math.random() < .5) whisperText(T.cut) }
- else if (r < .82) { play('whisper'); whisperText(W[L()][Math.random() * W.es.length | 0]); if (Math.random() < .3) E.voice?.('susurros', { over: true, vol: .45 }) }
+ else if (r < .82) { play('whisper'); whisperText(W[L()][Math.random() * W.es.length | 0]) }
  else if (L0 === 2 && apparition(key)) { play('sting'); flicker(false) }
  else play('heart', 4, .9 - k * .25);
 }

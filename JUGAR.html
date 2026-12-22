@@ -412,7 +412,7 @@ items:{seeds:'Semillas',magnet:'Imán',gear:'Engranaje',carta:'Carta de Aurora'}
 intro:'La puerta se cierra de golpe a tu espalda. La mansión Valcárcel lleva setenta años vacía… y aun así, oyes un tic-tac. Arrastra para mirar alrededor y toca los objetos para examinarlos.',
 d_hall_1890:'1890. Huele a cera y a flores frescas. Las velas tiemblan; alguien toca un vals en otra habitación.',
 d_hall_1955:'Nochebuena de 1955. Guirnaldas, risas lejanas y swing en la radio. El teléfono no deja de sonar.',
-d_hall_2025:'2025. Polvo, humedad y silencio. La casa lleva setenta años vacía. Pero se oye un tic-tac.',
+d_hall_2025:'Nochebuena de 2025. La mansión lleva setenta años abandonada: todo está cubierto de polvo. Y aun así… en algún lugar, algo hace tic-tac.',
 d_hall_2090:'2090. La casa es un museo dormido. Un pequeño robot flota junto a la puerta y te observa.',
 d_library_1890:'La biblioteca huele a cuero nuevo y a cera de vela. Sobre el escritorio, una carta recién escrita.',
 d_library_1955:'Lámpara cálida, sillón de terciopelo, la radio encendida. Entre los libros asoma una caja fuerte.',
@@ -471,7 +471,7 @@ items:{seeds:'Seeds',magnet:'Magnet',gear:'Gear',carta:'Aurora’s letter'},
 intro:'The door slams shut behind you. The Valcárcel mansion has stood empty for seventy years… and yet, you hear ticking. Drag to look around and tap things to examine them.',
 d_hall_1890:'1890. It smells of wax and fresh flowers. Candles flicker; someone plays a waltz in another room.',
 d_hall_1955:'Christmas Eve, 1955. Garlands, distant laughter and swing on the radio. The phone won’t stop ringing.',
-d_hall_2025:'2025. Dust, damp and silence. The house has been empty for seventy years. But something is ticking.',
+d_hall_2025:'Christmas Eve, 2025. The mansion has been abandoned for seventy years: everything is covered in dust. And yet… somewhere, something is ticking.',
 d_hall_2090:'2090. The house is a sleeping museum. A small robot floats by the door, watching you.',
 d_library_1890:'The library smells of new leather and candle wax. On the desk, a freshly written letter.',
 d_library_1955:'Warm lamp, velvet armchair, the radio on. A safe peeks out between the books.',
@@ -916,18 +916,31 @@ function sfx(k){if(!AC||!S.snd)return;const t=AC.currentTime,b=master;
 /* ---------- GAME ---------- */
 const WHO={robot_q:'eco',robot_ok:'eco',pw_ok:'eco',pw_bad:'eco',phone:'girl',boomPlay:'girl',boomDone:'girl',phone75:'woman'};
 let vList=[];try{const lv=()=>vList=speechSynthesis.getVoices();lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
-const VOSET=new Set(['carta','n_intro1','n_intro2','n_intro3','n_vibra','n_girl','n_basement','n_near','vhs','eco_hola','eco_quien','eco_aurora','eco_pista','eco_clave','eco_ok','eco_mal','eco_abajo','clara_tel','clara_cinta','mujer75','susurros']);
+const VOSET=new Set(['carta','n_intro1','n_intro2','n_intro3','n_vibra','n_girl','n_basement','n_near','vhs','eco_hola','eco_quien','eco_aurora','eco_pista','eco_clave','eco_ok','eco_mal','eco_abajo','clara_tel','clara_cinta','mujer75']);
 const VOK={vibra:'n_vibra',robot_q:'eco_clave',pw_ok:'eco_ok',pw_bad:'eco_mal',robot_ok:'eco_abajo',phone:'clara_tel'};
 let curA=null;
-function playVO(n,o={}){if(S.voice===false||!S.snd||ADS.busy)return;try{speechSynthesis.cancel()}catch(e){}if(curA&&!o.over){curA.pause()}const a=new Audio('vo/'+n+'.mp3');if(!o.over)curA=a;a.volume=o.vol??1;
+function stopNarration(){try{speechSynthesis.cancel()}catch(e){}const a=curA;curA=null;if(a){try{a.pause()}catch(e){}if(AC&&master&&!ADS.busy)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.12)}}
+function playVO(n,o={}){
+ if(S.voice===false||!S.snd||ADS.busy)return;
+ if(!o.over)stopNarration();else try{speechSynthesis.cancel()}catch(e){}
+ const a=new Audio('vo/'+n+'.mp3');if(!o.over)curA=a;a.volume=o.vol??1;
+ const finish=()=>{if(curA===a){curA=null;if(AC&&master&&!ADS.busy)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.6)}};
+ a.onended=finish;a.onerror=finish;
  if(AC){try{const src=AC.createMediaElementSource(a);let out=src;if(n.startsWith('eco')){const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=2400;pk.gain.value=6;const d=AC.createDelay();d.delayTime.value=.011;const fb=AC.createGain();fb.gain.value=.38;src.connect(pk);pk.connect(d);d.connect(fb);fb.connect(d);const mix=AC.createGain();pk.connect(mix);d.connect(mix);out=mix}out.connect(AC.destination);
-  if(master&&S.snd){master.gain.setTargetAtTime(.3,AC.currentTime,.2);a.onended=()=>master.gain.setTargetAtTime(.8,AC.currentTime,.6)}}catch(e){}}
- a.play().catch(()=>{})}
-function speak(txt,who='nar',key){if(S.voice===false||!S.snd||ADS.busy||!txt)return;if(S.lang==='es'&&key&&VOSET.has(key)){playVO(key);return}if(curA){curA.pause();curA=null}try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/[«»“”"—]/g,' ').replace(/\s+/g,' '));const lg=S.lang==='es'?'es':'en';u.lang=lg==='es'?'es-ES':'en-GB';
- const vs=vList.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lg));const pick=re=>vs.find(v=>re.test(v.name));
- const P={nar:[.92,.88],eco:[1.08,1.55],girl:[1.02,1.6],woman:[.9,1.2]}[who]||[.95,.95];u.rate=P[0];u.pitch=P[1];
- u.voice=(who==='nar'?pick(/Jorge|Diego|Daniel|Arthur|Male|Pablo|Enrique|Google/i):who==='eco'?pick(/Google|Samantha|Monica|Paulina/i):pick(/Monica|Paulina|Marisol|Samantha|Female|Lucia|Elvira/i))||vs[0]||null;u.volume=.95;sy.speak(u)}catch(e){}}
-function say(k,raw,who,key){const el=$('say');el.textContent=raw?k:t(k);speak(el.textContent,who||(raw?'nar':WHO[k]||'nar'),raw?key:(VOK[k]||k));el.classList.remove('new');void el.offsetWidth;el.classList.add('new')}
+ if(master&&S.snd&&!o.over)master.gain.setTargetAtTime(.32,AC.currentTime,.2)}catch(e){}}
+ a.play().catch(finish)
+}
+function speak(txt,who='nar',key){
+ if(S.voice===false||!S.snd||ADS.busy||!txt)return;
+ if(S.lang==='es'&&key&&VOSET.has(key)){playVO(key);return}
+ stopNarration();
+ // Recorded voices are the default. System TTS is an explicit accessibility option.
+ if(!S.systemVoice)return;
+ try{const sy=speechSynthesis,u=new SpeechSynthesisUtterance(String(txt).replace(/[«»“”"—]/g,' ').replace(/\s+/g,' '));const lg=S.lang==='es'?'es':'en';u.lang=lg==='es'?'es-ES':'en-GB';const vs=vList.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lg));const pick=re=>vs.find(v=>re.test(v.name));
+ const P={nar:[.94,.97],eco:[1.02,1.05],girl:[.98,1.07],woman:[.94,1]}[who]||[.95,1];u.rate=P[0];u.pitch=P[1];
+ u.voice=(who==='nar'?pick(/Jorge|Diego|Daniel|Arthur|Male|Pablo|Enrique/i):pick(/Monica|Paulina|Marisol|Samantha|Female|Lucia|Elvira/i))||vs[0]||null;u.volume=.85;sy.speak(u)}catch(e){}
+}
+function say(k,raw,who,key,silent=false){const el=$('say');el.textContent=raw?k:t(k);if(!silent)speak(el.textContent,who||(raw?'nar':WHO[k]||'nar'),raw?key:(VOK[k]||k));el.classList.remove('new');void el.offsetWidth;el.classList.add('new')}
 const emit=(t,d={})=>{try{document.dispatchEvent(new CustomEvent('ecos',{detail:{t,...d}}))}catch(e){}};
 const has=i=>S.inv.includes(i),add=i=>{if(!has(i)){S.inv.push(i);emit('item',{i})}},del=i=>S.inv=S.inv.filter(x=>x!==i);
 function unlock(y){emit('unlock',{y});if(!S.eras.includes(y))S.eras.push(y);sfx('get');setTimeout(()=>{const b=document.querySelector(`#watch [data-e="${y}"]`);b?.animate([{transform:'scale(1.25)',boxShadow:'0 0 30px #fff'},{transform:'scale(1)'}],{duration:900})},60)}
@@ -971,7 +984,7 @@ function radioDial(){let fq=88,lastS=0,girl=false,bol=null,bg=null;try{initAudio
  const upd=()=>{fq=+$('rD').value/10;$('rF').textContent=fq.toFixed(1);$('rN').style.left=((fq-88)/20*100)+'%';const now=performance.now();
   if(bg)bg.gain.setTargetAtTime(Math.max(0,1-Math.abs(fq-95.5)/.7)*.9,AC.currentTime,.05);
   if(Math.abs(fq-95.5)<.35){$('rT').textContent=xt('r_xmas');$('rT').className='small on'}
-  else if(Math.abs(fq-103.1)<.25){$('rT').textContent=xt('r_girl');$('rT').className='small on girl';if(!girl){girl=true;S.lang==='es'&&playVO('susurros');buzz([20,60,20])}}
+  else if(Math.abs(fq-103.1)<.25){$('rT').textContent=xt('r_girl');$('rT').className='small on girl';if(!girl){girl=true;sfx('static');buzz([20,60,20])}}
   else{$('rT').textContent=xt('r_static');$('rT').className='small';if(now-lastS>220){lastS=now;sfx('static')}}};
  $('rD').oninput=upd;$('dlg').querySelector('[data-x]').addEventListener('click',stopR);const mo=new MutationObserver(()=>{if($('dlg').hidden){stopR();mo.disconnect()}});mo.observe($('dlg'),{attributes:true})}
 function ecoTalk(){const E2=t('eco'),f=S.f;const menu=(txt,vk)=>{speak(txt.replace(/<[^>]+>/g,' '),'eco',vk);dlg(`<div style="display:flex;gap:14px;align-items:flex-start"><svg viewBox="0 0 60 60" width="56" height="56" style="flex:none"><circle cx="30" cy="32" r="24" fill="#eef1fb"/><rect x="12" y="24" width="36" height="14" rx="7" fill="#071028"/><circle cx="30" cy="31" r="5" fill="#3cf2ff"/><path d="M30 8v-6" stroke="#9aa6c8" stroke-width="3"/><circle cx="30" cy="3" r="3" fill="#ff3da8"/></svg><p style="margin:0">${txt}</p></div>${[['ai',S.lang==='es'?'💬 Escríbele lo que quieras':'💬 Write anything to ECO'],['w',E2.bWho],['c',E2.bClue],...(f.basement?[]:[['d',E2.bDoor]]),['x',E2.bBye]].map(([k,l])=>`<button class="ch" data-eco="${k}">${l}</button>`).join('')}`);
@@ -985,14 +998,14 @@ function missionHTML(){const m=MI[S.lang],f=S.f;let nextShown=false;return `<div
 function mission(first){dlg(`<p><b>${MI[S.lang].t}</b></p>${missionHTML()}<div class="row"><button class="btn" data-x>${first?MI[S.lang].go:t('close')}</button></div>`);sfx('motif')}
 function journal(){if(window.C2?.on){C2.journal();return}const J=t('J'),done=Object.keys(J).filter(k=>S.f[k]);
  dlg(`<p><b>${MI[S.lang].t}</b></p>${missionHTML()}<p><b>${t('jTitle')}</b></p><div style="display:grid;gap:8px;max-height:40vh;overflow:auto">${done.length?done.map(k=>`<div style="padding:10px 12px;border-radius:10px;background:#ffffff10;border-left:3px solid var(--acc)">${J[k]}</div>`).join(''):`<span class="small">${t('jEmpty')}</span>`}</div><p class="small" style="margin-top:12px">${t('jLeft',Object.keys(J).length-done.length)}</p><div class="row"><button class="btn" data-x>${t('close')}</button></div>`)}
-function settings(){const draw=()=>dlg(`<p><b>${t('set')}</b></p>${[['fear',t('fear'+(S.fear??2))],['snd',t(S.snd?'snd1':'snd0')],['voz',t(S.voice===false?'voz0':'voz1')],['mark',t(marks?'mark1':'mark0')],['soft',t(S.soft?'soft1':'soft0')],['stream',S.lang==='es'?(S.stream?'Modo streamer: sí':'Modo streamer: no'):(S.stream?'Streamer mode: on':'Streamer mode: off')],['guide',S.lang==='es'?(S.guide===false?'Ayudas visuales: no':'Ayudas visuales: sí'):(S.guide===false?'Visual help: off':'Visual help: on')],['lang',t('langB')]].map(([k,l])=>`<button class="ch" data-st="${k}">${l}</button>`).join('')}<div class="row"><button class="btn" data-x>${t('close')}</button></div>`)&&0;
- draw();const bindS=()=>$('dlg').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;if(k==='snd')$('bSnd').click();if(k==='mark')$('bMark').click();if(k==='soft'){S.soft=!S.soft;save()}if(k==='stream'){S.stream=!S.stream;document.body.classList.toggle('stream',!!S.stream);save()}if(k==='guide'){S.guide=S.guide===false;save();guide()}if(k==='fear'){S.fear=((S.fear??2)+2)%3;save()}if(k==='voz'){S.voice=S.voice===false;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}save()}if(k==='lang')$('bLang').click();draw();bindS()});bindS()}
+function settings(){const draw=()=>dlg(`<p><b>${t('set')}</b></p>${[['fear',t('fear'+(S.fear??2))],['snd',t(S.snd?'snd1':'snd0')],['voz',t(S.voice===false?'voz0':'voz1')],['systemVoice',S.lang==='es'?(S.systemVoice?'Narración adicional (voz del sistema): sí':'Narración adicional (voz del sistema): no'):(S.systemVoice?'Additional system narration: on':'Additional system narration: off')],['mark',t(marks?'mark1':'mark0')],['soft',t(S.soft?'soft1':'soft0')],['stream',S.lang==='es'?(S.stream?'Modo streamer: sí':'Modo streamer: no'):(S.stream?'Streamer mode: on':'Streamer mode: off')],['guide',S.lang==='es'?(S.guide===false?'Ayudas visuales: no':'Ayudas visuales: sí'):(S.guide===false?'Visual help: off':'Visual help: on')],['lang',t('langB')]].map(([k,l])=>`<button class="ch" data-st="${k}">${l}</button>`).join('')}<div class="row"><button class="btn" data-x>${t('close')}</button></div>`)&&0;
+ draw();const bindS=()=>$('dlg').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;if(k==='snd')$('bSnd').click();if(k==='mark')$('bMark').click();if(k==='soft'){S.soft=!S.soft;save()}if(k==='stream'){S.stream=!S.stream;document.body.classList.toggle('stream',!!S.stream);save()}if(k==='guide'){S.guide=S.guide===false;save();guide()}if(k==='fear'){S.fear=((S.fear??2)+2)%3;save()}if(k==='voz'){S.voice=S.voice===false;if(!S.voice)stopNarration();save()}if(k==='systemVoice'){S.systemVoice=!S.systemVoice;stopNarration();save()}if(k==='lang')$('bLang').click();draw();bindS()});bindS()}
 function ask(kind){const pw=kind==='pw';dlg(`<p>${t(pw?'robot_q':'safe_q')}</p><form id="cf"><input id="code" autocomplete="off" ${pw?'maxlength="12"':'inputmode="numeric" maxlength="3"'} aria-label="code"><div class="row"><button type="button" class="btn ghost" data-x>${t('cancel')}</button><button class="btn">${t('ok')}</button></div></form>`);
  setTimeout(()=>$('code')?.focus(),50);$('cf').onsubmit=ev=>{ev.preventDefault();const v=$('code').value.trim().toUpperCase();closeD();
   if(pw){if(v==='AURORA'){S.f.basement=1;sfx('open');say('pw_ok')}else{sfx('bad');say('pw_bad')}}
   else{if(v==='314'){S.f.blue=1;unlock('2090');say('safe_ok')}else{sfx('bad');say('safe_bad')}}render()}}
 function dlg(h){$('dlg').innerHTML=`<div class="box">${h}</div>`;$('dlg').hidden=false;$('dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=closeD)}
-function closeD(){if($('dlg').querySelector('.vhs-deck,.phone-closeup')){try{curA?.pause();curA=null}catch(e){}}$('dlg').hidden=true;try{speechSynthesis.cancel()}catch(e){}}
+function closeD(){if($('dlg').querySelector('.vhs-deck,.phone-closeup'))stopNarration();$('dlg').hidden=true;try{speechSynthesis.cancel()}catch(e){}}
 function hintIdx(){const f=S.f;if(!f.watch)return 0;if(!f.seeds)return 1;if(!f.planted)return 2;if(!f.amber)return 3;if(!f.blue)return f.diary?5:4;if(!f.magnet)return 6;if(!f.gear)return 7;if(!f.basement)return 8;return 9}
 function hint(){if(window.C2?.on){C2.hint();return}const show=()=>{dlg(`<p>${t('hints')[hintIdx()]}</p><div class="row"><button class="btn" data-x>${t('close')}</button></div>`)};
  dlg(`<p>${t('needCoin')}</p><div class="row"><button class="btn" id="bUse" ${S.coins<1?'disabled':''}>${t('useCoin')}</button><button class="btn ghost" id="bFree">${S.lang==='es'?'Pista gratis':'Free hint'}</button><button class="btn ghost" data-x>${t('close')}</button></div>`);
@@ -1296,13 +1309,13 @@ function ringPhone(n=3){if(!AC||!S.snd)return;for(let r=0;r<n;r++){const t0=AC.c
 function slam(){if(!AC||!S.snd)return;const t=AC.currentTime;hit(t,{g:.9,r:.9,type:'lowpass',fq:420,b:master});tone(48,t,{g:.6,r:.8,b:master,type:'triangle'});const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');buzz([80,40,120])}
 function mansionPrologue(){
  const es=S.lang==='es',initial=S;
- const m=mgOpen('mg mansion-prologue',`<div class="mansion-establish"></div><div class="mansion-rain"></div><div class="mansion-intro-copy"><p class="mansion-kicker">${es?'24 DICIEMBRE 2025 · 23:31':'24 DECEMBER 2025 · 23:31'}</p><h2>${es?'La última Nochebuena':'The last Christmas Eve'}</h2><p>${es?'La casa lleva setenta años vacía. Esta noche, alguien ha encendido una luz.':'The house has been empty for seventy years. Tonight, someone has turned on a light.'}</p><div class="mansion-letter"><span>${es?'Una carta sin remitente':'A letter with no return address'}</span><p>${es?'«Si has vuelto, es porque todavía puedes salvarnos. A las 23:55 todo empieza otra vez. Por favor, no me olvides.»':'“If you have returned, you can still save us. At 11:55 PM it all starts again. Please, don’t forget me.”'} <em>— A.</em></p></div><div class="mansion-actions"><button class="btn" id="mEnter">${es?'Entrar en la mansión':'Enter the mansion'}</button><button class="btn ghost" id="mSkip">${es?'Saltar introducción':'Skip intro'}</button></div></div>`);
- speak(es?'La casa lleva setenta años vacía. Esta noche, alguien ha encendido una luz.':'The house has been empty for seventy years. Tonight, someone has turned on a light.');
- const enter=()=>{if(S!==initial)return;S.introSeen=true;S.tut=Object.assign(S.tut||{},{tap:1,watch:1,nav:1,obj:1,hint:1});cq=cq.filter(([k])=>!['tap','watch','nav','obj','hint'].includes(k));mgClose();save();coldOpen()};
+ const m=mgOpen('mg mansion-prologue',`<div class="mansion-establish"></div><div class="mansion-rain"></div><div class="mansion-intro-copy"><p class="mansion-kicker">${es?'24 DICIEMBRE 2025 · 23:31':'24 DECEMBER 2025 · 23:31'}</p><h2>${es?'La última Nochebuena':'The last Christmas Eve'}</h2><p>${es?'Nadie vive aquí desde la Nochebuena de 1955. Esa noche, un incendio. La familia desapareció. Solo quedó el gran reloj del sótano, parado a las 23:55.':'Nobody has lived here since Christmas Eve 1955. That night, a fire. The family vanished. Only the great clock in the basement remained, stopped at 11:55.'}</p><div class="mansion-letter"><span>${es?'Una carta sin remitente':'A letter with no return address'}</span><p>${es?'«Si has vuelto, es porque todavía puedes salvarnos. A las 23:55 todo empieza otra vez. Por favor, no me olvides.»':'“If you have returned, you can still save us. At 11:55 PM it all starts again. Please, don’t forget me.”'} <em>— A.</em></p></div><div class="mansion-actions"><button class="btn" id="mEnter">${es?'Entrar en la mansión':'Enter the mansion'}</button><button class="btn ghost" id="mSkip">${es?'Saltar introducción':'Skip intro'}</button></div></div>`);
+ if(es)playVO('n_intro2');else stopNarration();
+ const enter=()=>{if(S!==initial)return;stopNarration();S.introSeen=true;S.tut=Object.assign(S.tut||{},{tap:1,watch:1,nav:1,obj:1,hint:1});cq=cq.filter(([k])=>!['tap','watch','nav','obj','hint'].includes(k));mgClose();save();coldOpen()};
  m.querySelector('#mEnter').onclick=enter;m.querySelector('#mSkip').onclick=enter;
 }
 function coldOpen(){S.cold=1;S.coldStarted=Date.now();slam();
- say(S.lang==='es'?'Un tic-tac rompe el silencio. En una casa abandonada, el reloj de bolsillo de la mesa sigue latiendo. Tócalo.':'A ticking sound breaks the silence. In an abandoned house, the pocket watch on the table is still beating. Touch it.',true,'girl');
+ say(S.lang==='es'?'Un tic-tac rompe el silencio. En una casa abandonada, el reloj de bolsillo de la mesa sigue latiendo. Tócalo.':'A ticking sound breaks the silence. In an abandoned house, the pocket watch on the table is still beating. Touch it.',true,'girl',undefined,true);
  guide();}
 function portalScene(){
  const es=S.lang==='es',m=mgOpen('mg time-portal',`<div class="portal-stage"><div class="portal-old"></div><div class="portal-new"></div><i class="portal-edge"></i><div class="portal-years"><b>1890</b><b>2025</b></div></div><div class="portal-content"><p class="mansion-kicker">${es?'PRIMERA FISURA TEMPORAL':'FIRST TEMPORAL RIFT'}</p><h2>${es?'La casa recuerda':'The house remembers'}</h2><p>${es?'El polvo se convierte en luz. Desliza para descubrir lo que la casa fue hace 135 años.':'Dust turns to light. Slide to discover what the house was 135 years ago.'}</p><label class="sr-only" for="portalRange">${es?'Mezclar años':'Blend eras'}</label><input id="portalRange" type="range" min="0" max="100" value="48"><button class="btn" id="portalGo">${es?'Cruzar a 1890':'Cross into 1890'}</button><button class="btn ghost" id="portalLater">${es?'Viajar más tarde':'Travel later'}</button></div>`);
@@ -1470,28 +1483,28 @@ $('inv').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(
 $('navs').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('watch').addEventListener('click',ev=>{if(window.C2?.on)return;const b=ev.target.closest('[data-e]');if(b&&!b.disabled)jump(b.dataset.e)});
 $('bHint').onclick=hint;$('bCoins').onclick=hint;$('bJour').onclick=journal;$('bSet').onclick=settings;
-$('bSnd').onclick=()=>{S.snd=!S.snd;initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
+$('bSnd').onclick=()=>{S.snd=!S.snd;if(!S.snd)stopNarration();initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
 const lang=()=>{S.lang=S.lang==='es'?'en':'es';if(window.C2?.on){ui();C2.refresh();return}render();if(S.on)desc()};$('bLang').onclick=lang;$('bLang2').onclick=lang;
-const GV=6;
+const GV=7;
 function beginMansion(restart=false){
  if(window.C2?.on){C2.stop();lastKey=''}ADS.start();initAudio();
- if(restart){const settings={lang:S.lang,snd:S.snd,voice:S.voice,soft:S.soft,fear:S.fear,guide:S.guide,stream:S.stream};S=Object.assign(fresh(),settings);sel=null;cq=[];cOn=false;$('coach').hidden=true;S.t0=Date.now()}
+ if(restart){const settings={lang:S.lang,snd:S.snd,voice:S.voice,systemVoice:S.systemVoice,soft:S.soft,fear:S.fear,guide:S.guide,stream:S.stream};S=Object.assign(fresh(),settings);sel=null;cq=[];cOn=false;$('coach').hidden=true;S.t0=Date.now()}
  S.gv=GV;S.on=1;S.t0||=Date.now();$('title').hidden=true;render();
  if(!S.f.watch&&!S.introSeen)mansionPrologue();else if(S.f.watch&&!S.f.card)portalScene();else desc();
 }
 $('bPlay').onclick=()=>beginMansion(false);$('bTrial').onclick=()=>christmasDrama(true);$('bTV80').onclick=()=>tv80(true);
 $('bNew').onclick=()=>{const es=S.lang==='es';dlg(`<p>${es?'¿Empezar una nueva partida de la mansión? Tu partida de los veranos no cambia.':'Start a new mansion game? Your summers save will not change.'}</p><div class="row"><button id="restartMansion" class="btn">${es?'Empezar':'Start'}</button><button class="btn ghost" data-x>${t('cancel')}</button></div>`);$('restartMansion').onclick=()=>{closeD();beginMansion(true)}};
 $('dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeD()});
-$('bMenu').onclick=()=>{ADS.stop();save();try{speechSynthesis.cancel();curA?.pause()}catch(e){}$('title').hidden=false};
+$('bMenu').onclick=()=>{ADS.stop();save();stopNarration();$('title').hidden=false};
 $('bC2').onclick=()=>{$('title').hidden=true;initAudio();window.C2?.start();ADS.start()};
 $('bMark').onclick=()=>{marks=!marks;document.body.classList.toggle('marks',marks);G?.traverse(o=>{if(o.userData.mark)o.visible=marks});ui()};
-window.ECOS={tv80:(onSignal)=>tv80(false,onSignal),pauseVoice:()=>{try{speechSynthesis.pause();curA?.pause()}catch(e){}},resumeVoice:()=>{try{speechSynthesis.resume();curA?.play().catch(()=>{})}catch(e){}},stopVoice:()=>{try{speechSynthesis.cancel();curA?.pause();curA=null}catch(e){}},emit,get S(){return S},act:id=>act(id),ads:ADS,refresh:()=>{if(S&&!window.C2?.on){lastKey='';render()}},ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd||ADS.busy,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden||!$('mg').hidden||!$('coach').hidden||ADS.busy||!!document.querySelector('#xh:not([hidden])'),fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
+window.ECOS={tv80:(onSignal)=>tv80(false,onSignal),pauseVoice:()=>{try{speechSynthesis.pause();curA?.pause()}catch(e){}},resumeVoice:()=>{try{speechSynthesis.resume();curA?.play().catch(()=>{})}catch(e){}},stopVoice:stopNarration,emit,get S(){return S},act:id=>act(id),ads:ADS,refresh:()=>{if(S&&!window.C2?.on){lastKey='';render()}},ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd||ADS.busy,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden||!$('mg').hidden||!$('coach').hidden||ADS.busy||!!document.querySelector('#xh:not([hidden])'),fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeD()});
 
 function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}catch(e){}
  let sv=d&&d.era?d:null;if(!sv)try{sv=JSON.parse(localStorage.getItem('ecos-save'))}catch(e){}
  S=sv&&sv.era?Object.assign(fresh(),sv):(S=null,fresh());if(!sv&&navigator.language&&!navigator.language.startsWith('es'))S.lang='en';
- window.claude?.hot?.snapshot?.(()=>S);render();say('intro');
+ window.claude?.hot?.snapshot?.(()=>S);render();say('intro',false,undefined,undefined,true);
  Promise.race([Promise.all(['60px "IM Fell English"','54px Orbitron','46px Inter'].map(q=>document.fonts.load(q))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{rdy=true;lastKey='';render()})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
@@ -2121,7 +2134,7 @@ function loop() {
  if (r < .25) { play('creak') }
  else if (r < .45) { play('steps'); if (Math.random() < .4) whisperText(T.steps) }
  else if (r < .62) { flicker(L0 === 2); play('cut'); if (!st.c2 && Math.random() < .5) whisperText(T.cut) }
- else if (r < .82) { play('whisper'); whisperText(W[L()][Math.random() * W.es.length | 0]); if (Math.random() < .3) E.voice?.('susurros', { over: true, vol: .45 }) }
+ else if (r < .82) { play('whisper'); whisperText(W[L()][Math.random() * W.es.length | 0]) }
  else if (L0 === 2 && apparition(key)) { play('sting'); flicker(false) }
  else play('heart', 4, .9 - k * .25);
 }
