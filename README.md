@@ -40,3 +40,6 @@ Esta versión integra la compañera Clara del capítulo 1 con nuevas conversacio
 
 ## V4 · La última Nochebuena
 Nueva apertura cinematográfica de la mansión, dos imágenes originales (fachada y reloj de bolsillo), cuerda accesible por gesto o botón, fisura temporal manipulable, fotografía imposible de 1955, caja fuerte con rueda y entrada directa, recuerdos fotográficos. Reiniciar la mansión no borra el capítulo de los veranos. Se mantienen los puzles y finales originales; esta es la primera fase de renovación, no una reconstrucción de todas las salas.
+
+## V5 · Decisiones y consecuencias
+Nochebuena interactiva (1955): escuchar a Aurora, huir o rescatar al niño. Hay desenlaces de rescate, supervivencia con pérdida y muerte ficticia con recuerdos y punto de control. El resultado cambia el archivo de 1985 visto desde 2025 y puede habilitar el cuarto final junto a tres Ecos. La prueba del menú no modifica la partida ni muestra anuncios; el capítulo completo conserva su progresión.

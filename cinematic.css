@@ -231,3 +231,35 @@ body.p1 #say{border-left-color:#c49c64;color:#f3e7d8}
 #dlg .m-safe .wh button{width:100%;min-height:32px}
 #safeFeedback{color:#e6d5aa;min-height:2em}
 @media(prefers-reduced-motion:reduce){#mg.mansion-echo .eBg{animation:none}}
+/* V5 — interactive cinematic decisions */
+#title #bTrial{color:#f5d8a8;border:1px solid #d5ab775c;background:#211b16e8;padding:8px 13px;border-radius:8px;font-size:12px}
+#mDrama{position:absolute;z-index:9;left:50%;bottom:18px;transform:translateX(-50%);border:1px solid #e6c18a96;border-radius:8px;color:#fae3ba;background:#1b1411eb;padding:11px 20px;font:600 13px Inter,sans-serif;box-shadow:0 6px 24px #0009;max-width:70%;cursor:pointer}
+#mDrama[hidden],body:not(.p1) #mDrama{display:none!important}
+#mg.mansion-drama{position:fixed;inset:0;box-sizing:border-box;isolation:isolate;z-index:180;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(16px,4vw,48px);background:#08090b;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:20px;text-align:left}
+#mg.mansion-drama[hidden]{display:none}
+#mg .drama-bg{position:absolute;inset:0;z-index:-3;background-size:cover;background-position:center;animation:dramaZoom 12s ease-out both}
+@keyframes dramaZoom{from{transform:scale(1.015)}to{transform:scale(1.045)}}
+#mg .drama-vignette{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#090a0ae8 0,#090a0a9c 33%,transparent 77%),linear-gradient(0deg,#08090ae8,transparent 58%);pointer-events:none}
+#mg .drama-top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:16px}
+#mg .drama-top span{font:600 14px Inter,sans-serif;letter-spacing:.12em;color:#e8c38b}
+#mg .drama-top .btn{min-height:44px;background:#100e0cb8;color:#f5e3c9;border:1px solid #f5e3c947;border-radius:8px;padding:8px 15px}
+#mg .drama-panel{width:min(490px,100%);box-sizing:border-box;margin-bottom:clamp(8px,2vh,28px);padding:22px;border-radius:13px;border:1px solid #e4c28c3d;background:#0d0e10be;box-shadow:0 15px 70px #0007;backdrop-filter:blur(8px)}
+#mg .drama-panel h2{text-align:left;font-size:clamp(29px,4.7vw,50px);margin:10px 0 17px}
+#mg .drama-line{font:400 clamp(16px,1.6vw,19px)/1.55 Georgia,serif;color:#f4e3cc;margin:0 0 22px}
+#mg .drama-choices{display:grid;gap:9px}
+#mg .drama-choice{color:#f8e6cc;background:#25211ee8;border:1px solid #e2b97a5c;min-height:49px;white-space:normal;text-align:left;font:600 14px/1.35 Inter,sans-serif;padding:13px 15px;border-radius:8px}
+#mg .drama-choice:hover,#mg .drama-choice:focus-visible{background:#e2c195;color:#211307}
+#mg .drama-note{font:500 11px Inter,sans-serif;color:#cdb99f;margin-bottom:0}
+#mg.mansion-drama.danger .drama-vignette{background:linear-gradient(90deg,#150806ec,#2e0e0a67,transparent),linear-gradient(0deg,#210b08df,transparent 70%)}
+#mg.mansion-drama.lost .drama-bg{filter:grayscale(.95) brightness(.42)}
+#mg.mansion-drama.lost .drama-panel{border-color:#b65d50a0}
+#mg.mansion-drama.life1 .drama-bg,#mg.mansion-drama.life2 .drama-bg,#mg.mansion-drama.life3 .drama-bg{filter:sepia(.25)}
+#mg.mansion-drama.rescue .drama-panel{border-color:#f8cb7d9c}
+@media(max-width:680px){#mg.mansion-drama{padding:12px;gap:22px}#mg .drama-bg{background-position:66% center}#mg .drama-vignette{background:linear-gradient(0deg,#08090bf5 10%,#08090baa 42%,transparent 88%)}#mg .drama-panel{padding:16px;margin:0;width:100%}#mg .drama-panel h2{margin:8px 0;font-size:clamp(25px,7vw,38px)}#mg .drama-line{margin:0 0 12px;font-size:16px;line-height:1.45}#mg .drama-choice{padding:10px 13px}#mDrama{bottom:8px;max-width:85%;font-size:12px}}
+@media(prefers-reduced-motion:reduce){#mg .drama-bg{animation:none}}
+body.c2on #mDrama{display:none!important}
+#mg.mansion-drama.consequence.empty .drama-bg{filter:grayscale(.7) brightness(.65)}
+#mg.mansion-drama.danger .drama-bg{filter:brightness(.52) sepia(.25) saturate(.8)}
+#mg.mansion-drama.danger::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 86% 60%,#fb852653,transparent 58%),radial-gradient(ellipse at 65% 24%,#d1c5ba33,transparent 44%);animation:smokeDrift 4s ease-in-out infinite alternate}
+@keyframes smokeDrift{from{opacity:.5;transform:translateY(2%)}to{opacity:.85;transform:translateY(-2%)}}
+@media(prefers-reduced-motion:reduce){#mg.mansion-drama.danger::after{animation:none}}
