@@ -1338,9 +1338,9 @@ function tv80(preview=false,onSignal){
  retroMusicActive=true;
  try{if(AC){Object.values(mus).forEach(o=>o.g.gain.setTargetAtTime(.025,AC.currentTime,.12));Object.values(bus).forEach(g=>g.gain.setTargetAtTime(.035,AC.currentTime,.12))}}catch(e){}
  const channels=[
-  {name:'Alaska',program:tr('La noche eléctrica','Electric night'),img:'alaska.jpg',song:'tv80_neon',style:'neon',text:tr('Pop electrónico, luces de neón y mucha personalidad.','Electronic pop, neon lights and attitude.')},
-  {name:'Miguel Bosé',program:tr('Estrellas de la noche','Night stars'),img:'bose.jpg',song:'tv80_noche',style:'night',text:tr('Un plató imaginario de los años 80. Suenan sintetizadores y una melodía original.','An imagined 1980s studio. Synthesizers and an original melody fill the air.')},
-  {name:'Lola Flores',program:tr('Noche de variedades','Variety night'),img:'lola.jpg',song:'tv80_fiesta',style:'fiesta',text:tr('El salón se llena del color y el ambiente de una gala de variedades.','The living room fills with the colour and atmosphere of a variety show.')},
+  {name:'Lucía Neón',program:tr('La noche eléctrica','Electric night'),img:'../memories/street.jpg',song:'tv80_neon',style:'neon',text:tr('Pop electrónico, luces de neón y mucha personalidad.','Electronic pop, neon lights and attitude.')},
+  {name:'Marco Estrella',program:tr('Estrellas de la noche','Night stars'),img:'../memories/tape.jpg',song:'tv80_noche',style:'night',text:tr('Un plató imaginario de los años 80. Suenan sintetizadores y una melodía original.','An imagined 1980s studio. Synthesizers and an original melody fill the air.')},
+  {name:'Rocío del Sur',program:tr('Noche de variedades','Variety night'),img:'../memories/family1975.jpg',song:'tv80_fiesta',style:'fiesta',text:tr('El salón se llena del color y el ambiente de una gala de variedades.','The living room fills with the colour and atmosphere of a variety show.')},
   {name:'ECO',program:tr('Una señal imposible','An impossible signal'),img:'mem',song:'tv80_noche',style:'secret',text:tr('Hay una cinta en objetos perdidos. Escúchala en el radiocasete. Clara tiene algo que decirte.','There is a tape in lost-and-found. Listen to it on the cassette player. Clara has something to tell you.')}
  ];
  let ch=0,playing=true,radio=false,signal=false,closed=false,playToken=0;
@@ -1357,7 +1357,7 @@ function tv80(preview=false,onSignal){
   shot.style.backgroundImage='url('+(p.img==='mem'?'img/mansion/past1985.jpg':'img/tv80/'+p.img)+')';
   screen.dataset.theme=p.style;screen.classList.remove('tuning');void screen.offsetWidth;screen.classList.add('tuning');
   $m('tv80Number').textContent='0'+(ch+1);$m('tv80Program').textContent=p.program;$m('tv80Artist').textContent=ch===3?tr('23:55 · ARCHIVO ECO','11:55 PM · ECO ARCHIVE'):p.name;
-  $m('tv80Label').textContent=ch===3?tr('FICCIÓN · ECOS','FICTION · ECOS'):tr('RECREACIÓN IA','AI RECREATION');
+  $m('tv80Label').textContent=ch===3?tr('FICCIÓN · ECOS','FICTION · ECOS'):tr('ARTISTA FICTICIA','FICTIONAL ARTIST');
   $m('tv80Line').textContent=p.text;
   m.querySelectorAll('[data-tv80]').forEach((b,j)=>{b.classList.toggle('on',j===ch);b.setAttribute('aria-pressed',j===ch?'true':'false')});
   if(ch===3&&!signal){signal=true;if(!preview)onSignal?.();sfx('motif')}
