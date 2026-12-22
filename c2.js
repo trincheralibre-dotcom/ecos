@@ -31,7 +31,7 @@ es: {
  window75: 'Por la ventana se ve un jardín con una fuente blanca… idéntica a la de la mansión Valcárcel.',
  portrait75: 'Un retrato antiguo: el barón Valcárcel. ¿Qué hace aquí, en un piso de 1975?',
  door75: 'El pasillo. Huele a cocido.',
- tv85: 'La tele está encendida: un videojuego de plataformas con un caballerito que salta entre colinas. Nadie tiene el mando.',
+ tv85: 'La televisión está encendida. Cambia de canal para descubrir la música y una señal oculta.',
  skate: 'Un monopatín con las ruedas gastadas. En la tabla, con rotulador: «C + M».',
  slinky: 'Un muelle de colores que baja escaleras solo. Y canicas por todas partes.',
  comics: 'Tebeos y revistas de 1985. En uno, alguien ha dibujado un reloj de bolsillo en el margen.',
@@ -122,7 +122,7 @@ en: {
  window75: 'Through the window you see a garden with a white fountain… identical to the one at the Valcárcel mansion.',
  portrait75: 'An old portrait: Baron Valcárcel. What is he doing here, in a 1975 flat?',
  door75: 'The hallway. It smells of stew.',
- tv85: 'The TV is on: a platform game with a little knight jumping over hills. Nobody is holding the controller.',
+ tv85: 'The television is on. Change channels to discover music and a hidden signal.',
  skate: 'A skateboard with worn wheels. On the deck, in marker: “C + M”.',
  slinky: 'A colourful spring toy that walks down stairs by itself. And marbles everywhere.',
  comics: 'Comics and magazines from 1985. In one, someone drew a pocket watch in the margin.',
@@ -256,7 +256,7 @@ function chapterUI(){
  bar.querySelector('.clara-progress i').style.width=(n/STEPS.length*100)+'%';
  bar.querySelector('.clara-num').textContent=n+'/'+STEPS.length;
 }
-const HOT_LABELS={es:{photoM:'Fotografía misteriosa',phone75:'Teléfono rojo',photo75:'Fotografías familiares',dog:'Perro de porcelana',tv75:'Televisor antiguo',radio75:'Radio',lamp75:'Lámpara',window75:'Ventana',portrait75:'Retrato',door75:'Puerta',door85:'Salir a los recreativos',door95:'Salir al videoclub',boombox:'Radiocasete',arcadeGame:'Máquina Astro Eco',counter:'Mostrador',pc:'Ordenador de Marta',register:'Caja registradora',pinned:'Fotografía',vcr:'Reproductor VHS',doorArc:'Regresar al salón',doorVid:'Regresar al salón',watch:'Reloj de bolsillo',gclock:'Reloj de pie',portrait:'Retrato',door:'Puerta',window_h:'Ventana'},en:{photoM:'Mysterious photograph',phone75:'Red telephone',photo75:'Family photographs',dog:'Porcelain dog',tv75:'Old television',radio75:'Radio',lamp75:'Lamp',window75:'Window',portrait75:'Portrait',door75:'Door',door85:'Go to the arcade',door95:'Go to the video store',boombox:'Cassette player',arcadeGame:'Astro Eco machine',counter:'Counter',pc:'Marta’s computer',register:'Cash register',pinned:'Photograph',vcr:'VHS player',doorArc:'Return to living room',doorVid:'Return to living room',watch:'Pocket watch',gclock:'Grandfather clock',portrait:'Portrait',door:'Door',window_h:'Window'}};
+const HOT_LABELS={es:{photoM:'Fotografía misteriosa',phone75:'Teléfono rojo',photo75:'Fotografías familiares',dog:'Perro de porcelana',tv75:'Televisor antiguo',tv85:'Televisión de los 80',radio75:'Radio',lamp75:'Lámpara',window75:'Ventana',portrait75:'Retrato',door75:'Puerta',door85:'Salir a los recreativos',door95:'Salir al videoclub',boombox:'Radiocasete',arcadeGame:'Máquina Astro Eco',counter:'Mostrador',pc:'Ordenador de Marta',register:'Caja registradora',pinned:'Fotografía',vcr:'Reproductor VHS',doorArc:'Regresar al salón',doorVid:'Regresar al salón',watch:'Reloj de bolsillo',gclock:'Reloj de pie',portrait:'Retrato',door:'Puerta',window_h:'Ventana'},en:{photoM:'Mysterious photograph',phone75:'Red telephone',photo75:'Family photographs',dog:'Porcelain dog',tv75:'Old television',tv85:'1980s television',radio75:'Radio',lamp75:'Lamp',window75:'Window',portrait75:'Portrait',door75:'Door',door85:'Go to the arcade',door95:'Go to the video store',boombox:'Cassette player',arcadeGame:'Astro Eco machine',counter:'Counter',pc:'Marta’s computer',register:'Cash register',pinned:'Photograph',vcr:'VHS player',doorArc:'Return to living room',doorVid:'Return to living room',watch:'Pocket watch',gclock:'Grandfather clock',portrait:'Portrait',door:'Door',window_h:'Window'}};
 const labelFor=id=>HOT_LABELS[L()]?.[id]||id.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
 const MUSKEY = { phone75: 'phone', radio75: 'radio', tv75: 'tv', tv85: 'console', counter: 'cassette', rubik: 'rubik', lava: 'lava', discman: 'discman', pc: 'pc', arcadeGame: 'arcade', boombox: 'boombox', racer: 'arcade' };
 
@@ -319,12 +319,18 @@ function ui() {
  $('navs').innerHTML = '';chapterUI();
 }
 /* ---------- LIVE SCREENS & RAIN ---------- */
-let tvFrame = 0;
+let tvFrame = 0,tvPortraits=null;
 function draw() {
  raf = requestAnimationFrame(draw); tvFrame++; if(document.hidden||!$('title').hidden||E.state?.().dlg||tvFrame % 3)return; const t = performance.now() / 1000;
  document.querySelectorAll('#c2 .v:last-of-type canvas.sc').forEach(cv => {
   const w = cv.width = 160, h = cv.height = 120, x = cv.getContext('2d'), id = cv.dataset.s;
-  if (id === 'tv85') { const sk = x.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#5ab0ff'); sk.addColorStop(1, '#bfe8ff'); x.fillStyle = sk; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const cx = ((i * 70 - t * 12) % 220 + 220) % 220 - 30; x.fillRect(cx, 18 + i * 9, 26, 6) } x.fillStyle = '#3a9a3a'; for (let i = -1; i < 6; i++) { const px = ((i * 40 - t * 30) % 240 + 240) % 240 - 40; x.beginPath(); x.arc(px, 102, 28, PI, 0); x.fill() } x.fillStyle = '#7a4a2a'; x.fillRect(0, 100, w, 20); const jy = 84 - Math.abs(Math.sin(t * 3)) * 22; x.fillStyle = '#e2483d'; x.fillRect(60, jy, 10, 12); x.fillStyle = '#ffd257'; x.fillRect(61, jy - 6, 8, 6); x.fillStyle = '#fff'; x.font = 'bold 9px monospace'; x.fillText('♥♥♥   0' + (Math.floor(t * 10) % 10000), 6, 11) }
+  if (id === 'tv85') {
+   if(!tvPortraits)tvPortraits=['alaska','bose','lola'].map(n=>{const i=new Image();i.src='img/tv80/'+n+'.jpg';return i});
+   const q=Math.floor(t/9)%3,im=tvPortraits[q];x.fillStyle='#160f20';x.fillRect(0,0,w,h);
+   if(im.complete&&im.naturalWidth){const z=1.03+.03*Math.sin(t*.4),iw=w*z,ih=h*z;x.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih)}
+   x.fillStyle='#0004';for(let j=0;j<h;j+=4)x.fillRect(0,j,w,1);
+   x.fillStyle='#d5f7bc';x.font='bold 8px monospace';x.fillText('0'+(q+1)+' · IA',6,11);
+  }
   if (id === 'tv95' || id === 'tvVid') { const im = x.createImageData(w, h); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255 } x.putImageData(im, 0, 0); if (id === 'tv95' && C.f.watched) { x.fillStyle = 'rgba(0,0,40,.82)'; x.fillRect(0, 0, w, h); x.fillStyle = '#3cf2ff'; x.font = 'bold 12px monospace'; x.fillText('■ STOP', 8, 18) } }
   if (id === 'pc') { x.fillStyle = C.f.login ? '#0a7a78' : '#003a6a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = 'bold 13px monospace'; if (C.f.login) { [['✉', 14], ['▤', 52], ['🗑', 90]].forEach(([g, y], i) => { x.fillStyle = '#fff'; x.fillRect(12, y - 12, 18, 16) }); x.fillStyle = '#c0c0c0'; x.fillRect(0, h - 14, w, 14); x.fillStyle = '#000'; x.fillText('Horizonte 95', 6, h - 3) } else { x.fillText('HORIZONTE 95', 26, 46); x.font = '10px monospace'; x.fillText('MARTA  ****', 38, 70); if (Math.sin(t * 6) > 0) x.fillRect(110, 62, 6, 10) } }
   if (id === 'arcadeGame') { x.fillStyle = '#050318'; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = '#fff'; x.fillRect((i * 37) % w, ((i * 53) + t * 40 * (1 + i % 3)) % h, 1.5, 1.5) } x.fillStyle = '#3cf2ff'; x.font = 'bold 16px monospace'; x.fillText('ASTRO ECO', 34, 26); for (let i = 0; i < 4; i++) gear(x, 30 + i * 34, 52 + Math.sin(t * 2 + i) * 6, 8, t * 2 + i, '#ffd257'); x.fillStyle = '#ff3da8'; x.beginPath(); x.moveTo(80, 92); x.lineTo(70, 108); x.lineTo(90, 108); x.fill(); if (Math.sin(t * 4) > 0) { x.fillStyle = '#fff'; x.font = '10px monospace'; x.fillText(L() === 'es' ? 'INSERTA FICHA' : 'INSERT COIN', 46, 118) } }
@@ -345,6 +351,7 @@ function act(id) {
   case 'photo75': if (f.restored) { say('photo75done'); photoView(true,!C.done) } else if (has('polaroid') && f.watched) { del('polaroid'); find('restored'); E.sfx('win'); say('restore'); render(); photoView(true,true); return } else { find('photoSeen'); say('photo75'); photoView(false) } break;
   case 'dog': find('dog'); say('dog'); break;
   case 'tv75': tvMemory(); return;
+  case 'tv85': E.tv80?.(()=>archiveEcho('broadcast')); return;
   case 'radio75': radio(); return;
   case 'lamp75': f.lampOff = !f.lampOff; E.sfx('click'); say(f.lampOff ? 'lamp75off' : 'lamp75on'); render(); return;
   case 'glow': find('glow'); say('glow'); break;

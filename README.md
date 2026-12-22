@@ -43,3 +43,6 @@ Nueva apertura cinematográfica de la mansión, dos imágenes originales (fachad
 
 ## V5 · Decisiones y consecuencias
 Nochebuena interactiva (1955): escuchar a Aurora, huir o rescatar al niño. Hay desenlaces de rescate, supervivencia con pérdida y muerte ficticia con recuerdos y punto de control. El resultado cambia el archivo de 1985 visto desde 2025 y puede habilitar el cuarto final junto a tres Ecos. La prueba del menú no modifica la partida ni muestra anuncios; el capítulo completo conserva su progresión.
+
+## V6 · La televisión de los 80
+El salón de 1985 muestra una emisión retro animada. La televisión y el acceso de prueba del menú abren cuatro canales: recreaciones artísticas de Alaska, Miguel Bosé, Lola Flores y la señal ficticia ECO. Los efectos de cámara, luz, CRT y el modo radio usan tres instrumentales originales, reproducibles con `make_retro_music.py`. No contiene grabaciones comerciales, emisiones originales ni voces de los artistas. Antes del lanzamiento comercial, comprobar los permisos de uso de imagen de los famosos o sustituirlos por personajes ficticios. El canal ECO puede registrar un recuerdo en el capítulo 2, sin modificar la progresión principal.

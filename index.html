@@ -335,7 +335,7 @@ body.p1 #gl{visibility:hidden}
       <button class="card" id="bPlay"><img src="img/mansion/exterior.jpg" alt=""><b id="c1t">Capítulo 1 · La mansión</b><span id="bPlayT">Cargando…</span></button>
       <button class="card hot" id="bC2"><img src="img/s1985.jpg" alt=""><i id="c2n">NUEVO</i><b id="c2t">Capítulo 2 · Los veranos que olvidamos</b><span>1975 · 1985 · 1995</span></button>
     </div>
-    <div class="foot"><button id="bTrial" class="chip">Probar decisiones de 1955</button><button id="bNew" hidden></button><button class="chip" id="bLang2">English</button><p class="small" id="tPhones"></p></div>
+    <div class="foot"><button id="bTV80" class="chip">Ver la tele de los 80</button><button id="bTrial" class="chip">Probar decisiones de 1955</button><button id="bNew" hidden></button><button class="chip" id="bLang2">English</button><p class="small" id="tPhones"></p></div>
   </div>
 </div>
 <style>
@@ -893,14 +893,14 @@ Object.assign(SONG,{
  if(st===0||st===8)tone(mtof(ch[0]-12),t,{type:'triangle',g:.22,r:.5});
  if(st===6||st===14)ch[1].forEach(iv=>tone(mtof(ch[0]+24+iv),t,{g:.03,r:.4}));
  if(bar%4===2&&st%2===0)tone(mtof(62+MOTIF[st/2]),t,{g:.05,r:.6})}}});
-function sched(){if(!AC)return;const me=curE();if(me!==lastEra){const now=AC.currentTime;bus[lastEra].gain.setTargetAtTime(0,now,.35);bus[me].gain.setTargetAtTime(1,now+.3,.4);lastEra=me;step=0;nextT=now+.6}
+function sched(){if(!AC)return;const me=curE();if(me!==lastEra){const now=AC.currentTime;bus[lastEra].gain.setTargetAtTime(0,now,.35);bus[me].gain.setTargetAtTime(retroMusicActive?.035:1,now+.3,.4);lastEra=me;step=0;nextT=now+.6}
  music()}
-const mus={};let musK=null;
+const mus={};let musK=null,retroMusicActive=false;
 document.addEventListener('visibilitychange',()=>{if(!AC)return;(document.hidden||ADS.busy)?AC.suspend():AC.resume()});
 function music(){if(!AC)return;const k=curE();if(k===musK)return;const now=AC.currentTime;
  if(musK&&mus[musK]){const m=mus[musK];m.g.gain.setTargetAtTime(0,now,.7);setTimeout(()=>{if(musK!==m.k)m.el.pause()},4000)}
  musK=k;let m=mus[k];if(!m){const el=new Audio('mus/'+k+'.mp3');el.loop=true;el.preload='auto';const g=AC.createGain();g.gain.value=0;try{AC.createMediaElementSource(el).connect(g)}catch(e){}g.connect(master);m=mus[k]={el,g,k}}
- m.el.play().catch(()=>{});m.g.gain.setTargetAtTime(.5,now+.3,.9)}
+ m.el.play().catch(()=>{});m.g.gain.setTargetAtTime(retroMusicActive?.025:.5,now+.3,.9)}
 function sfx(k){if(!AC||!S.snd)return;const t=AC.currentTime,b=master;
  if(k==='get')[72,76,79,84].forEach((m,i)=>tone(mtof(m),t+i*.07,{g:.14,r:.6,b}));
  if(k==='jump'){hit(t,{g:.3,r:1.1,type:'lowpass',fq:900,b});const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(60,t+1);v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(v);v.connect(b);o.start(t);o.stop(t+1.2)}
@@ -1316,6 +1316,56 @@ function photoMG(){
  m.querySelector('#mPhotoVow').onclick=()=>{S.mansionVow=true;save();sfx('motif');m.querySelector('#mPhotoLine').textContent=es?'La tinta desaparece. Solo queda una palabra: AURORA.':'The ink fades. Only one word remains: AURORA.';m.querySelector('#mPhotoVow').hidden=true};
  m.querySelector('#mPhotoClose').onclick=()=>{mgClose();say(es?'El pasado no está cerrado. Alguien te necesita.':'The past is not closed. Someone needs you.',true,'girl')};
 }
+/* V6 · Televisión y radio retro con música original y recreaciones identificadas. */
+function tv80(preview=false,onSignal){
+ const es=S.lang==='es',tr=(a,b)=>es?a:b;
+ initAudio();
+ if(preview)$('title').hidden=true;
+ try{speechSynthesis.cancel();curA?.pause()}catch(e){}
+ retroMusicActive=true;
+ try{if(AC){Object.values(mus).forEach(o=>o.g.gain.setTargetAtTime(.025,AC.currentTime,.12));Object.values(bus).forEach(g=>g.gain.setTargetAtTime(.035,AC.currentTime,.12))}}catch(e){}
+ const channels=[
+  {name:'Alaska',program:tr('La noche eléctrica','Electric night'),img:'alaska.jpg',song:'tv80_neon',style:'neon',text:tr('Pop electrónico, luces de neón y mucha personalidad.','Electronic pop, neon lights and attitude.')},
+  {name:'Miguel Bosé',program:tr('Estrellas de la noche','Night stars'),img:'bose.jpg',song:'tv80_noche',style:'night',text:tr('Un plató imaginario de los años 80. Suenan sintetizadores y una melodía original.','An imagined 1980s studio. Synthesizers and an original melody fill the air.')},
+  {name:'Lola Flores',program:tr('Noche de variedades','Variety night'),img:'lola.jpg',song:'tv80_fiesta',style:'fiesta',text:tr('El salón se llena del color y el ambiente de una gala de variedades.','The living room fills with the colour and atmosphere of a variety show.')},
+  {name:'ECO',program:tr('Una señal imposible','An impossible signal'),img:'mem',song:'tv80_noche',style:'secret',text:tr('Hay una cinta en objetos perdidos. Escúchala en el radiocasete. Clara tiene algo que decirte.','There is a tape in lost-and-found. Listen to it on the cassette player. Clara has something to tell you.')}
+ ];
+ let ch=0,playing=true,radio=false,signal=false,closed=false,playToken=0;
+ channels.forEach(p=>{const img=new Image();img.src=p.img==='mem'?'img/mansion/past1985.jpg':'img/tv80/'+p.img});
+ const audio=new Audio();audio.loop=true;audio.preload='auto';
+ let gain=null,src=null;
+ try{if(AC&&master){gain=AC.createGain();gain.gain.value=.65;src=AC.createMediaElementSource(audio);src.connect(gain);gain.connect(master)}}catch(e){}
+ audio.volume=.65;
+ // Music is original, not sung or performed by depicted artists.
+ const m=mgOpen('mg tv80-mode',`<header class="tv80-header"><div><p class="mansion-kicker">1985 · ${tr('SALÓN FAMILIAR','FAMILY LIVING ROOM')}</p><h2>${tr('La tele de los 80','Television of the 80s')}</h2></div><button id="tv80Close" class="btn ghost">${tr('Apagar y volver','Switch off and return')}</button></header><main class="tv80-layout"><div class="tv80-set"><div class="tv80-glass" id="tv80Screen"><div class="tv80-shot" id="tv80Shot"></div><div class="tv80-spotlights"></div><div class="tv80-tube"></div><div class="tv80-static"></div><div class="tv80-osd"><b id="tv80Number">01</b><span id="tv80Label">RECREACIÓN IA</span></div><div class="tv80-caption"><span id="tv80Program"></span><strong id="tv80Artist"></strong></div><div id="tv80RadioArt" class="tv80-radio-art" hidden><div class="tv80-viz">${Array.from({length:22},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><span>FM STEREO</span></div></div><div class="tv80-hardware"><div class="tv80-brand">ECO<span>VISION</span><i></i></div><button class="tv80-round" id="tv80Prev" aria-label="${tr('Canal anterior','Previous channel')}">−</button><button class="tv80-round" id="tv80Next" aria-label="${tr('Canal siguiente','Next channel')}">+</button><div class="tv80-speaker"></div></div></div><section class="tv80-console"><p class="mansion-kicker">${tr('SINTONIZADOR','TUNER')}</p><div class="tv80-channel-list">${channels.map((c,i)=>`<button data-tv80="${i}" class="tv80-channel"><span>0${i+1}</span><b>${c.name==='ECO'?tr('Señal desconocida','Unknown signal'):c.name}</b></button>`).join('')}</div><p id="tv80Line" class="tv80-line" aria-live="polite"></p><div class="tv80-sound"><button id="tv80Play" class="btn">${tr('Pausar música','Pause music')}</button><button id="tv80Radio" class="btn ghost" aria-pressed="false">${tr('Solo radio','Radio only')}</button></div><label class="tv80-volume">${tr('Volumen','Volume')}<input id="tv80Volume" type="range" min="0" max="1" step=".05" value=".65"></label><p class="tv80-credit">${tr('Recreaciones artísticas con IA. Música instrumental original de ECOS; no son emisiones históricas ni actuaciones reales.','AI artistic recreations. Original ECOS instrumental music; not historical broadcasts or real performances.')}</p></section></main>`);
+ const $m=id=>m.querySelector('#'+id),screen=$m('tv80Screen'),shot=$m('tv80Shot');
+ function play(){if(!playing||closed||!S.snd||document.hidden)return;const token=++playToken;audio.play().catch(()=>{if(token!==playToken||closed||!playing||document.hidden)return;$m('tv80Play').textContent=tr('Reproducir música','Play music');playing=false;screen.classList.add('paused')})}
+ function tune(i){ch=(i+channels.length)%channels.length;const p=channels[ch];sfx('static');audio.pause();audio.src='mus/'+p.song+'.mp3';audio.currentTime=0;
+  shot.style.backgroundImage='url('+(p.img==='mem'?'img/mansion/past1985.jpg':'img/tv80/'+p.img)+')';
+  screen.dataset.theme=p.style;screen.classList.remove('tuning');void screen.offsetWidth;screen.classList.add('tuning');
+  $m('tv80Number').textContent='0'+(ch+1);$m('tv80Program').textContent=p.program;$m('tv80Artist').textContent=ch===3?tr('23:55 · ARCHIVO ECO','11:55 PM · ECO ARCHIVE'):p.name;
+  $m('tv80Label').textContent=ch===3?tr('FICCIÓN · ECOS','FICTION · ECOS'):tr('RECREACIÓN IA','AI RECREATION');
+  $m('tv80Line').textContent=p.text;
+  m.querySelectorAll('[data-tv80]').forEach((b,j)=>{b.classList.toggle('on',j===ch);b.setAttribute('aria-pressed',j===ch?'true':'false')});
+  if(ch===3&&!signal){signal=true;if(!preview)onSignal?.();sfx('motif')}
+  play()
+ }
+ function toggle(){playToken++;playing=!playing;if(playing){if(!S.snd){S.snd=true;if(master)master.gain.setTargetAtTime(.8,AC.currentTime,.1);save()}play()}else audio.pause();screen.classList.toggle('paused',!playing);$m('tv80Play').textContent=playing?tr('Pausar música','Pause music'):tr('Reproducir música','Play music')}
+ function visibility(){if(document.hidden)audio.pause();else play()}
+ function key(ev){if(ev.key==='Escape'){ev.preventDefault();close()}else if(ev.target.tagName!=='INPUT'&&ev.key==='ArrowRight'){ev.preventDefault();tune(ch+1)}else if(ev.target.tagName!=='INPUT'&&ev.key==='ArrowLeft'){ev.preventDefault();tune(ch-1)}}
+ function close(){if(closed)return;closed=true;audio.pause();audio.removeAttribute('src');audio.load();try{src?.disconnect();gain?.disconnect()}catch(e){}document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',key);retroMusicActive=false;
+  try{if(AC){if(mus[musK])mus[musK].g.gain.setTargetAtTime(.5,AC.currentTime,.4);Object.entries(bus).forEach(([k,g])=>g.gain.setTargetAtTime(k===curE()?1:0,AC.currentTime,.4))}}catch(e){}
+  mgClose();if(preview){$('title').hidden=false;ui()}
+ }
+ $m('tv80Close').onclick=close;$m('tv80Prev').onclick=()=>tune(ch-1);$m('tv80Next').onclick=()=>tune(ch+1);$m('tv80Play').onclick=toggle;
+ $m('tv80Radio').onclick=()=>{radio=!radio;screen.classList.toggle('radio',radio);$m('tv80RadioArt').hidden=!radio;$m('tv80Radio').setAttribute('aria-pressed',radio?'true':'false');$m('tv80Radio').textContent=radio?tr('Ver televisión','Watch television'):tr('Solo radio','Radio only')};
+ $m('tv80Volume').oninput=e=>{const v=+e.target.value;if(gain)gain.gain.value=v;else audio.volume=v};
+ m.querySelectorAll('[data-tv80]').forEach(b=>b.onclick=()=>tune(+b.dataset.tv80));
+ if(!S.snd){playing=false;screen.classList.add('paused');$m('tv80Play').textContent=tr('Reproducir música','Play music')}
+ document.addEventListener('visibilitychange',visibility);document.addEventListener('keydown',key);
+ tune(0)
+}
+
 /* V5: la Nochebuena jugable. La prueba del menú no altera la partida. */
 function christmasDrama(preview=false){
  const es=S.lang==='es',tr=(a,b)=>es?a:b,initial=S;
@@ -1388,7 +1438,7 @@ function render(){const e=S.era,f=S.f;document.documentElement.dataset.era=e;doc
  $('navs').innerHTML=Object.entries(ex).map(([d,rm])=>`<button class="nav ${d}" data-go="${rm}">${d==='r'||d==='d'?'':ar[d]+' '}${t('rooms')[rm]}${d==='r'||d==='d'?' '+ar[d]:''}</button>`).join('');
  document.querySelectorAll('#map b').forEach(b=>{b.className=(S.seen[b.dataset.r]?'seen ':'')+(b.dataset.r===S.room?'cur':'')});
  ui();save();setTimeout(()=>{guide();tutTick();girlCheck();emit('scene',{room:S.room,era:S.era})},60)}
-function ui(){syncDrama();$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
+function ui(){syncDrama();$('bTV80').textContent=S.lang==='es'?'Ver la tele de los 80':'Watch 80s television';$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
  $('coins').innerHTML=t('coins',S.coins);$('bHint').textContent=t('hint')+' · '+S.coins;$('bJour').textContent=t('jour');$('bSnd').textContent=t(S.snd?'snd1':'snd0');$('bLang').textContent=S.lang==='es'?'EN':'ES';$('bLang2').textContent=S.lang==='es'?'English':'Español';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  $('inv').innerHTML=S.inv.length?S.inv.map(i=>`<div class="it${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0">${ICON[i]}<span>${t('items')[i]}</span></div>`).join(''):`<span class="em">${t('empty')}</span>`;
@@ -1422,20 +1472,20 @@ $('watch').addEventListener('click',ev=>{if(window.C2?.on)return;const b=ev.targ
 $('bHint').onclick=hint;$('bCoins').onclick=hint;$('bJour').onclick=journal;$('bSet').onclick=settings;
 $('bSnd').onclick=()=>{S.snd=!S.snd;initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
 const lang=()=>{S.lang=S.lang==='es'?'en':'es';if(window.C2?.on){ui();C2.refresh();return}render();if(S.on)desc()};$('bLang').onclick=lang;$('bLang2').onclick=lang;
-const GV=5;
+const GV=6;
 function beginMansion(restart=false){
  if(window.C2?.on){C2.stop();lastKey=''}ADS.start();initAudio();
  if(restart){const settings={lang:S.lang,snd:S.snd,voice:S.voice,soft:S.soft,fear:S.fear,guide:S.guide,stream:S.stream};S=Object.assign(fresh(),settings);sel=null;cq=[];cOn=false;$('coach').hidden=true;S.t0=Date.now()}
  S.gv=GV;S.on=1;S.t0||=Date.now();$('title').hidden=true;render();
  if(!S.f.watch&&!S.introSeen)mansionPrologue();else if(S.f.watch&&!S.f.card)portalScene();else desc();
 }
-$('bPlay').onclick=()=>beginMansion(false);$('bTrial').onclick=()=>christmasDrama(true);
+$('bPlay').onclick=()=>beginMansion(false);$('bTrial').onclick=()=>christmasDrama(true);$('bTV80').onclick=()=>tv80(true);
 $('bNew').onclick=()=>{const es=S.lang==='es';dlg(`<p>${es?'¿Empezar una nueva partida de la mansión? Tu partida de los veranos no cambia.':'Start a new mansion game? Your summers save will not change.'}</p><div class="row"><button id="restartMansion" class="btn">${es?'Empezar':'Start'}</button><button class="btn ghost" data-x>${t('cancel')}</button></div>`);$('restartMansion').onclick=()=>{closeD();beginMansion(true)}};
 $('dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeD()});
 $('bMenu').onclick=()=>{ADS.stop();save();try{speechSynthesis.cancel();curA?.pause()}catch(e){}$('title').hidden=false};
 $('bC2').onclick=()=>{$('title').hidden=true;initAudio();window.C2?.start();ADS.start()};
 $('bMark').onclick=()=>{marks=!marks;document.body.classList.toggle('marks',marks);G?.traverse(o=>{if(o.userData.mark)o.visible=marks});ui()};
-window.ECOS={pauseVoice:()=>{try{speechSynthesis.pause();curA?.pause()}catch(e){}},resumeVoice:()=>{try{speechSynthesis.resume();curA?.play().catch(()=>{})}catch(e){}},stopVoice:()=>{try{speechSynthesis.cancel();curA?.pause();curA=null}catch(e){}},emit,get S(){return S},act:id=>act(id),ads:ADS,refresh:()=>{if(S&&!window.C2?.on){lastKey='';render()}},ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd||ADS.busy,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden||!$('mg').hidden||!$('coach').hidden||ADS.busy||!!document.querySelector('#xh:not([hidden])'),fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
+window.ECOS={tv80:(onSignal)=>tv80(false,onSignal),pauseVoice:()=>{try{speechSynthesis.pause();curA?.pause()}catch(e){}},resumeVoice:()=>{try{speechSynthesis.resume();curA?.play().catch(()=>{})}catch(e){}},stopVoice:()=>{try{speechSynthesis.cancel();curA?.pause();curA=null}catch(e){}},emit,get S(){return S},act:id=>act(id),ads:ADS,refresh:()=>{if(S&&!window.C2?.on){lastKey='';render()}},ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd||ADS.busy,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden||!$('mg').hidden||!$('coach').hidden||ADS.busy||!!document.querySelector('#xh:not([hidden])'),fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeD()});
 
 function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}catch(e){}
@@ -1446,12 +1496,12 @@ function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}cat
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script type="module" src="c2.js?v=5.0"></script>
-<script type="module" src="fear.js?v=5.0"></script>
-<script type="module" src="extras.js?v=5.0"></script>
-<script type="module" src="clara.js?v=5.0"></script>
-<link rel="stylesheet" href="cinematic.css?v=5.0">
-<script type="module" src="cinematic.js?v=5.0"></script>
+<script type="module" src="c2.js?v=6.0"></script>
+<script type="module" src="fear.js?v=6.0"></script>
+<script type="module" src="extras.js?v=6.0"></script>
+<script type="module" src="clara.js?v=6.0"></script>
+<link rel="stylesheet" href="cinematic.css?v=6.0">
+<script type="module" src="cinematic.js?v=6.0"></script>
 <div id="mg" hidden></div>
 <div id="coach" hidden><div class="hole"></div><div class="bub"></div></div>
 </body>
