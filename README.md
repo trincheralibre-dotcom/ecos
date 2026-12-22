@@ -49,3 +49,7 @@ El salón de 1985 muestra una emisión retro animada. La televisión y el acceso
 
 ## V7 · Voces
 Entrada narrada con el archivo de voz grabada `vo/n_intro2.mp3` ya presente en el proyecto. El menú y la primera indicación del vestíbulo no hablan automáticamente. Las voces grabadas se conservan; los diálogos sin grabación tienen subtítulos y la narración del sistema es opcional desde Ajustes. Se cancela correctamente la narración cuando el jugador entra, silencia o cambia de escena. Para incorporar nuevos audios de ElevenLabs, exportarlos como MP3 e integrarlos en `vo/`; nunca guardar una clave de API en GitHub Pages.
+
+### V8
+- Prólogo interactivo: una llamada de 1955, con una decisión que afecta al rescate.
+- Cristal ámbar recuperable sin bloqueo, incluso en partidas guardadas.

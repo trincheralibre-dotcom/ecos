@@ -325,7 +325,7 @@ function draw() {
  document.querySelectorAll('#c2 .v:last-of-type canvas.sc').forEach(cv => {
   const w = cv.width = 160, h = cv.height = 120, x = cv.getContext('2d'), id = cv.dataset.s;
   if (id === 'tv85') {
-   if(!tvPortraits)tvPortraits=['alaska','bose','lola'].map(n=>{const i=new Image();i.src='img/tv80/'+n+'.jpg';return i});
+   if(!tvPortraits)tvPortraits=['street','tape','family1975'].map(n=>{const i=new Image();i.src='img/memories/'+n+'.jpg';return i});
    const q=Math.floor(t/9)%3,im=tvPortraits[q];x.fillStyle='#160f20';x.fillRect(0,0,w,h);
    if(im.complete&&im.naturalWidth){const z=1.03+.03*Math.sin(t*.4),iw=w*z,ih=h*z;x.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih)}
    x.fillStyle='#0004';for(let j=0;j<h;j+=4)x.fillRect(0,j,w,1);

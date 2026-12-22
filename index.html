@@ -335,7 +335,7 @@ body.p1 #gl{visibility:hidden}
       <button class="card" id="bPlay"><img src="img/mansion/exterior.jpg" alt=""><b id="c1t">Capítulo 1 · La mansión</b><span id="bPlayT">Cargando…</span></button>
       <button class="card hot" id="bC2"><img src="img/s1985.jpg" alt=""><i id="c2n">NUEVO</i><b id="c2t">Capítulo 2 · Los veranos que olvidamos</b><span>1975 · 1985 · 1995</span></button>
     </div>
-    <div class="foot"><button id="bTV80" class="chip">Ver la tele de los 80</button><button id="bTrial" class="chip">Probar decisiones de 1955</button><button id="bNew" hidden></button><button class="chip" id="bLang2">English</button><p class="small" id="tPhones"></p></div>
+    <div class="foot"><button id="bTV80" class="chip">Ver la tele de los 80</button><button id="bIntro" class="chip" hidden>Ver nuevo inicio</button><button id="bTrial" class="chip">Probar decisiones de 1955</button><button id="bNew" hidden></button><button class="chip" id="bLang2">English</button><p class="small" id="tPhones"></p></div>
   </div>
 </div>
 <style>
@@ -968,7 +968,7 @@ function act(id){idleT=0;const e=S.era,f=S.f;
  case'seeds':f.seeds=1;add('seeds');sfx('get');say('seeds');break;
  case'bed':if(f.planted)say('bed_done');else if(sel==='seeds'){del('seeds');sel=null;f.planted=1;sfx('get');buzz(60);say('plant')}else if(has('seeds'))say('bed_seed');else say('bed');break;
  case'soil':say('soil');break;
- case'tree':if(e==='1955'&&sel==='carta'){sel=null;del('carta');f.hidden=1;sfx('get');buzz(40);say(cqT('hide'),true);break}if(e==='2025'&&f.amber&&f.hidden&&!f.letterGot){f.letterGot=1;sfx('motif');letterDoc('aged',cqT('agedT'),cqT('full'),()=>say(cqT('found'),true));render();return}if(e==='2025'&&!f.amber){scratchMG(()=>crystalMG('amber','1955',()=>{f.amber=1;unlock('1955');say('amber');render()}));return}else say('tree_'+e);break;
+ case'tree':if(e==='1955'&&sel==='carta'){sel=null;del('carta');f.hidden=1;sfx('get');buzz(40);say(cqT('hide'),true);break}if(e==='2025'&&f.amber&&f.hidden&&!f.letterGot){f.letterGot=1;sfx('motif');letterDoc('aged',cqT('agedT'),cqT('full'),()=>say(cqT('found'),true));render();return}if(e==='2025'&&!f.amber){const insert=()=>crystalMG('amber','1955',()=>{f.amber=1;unlock('1955');say('amber');render()});if(S.amberRevealed)insert();else scratchMG(insert);return}else say('tree_'+e);break;
  case'burnt':letterDoc('burnt',cqT('burntT'),cqT('burnt'));return;
  case'carta55':f.letter55=1;add('carta');sfx('get');letterDoc('',cqT('fullT'),cqT('full'),()=>say(cqT('take'),true));render();return;
  case'eco1':case'eco2':case'eco3':case'eco4':case'eco5':case'eco6':echo(id);return}
@@ -1187,19 +1187,31 @@ function windMG(done){
 }
 /* 2 · Escoge el encaje del cristal; también admite arrastrar. */
 function crystalMG(col,year,done){
- const es=S.lang==='es',m=mgOpen('mg mansion-crystal',`<p class="mansion-kicker">${es?'RELOJ DE VALCÁRCEL':'VALCÁRCEL WATCH'}</p><h2>${es?'Reúne las piezas del tiempo':'Reassemble time'}</h2><div class="watch-photo socket-photo"><img src="img/mansion/watch.jpg" alt=""><div class="watch-sockets">${ERAS.map(y=>`<button class="m-slot ${S.eras.includes(y)?'lit':''} ${year===y?'target':''}" data-y="${y}" aria-label="${y}"><i></i><span>${S.eras.includes(y)?y:'?'}</span></button>`).join('')}</div></div><p class="mgS" id="crystalStatus">${es?'Arrastra el cristal o toca su encaje iluminado.':'Drag the crystal or tap its glowing socket.'}</p><button class="mansion-gem ${col}" aria-label="${col}" id="crystalPiece"></button>`);
- const gem=m.querySelector('#crystalPiece'),slot=m.querySelector(`[data-y="${year}"]`);let ok=false,sx=0,sy=0,drag=false;
- const finish=()=>{if(ok)return;ok=true;gem.hidden=true;slot.classList.add('lit');slot.classList.remove('target');slot.querySelector('span').textContent=year;m.querySelector('#crystalStatus').textContent=mg('crystOk',year);sfx('win');buzz([30,40,90]);setTimeout(()=>{mgClose();done()},850)};
- slot.onclick=finish;gem.onpointerdown=e=>{gem.setPointerCapture(e.pointerId);drag=true;sx=e.clientX;sy=e.clientY};
+ const es=S.lang==='es',m=mgOpen('mg mansion-crystal',`<p class="mansion-kicker">${es?'RELOJ DE VALCÁRCEL':'VALCÁRCEL WATCH'}</p><h2>${es?'Reúne las piezas del tiempo':'Reassemble time'}</h2><div class="watch-photo socket-photo"><img src="img/mansion/watch.jpg" alt=""><div class="watch-sockets">${ERAS.map(y=>`<button class="m-slot ${S.eras.includes(y)?'lit':''} ${year===y?'target':''}" data-y="${y}" aria-label="${y}"><i></i><span>${S.eras.includes(y)||year===y?y:'?'}</span></button>`).join('')}</div></div><p class="mgS" id="crystalStatus">${es?'Este cristal abre una nueva época. Colócalo en el reloj.':'This crystal opens a new era. Place it in the watch.'}</p><button class="mansion-gem ${col}" aria-label="${es?'Cristal':'Crystal'}" id="crystalPiece"></button><div class="mansion-actions"><button class="btn" id="crystalPlace">${es?'Colocar cristal · ':'Place crystal · '}${year}</button><button class="btn ghost" id="crystalBack">${es?'Volver':'Back'}</button></div>`);
+ const gem=m.querySelector('#crystalPiece'),slot=m.querySelector(`[data-y="${year}"]`),place=m.querySelector('#crystalPlace'),back=m.querySelector('#crystalBack');let ok=false,sx=0,sy=0,drag=false;
+ const finish=()=>{if(ok)return;ok=true;gem.hidden=true;place.disabled=true;back.hidden=true;slot.classList.add('lit');slot.classList.remove('target');slot.querySelector('span').textContent=year;m.querySelector('#crystalStatus').textContent=mg('crystOk',year);sfx('win');buzz([30,40,90]);setTimeout(()=>{if(m.contains(slot)){mgClose();done()}},500)};
+ slot.onclick=place.onclick=finish;back.onclick=()=>{if(!ok)mgClose()};
+ gem.onpointerdown=e=>{try{gem.setPointerCapture(e.pointerId)}catch(e){}drag=true;sx=e.clientX;sy=e.clientY};
  gem.onpointermove=e=>{if(!drag||ok)return;gem.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`;const a=gem.getBoundingClientRect(),b=slot.getBoundingClientRect();if(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)<b.width*.8)finish()};
  gem.onpointerup=gem.onpointercancel=()=>{drag=false;if(!ok)gem.style.transform=''};gem.onclick=()=>{if(!ok)slot.focus()};
 }
-/* 3 · musgo del árbol */
-function scratchMG(done){const m=mgOpen('mg scratch',`<p class="mgT">${mg('scratch')}</p><div class="zoomBox"><div class="zimg" style="background-image:url(img/g2025t.jpg);background-size:520% auto;background-position:11% 29.5%"></div><div class="amberG"></div><canvas width="600" height="600"></canvas></div>`);
- const cv=m.querySelector('canvas'),x=cv.getContext('2d');const r=()=>Math.random();x.fillStyle='#2a3a1a';x.fillRect(0,0,600,600);for(let i=0;i<2600;i++){x.fillStyle=['#3d5a22','#2f4a1a','#566b2a','#4a3a1e','#6b7a32'][i%5];x.globalAlpha=.6;x.beginPath();x.arc(r()*600,r()*600,4+r()*18,0,7);x.fill()}x.globalAlpha=1;
- let on=false,cnt=0,fin=false;const P=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*600,(e.clientY-b.top)/b.height*600]};
- const rub=e=>{if(!on||fin)return;const[px,py]=P(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,46,0,7);x.fill();x.globalCompositeOperation='source-over';if(++cnt%6===0){sfx('static');buzz(4)}if(cnt%10===0){const d=x.getImageData(0,0,600,600).data;let c=0,n=0;for(let i=3;i<d.length;i+=4*97){n++;if(d[i]<20)c++}if(c/n>.55){fin=true;cv.style.transition='opacity .8s';cv.style.opacity=0;m.querySelector('.mgT').textContent=mg('scratchOk');m.querySelector('.amberG').classList.add('on');sfx('get');m.querySelector('.amberG').onclick=()=>{mgClose();done()}}}};
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);on=true;rub(e)};cv.onpointermove=rub;cv.onpointerup=()=>on=false}
+function scratchMG(done){
+ const es=S.lang==='es',m=mgOpen('mg scratch mansion-scratch',`<p class="mansion-kicker">${es?'JARDÍN · 2025':'GARDEN · 2025'}</p><h2 id="scratchTitle">${es?'Algo late bajo el musgo':'Something beats beneath the moss'}</h2><div class="zoomBox"><div class="zimg" style="background-image:url(img/g2025t.jpg);background-size:520% auto;background-position:11% 29.5%"></div><button class="amberG" id="amberGem" aria-label="${es?'Recoger cristal ámbar':'Collect amber crystal'}" hidden></button><canvas width="600" height="600"></canvas></div><p class="mgS" id="scratchText" aria-live="polite">${es?'Frota el musgo para descubrir qué hay debajo.':'Rub the moss to reveal what is beneath.'}</p><div class="wind-meter"><i id="scratchMeter"></i></div><div class="mansion-actions"><button class="btn" id="scratchAssist">${es?'Apartar musgo':'Brush away moss'}</button><button class="btn" id="scratchTake" hidden>${es?'Recoger cristal ámbar':'Collect amber crystal'}</button><button class="btn ghost" id="scratchBack">${es?'Volver':'Back'}</button></div>`);
+ const cv=m.querySelector('canvas'),gem=m.querySelector('#amberGem'),assist=m.querySelector('#scratchAssist'),take=m.querySelector('#scratchTake'),back=m.querySelector('#scratchBack');
+ let x=null;try{x=cv.getContext('2d')}catch(e){}
+ let on=false,fin=false,collected=false,strip=0,count=0,prev=null;
+ if(x){const r=Math.random;x.fillStyle='#2a3a1a';x.fillRect(0,0,600,600);for(let i=0;i<1800;i++){x.fillStyle=['#3d5a22','#2f4a1a','#566b2c','#6b7a32'][i%4];x.globalAlpha=.6;x.beginPath();x.arc(r()*600,r()*600,4+r()*18,0,7);x.fill()}x.globalAlpha=1}
+ const reveal=()=>{if(fin)return;fin=true;on=false;S.amberRevealed=true;save();cv.style.pointerEvents='none';cv.hidden=true;cv.remove();gem.hidden=false;gem.classList.add('on');assist.hidden=true;take.hidden=false;m.querySelector('#scratchTitle').textContent=es?'¡Has encontrado el cristal!':'You found the crystal!';m.querySelector('#scratchText').textContent=es?'Recógelo y colócalo en el reloj para abrir 1955.':'Collect it and place it in the watch to open 1955.';m.querySelector('#scratchMeter').style.width='100%';sfx('get');take.focus()};
+ const collect=()=>{if(!fin||collected)return;collected=true;take.disabled=true;mgClose();done()};
+ take.onclick=gem.onclick=collect;back.onclick=()=>mgClose();
+ const progress=()=>{if(!x||fin)return;let d;try{d=x.getImageData(0,0,600,600).data}catch(e){reveal();return}let c=0,n=0;for(let i=3;i<d.length;i+=4*97){n++;if(d[i]<32)c++}const p=Math.min(100,Math.round(c/n/.55*100));m.querySelector('#scratchMeter').style.width=p+'%';if(p>=100)reveal()};
+ const erase=(px,py)=>{x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,54,0,Math.PI*2);x.fill();x.globalCompositeOperation='source-over'};
+ const rub=e=>{if(!on||fin||!x)return;const b=cv.getBoundingClientRect();if(!b.width||!b.height)return;const px=(e.clientX-b.left)/b.width*600,py=(e.clientY-b.top)/b.height*600;if(prev){const n=Math.max(1,Math.ceil(Math.hypot(px-prev[0],py-prev[1])/24));for(let i=1;i<=n;i++)erase(prev[0]+(px-prev[0])*i/n,prev[1]+(py-prev[1])*i/n)}else erase(px,py);prev=[px,py];if(++count%5===0){sfx('static');buzz(4);progress()}};
+ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(e){}on=true;prev=null;rub(e);progress()};cv.onpointermove=rub;cv.onpointerup=cv.onpointercancel=()=>{on=false;prev=null;progress()};
+ assist.onclick=()=>{if(fin)return;if(!x){reveal();return}x.clearRect(strip*120,0,120,600);strip++;sfx('static');progress();if(strip>=5)reveal()};
+ if(S.amberRevealed||!x)reveal();
+}
+
 /* 4 · diario con farol */
 function flashMG(pages,done){let pi=0;const draw=()=>{const m=mgOpen('mg flash',`<p class="mgT">${mg('flash')}</p><div class="dpage"><div class="dtxt">${pages[pi]}</div></div>`);
  const pg=m.querySelector('.dpage'),cells=new Set();let fin=false;
@@ -1233,8 +1245,13 @@ function clockMG(done){const m=mgOpen('mg clk',`<p class="mgT">${mg('gearIn')}</
   svg.onpointermove=e=>{if(!act||fin)return;const a=angOf(e);if(act==='m'){const old=ma;ma=a;if(Math.abs(Math.round(old/6)-Math.round(ma/6))>=1){sfx('click');buzz(4)}}else ha=a;set()};
   const chk=()=>{const mOk=Math.abs(((ma-330)%360+540)%360-180)<7,hOk=Math.abs(((ha-357)%360+540)%360-180)<14;if(mOk&&hOk&&!fin){fin=true;ma=330;ha=357.5;set();$('cT').textContent='23:55';box.classList.add('flash');sfx('win');buzz([60,60,200]);setTimeout(()=>{mgClose();done()},1600)}}}}
 /* 8 · árbol creciendo */
-function growMG(done){const m=mgOpen('mg grow',`<div class="tl"><img src="img/g1890.jpg" class="a"><img src="img/g2025t.jpg" class="b"><div class="sky"></div><b class="yr">1890</b><p class="mgS">${mg('years')}</p></div>`);
- const yr=m.querySelector('.yr');let y=1890;sfx('jump');const it=setInterval(()=>{y+=3;if(y>=2025){y=2025;clearInterval(it);m.querySelector('.tl').classList.add('end');sfx('motif');buzz([30,50,30]);m.onclick=()=>{mgClose();done()};setTimeout(()=>{if(!$('mg').hidden){mgClose();done()}},3500)}yr.textContent=y;if(y%15===0)sfx('click')},45);m.querySelector('.tl').classList.add('go')}
+function growMG(done){
+ const es=S.lang==='es',m=mgOpen('mg grow',`<div class="tl"><img src="img/g1890.jpg" class="a"><img src="img/g2025t.jpg" class="b"><div class="sky"></div><b class="yr">1890</b><p class="mgS">${mg('years')}</p></div><button class="btn grow-continue" id="growContinue">${es?'Explorar el árbol':'Explore the tree'}</button>`);
+ const yr=m.querySelector('.yr'),tl=m.querySelector('.tl'),btn=m.querySelector('#growContinue');let y=1890,closed=false,it=null,timer=null;
+ const finish=()=>{if(closed)return;closed=true;clearInterval(it);clearTimeout(timer);if(m.contains(yr)){mgClose();done()}};
+ btn.onclick=finish;
+ sfx('jump');it=setInterval(()=>{if(!m.contains(yr)||m.hidden){clearInterval(it);clearTimeout(timer);return}y+=3;if(y>=2025){y=2025;clearInterval(it);tl.classList.add('end');sfx('motif');buzz([30,50,30]);timer=setTimeout(finish,3500)}yr.textContent=y;if(y%15===0)sfx('click')},45);tl.classList.add('go')
+}
 /* 9 · eco */
 function echo(k){emit('echo',{k});const i=+k.slice(3)-1;S.ecos=S.ecos||[];if(!S.ecos.includes(k))S.ecos.push(k);save();const[ti,tx]=mg('E')[i];
  const imgs=['h1890','g1890','foto1955','b1955','h2025','k2090'];const m=mgOpen('mg echo mansion-echo',`<div class="eBg" style="background-image:url(img/${imgs[i]}.jpg)"></div><div class="ghostScene"><p class="mansion-kicker">${mg('ecoTitle')} · ${S.ecos.length}/6</p><p class="eT">${ti}</p><p class="eX">${tx}</p><button class="btn">${S.lang==='es'?'Guardar recuerdo':'Keep memory'}</button></div>`);
@@ -1307,12 +1324,15 @@ en:{slam:'BANG! The door slams shut behind you.',ring:'In the dark… an old tel
 const co=k=>CO[S.lang][k];
 function ringPhone(n=3){if(!AC||!S.snd)return;for(let r=0;r<n;r++){const t0=AC.currentTime+r*1.6;for(let i=0;i<16;i++){const t=t0+i*.05;tone(440,t,{g:.05,r:.04,b:master,type:'square',filt:1800});tone(480,t,{g:.05,r:.04,b:master,type:'square',filt:1800})}}}
 function slam(){if(!AC||!S.snd)return;const t=AC.currentTime;hit(t,{g:.9,r:.9,type:'lowpass',fq:420,b:master});tone(48,t,{g:.6,r:.8,b:master,type:'triangle'});const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');buzz([80,40,120])}
-function mansionPrologue(){
- const es=S.lang==='es',initial=S;
- const m=mgOpen('mg mansion-prologue',`<div class="mansion-establish"></div><div class="mansion-rain"></div><div class="mansion-intro-copy"><p class="mansion-kicker">${es?'24 DICIEMBRE 2025 · 23:31':'24 DECEMBER 2025 · 23:31'}</p><h2>${es?'La última Nochebuena':'The last Christmas Eve'}</h2><p>${es?'Nadie vive aquí desde la Nochebuena de 1955. Esa noche, un incendio. La familia desapareció. Solo quedó el gran reloj del sótano, parado a las 23:55.':'Nobody has lived here since Christmas Eve 1955. That night, a fire. The family vanished. Only the great clock in the basement remained, stopped at 11:55.'}</p><div class="mansion-letter"><span>${es?'Una carta sin remitente':'A letter with no return address'}</span><p>${es?'«Si has vuelto, es porque todavía puedes salvarnos. A las 23:55 todo empieza otra vez. Por favor, no me olvides.»':'“If you have returned, you can still save us. At 11:55 PM it all starts again. Please, don’t forget me.”'} <em>— A.</em></p></div><div class="mansion-actions"><button class="btn" id="mEnter">${es?'Entrar en la mansión':'Enter the mansion'}</button><button class="btn ghost" id="mSkip">${es?'Saltar introducción':'Skip intro'}</button></div></div>`);
- if(es)playVO('n_intro2');else stopNarration();
- const enter=()=>{if(S!==initial)return;stopNarration();S.introSeen=true;S.tut=Object.assign(S.tut||{},{tap:1,watch:1,nav:1,obj:1,hint:1});cq=cq.filter(([k])=>!['tap','watch','nav','obj','hint'].includes(k));mgClose();save();coldOpen()};
- m.querySelector('#mEnter').onclick=enter;m.querySelector('#mSkip').onclick=enter;
+function mansionPrologue(preview=false){
+ const es=S.lang==='es',initial=S,tr=(a,b)=>es?a:b;
+ if(preview){initAudio();$('title').hidden=true}
+ stopNarration();ringPhone(1);buzz([100,80,100]);
+ const m=mgOpen('mg mansion-prologue mansion-coldcall',`<div class="mansion-establish"></div><div class="mansion-rain"></div><div class="mansion-intro-copy"><p class="mansion-kicker">24 DIC 2025 · 23:31</p><h2>${tr('No deberías recibir esta llamada','You should not be receiving this call')}</h2><p>${tr('Estás ante una mansión abandonada. Tu teléfono empieza a sonar. La llamada procede de hace setenta años.','You stand outside an abandoned mansion. Your phone starts ringing. The call is coming from seventy years ago.')}</p><div class="call-card"><div class="call-icon" aria-hidden="true">☎</div><div><span>${tr('LLAMADA ENTRANTE','INCOMING CALL')}</span><strong>24 DIC 1955</strong><small>${tr('Remitente: A.','Caller: A.')}</small></div></div><div id="callResult" role="status"></div><div class="mansion-actions" id="callChoices"><button class="btn" id="callAnswer">${tr('Responder','Answer')}</button><button class="btn ghost" id="callIgnore">${tr('Ignorar','Ignore')}</button></div><button class="btn" id="mEnter" hidden>${tr('Entrar en la mansión','Enter the mansion')}</button>${preview?`<button class="btn ghost" id="callExit">${tr('Volver al menú','Return to menu')}</button>`:''}</div>`);
+ let choice=null;
+ const decide=answer=>{if(choice)return;choice=answer?'answered':'ignored';sfx(answer?'static':'click');m.querySelector('.call-card').classList.add('ended');m.querySelector('#callChoices').hidden=true;m.querySelector('#callResult').innerHTML=answer?`<p class="call-dialogue">${tr('«¿Me oyes? No salgas por el balcón. Si alguien se queda atrás, el pasillo junto al reloj lleva al jardín. No vuelvas a cometer el mismo error.»','“Can you hear me? Stay off the balcony. If someone is left behind, the corridor beside the clock leads to the garden. Do not make the same mistake again.”')}</p><p class="call-whisper">${tr('La llamada se corta. Una luz se enciende arriba.','The call cuts out. A light comes on upstairs.')}</p>`:`<p class="call-dialogue">${tr('La llamada se corta. Recibes un mensaje: «¿Otra vez?»','The call ends. You receive a message: “Again?”')}</p><p class="call-whisper">${tr('Un sobre asoma bajo la puerta. Solo pone: 23:55.','An envelope sticks out under the door. It only says: 11:55 PM.')}</p>`;m.querySelector('#mEnter').hidden=false};
+ const enter=()=>{if(S!==initial)return;stopNarration();mgClose();if(preview){$('title').hidden=false;ui();return}S.introPhone=choice;S.introSeen=true;S.tut=Object.assign(S.tut||{},{tap:1,watch:1,nav:1,obj:1,hint:1});cq=cq.filter(([k])=>!['tap','watch','nav','obj','hint'].includes(k));save();coldOpen()};
+ m.querySelector('#callAnswer').onclick=()=>decide(true);m.querySelector('#callIgnore').onclick=()=>decide(false);m.querySelector('#mEnter').onclick=enter;if(preview)m.querySelector('#callExit').onclick=enter;
 }
 function coldOpen(){S.cold=1;S.coldStarted=Date.now();slam();
  say(S.lang==='es'?'Un tic-tac rompe el silencio. En una casa abandonada, el reloj de bolsillo de la mesa sigue latiendo. Tócalo.':'A ticking sound breaks the silence. In an abandoned house, the pocket watch on the table is still beating. Touch it.',true,'girl',undefined,true);
@@ -1383,11 +1403,11 @@ function tv80(preview=false,onSignal){
 function christmasDrama(preview=false){
  const es=S.lang==='es',tr=(a,b)=>es?a:b,initial=S;
  const rec=preview?{deaths:0}:Object.assign({deaths:0},S.christmas||{});
- let trusted=false,stage='arrival',deathWhy='';
+ let trusted=!preview&&S.introPhone==='answered',stage='arrival',deathWhy='';
  if(preview){initAudio();$('title').hidden=true}
  const commit=()=>{if(!preview&&S===initial){S.christmas={...rec};save()}};
  const end=()=>{try{speechSynthesis.cancel()}catch(e){}mgClose();if(preview){$('title').hidden=false;ui()}else{lastKey='';render();say(rec.route==='rescue'?tr('Algo ha cambiado en 2025. Busca el nuevo recuerdo.','Something changed in 2025. Find the new memory.'):rec.route==='alone'?tr('Has sobrevivido, pero alguien falta. El futuro te espera.','You survived, but someone is missing. The future awaits.'):tr('El reloj aún te permite volver a intentarlo.','The watch still lets you try again.'),true)}};
- const start=()=>{trusted=false;stage='arrival';draw()};
+ const start=()=>{trusted=!preview&&S.introPhone==='answered';stage='arrival';draw()};
  const choose=(id)=>{sfx('click');switch(id){
   case 'listen':trusted=true;stage='listen';break;
   case 'rush':stage='danger';break;
@@ -1443,7 +1463,7 @@ function girlCheck(){if(window.C2?.on||!S.on||(S.fear??2)===0)return;const k=S.r
 function render(){const e=S.era,f=S.f;document.documentElement.dataset.era=e;document.documentElement.lang=S.lang;
  if(S.room==='basement'&&!f.basement)S.room='hall';
  {const n=Object.values(f).filter(Boolean).length;if(S.cf==null)S.cf=n;if(n>S.cf){S.coins+=n-S.cf;S.cf=n}}
- if(S.room==='garden'&&e==='2025'&&f.planted&&!f.grown&&S.on){f.grown=1;setTimeout(()=>growMG(()=>say('d_garden_2025t')),400)}
+ if(S.room==='garden'&&e==='2025'&&f.planted&&!f.grown&&S.on&&$('title').hidden){f.grown=1;const state=S;setTimeout(()=>{if(S===state&&S.room==='garden'&&S.era==='2025'&&$('mg').hidden&&$('dlg').hidden&&$('title').hidden)growMG(()=>say('d_garden_2025t'))},400)}
  const key=S.room+e+JSON.stringify(f)+(S.ecos||[]).length;
  if(window.PAINT&&!window.C2?.on){document.body.classList.add('p1');paused3=true;if(key!==lastKey){lastKey=key;const sc=roomScene(S.room,e,f);PAINT.show(sc,sc.extra||'',nextTrans)}nextTrans=null}
  else{if(document.body.classList.contains('p1')){document.body.classList.remove('p1');window.PAINT?.hide();paused3=false;lastKey=''}if(ok3&&key!==lastKey){lastKey=key;build()}}
@@ -1451,7 +1471,7 @@ function render(){const e=S.era,f=S.f;document.documentElement.dataset.era=e;doc
  $('navs').innerHTML=Object.entries(ex).map(([d,rm])=>`<button class="nav ${d}" data-go="${rm}">${d==='r'||d==='d'?'':ar[d]+' '}${t('rooms')[rm]}${d==='r'||d==='d'?' '+ar[d]:''}</button>`).join('');
  document.querySelectorAll('#map b').forEach(b=>{b.className=(S.seen[b.dataset.r]?'seen ':'')+(b.dataset.r===S.room?'cur':'')});
  ui();save();setTimeout(()=>{guide();tutTick();girlCheck();emit('scene',{room:S.room,era:S.era})},60)}
-function ui(){syncDrama();$('bTV80').textContent=S.lang==='es'?'Ver la tele de los 80':'Watch 80s television';$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
+function ui(){syncDrama();$('bIntro').hidden=!S.on||!S.introSeen;$('bIntro').textContent=S.lang==='es'?'Ver nuevo inicio':'See new opening';$('bTV80').textContent=S.lang==='es'?'Ver la tele de los 80':'Watch 80s television';$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
  $('coins').innerHTML=t('coins',S.coins);$('bHint').textContent=t('hint')+' · '+S.coins;$('bJour').textContent=t('jour');$('bSnd').textContent=t(S.snd?'snd1':'snd0');$('bLang').textContent=S.lang==='es'?'EN':'ES';$('bLang2').textContent=S.lang==='es'?'English':'Español';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  $('inv').innerHTML=S.inv.length?S.inv.map(i=>`<div class="it${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0">${ICON[i]}<span>${t('items')[i]}</span></div>`).join(''):`<span class="em">${t('empty')}</span>`;
@@ -1485,14 +1505,14 @@ $('watch').addEventListener('click',ev=>{if(window.C2?.on)return;const b=ev.targ
 $('bHint').onclick=hint;$('bCoins').onclick=hint;$('bJour').onclick=journal;$('bSet').onclick=settings;
 $('bSnd').onclick=()=>{S.snd=!S.snd;if(!S.snd)stopNarration();initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
 const lang=()=>{S.lang=S.lang==='es'?'en':'es';if(window.C2?.on){ui();C2.refresh();return}render();if(S.on)desc()};$('bLang').onclick=lang;$('bLang2').onclick=lang;
-const GV=7;
+const GV=8;
 function beginMansion(restart=false){
  if(window.C2?.on){C2.stop();lastKey=''}ADS.start();initAudio();
  if(restart){const settings={lang:S.lang,snd:S.snd,voice:S.voice,systemVoice:S.systemVoice,soft:S.soft,fear:S.fear,guide:S.guide,stream:S.stream};S=Object.assign(fresh(),settings);sel=null;cq=[];cOn=false;$('coach').hidden=true;S.t0=Date.now()}
  S.gv=GV;S.on=1;S.t0||=Date.now();$('title').hidden=true;render();
  if(!S.f.watch&&!S.introSeen)mansionPrologue();else if(S.f.watch&&!S.f.card)portalScene();else desc();
 }
-$('bPlay').onclick=()=>beginMansion(false);$('bTrial').onclick=()=>christmasDrama(true);$('bTV80').onclick=()=>tv80(true);
+$('bPlay').onclick=()=>beginMansion(false);$('bTrial').onclick=()=>christmasDrama(true);$('bIntro').onclick=()=>mansionPrologue(true);$('bTV80').onclick=()=>tv80(true);
 $('bNew').onclick=()=>{const es=S.lang==='es';dlg(`<p>${es?'¿Empezar una nueva partida de la mansión? Tu partida de los veranos no cambia.':'Start a new mansion game? Your summers save will not change.'}</p><div class="row"><button id="restartMansion" class="btn">${es?'Empezar':'Start'}</button><button class="btn ghost" data-x>${t('cancel')}</button></div>`);$('restartMansion').onclick=()=>{closeD();beginMansion(true)}};
 $('dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeD()});
 $('bMenu').onclick=()=>{ADS.stop();save();stopNarration();$('title').hidden=false};
@@ -1509,12 +1529,12 @@ function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}cat
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script type="module" src="c2.js?v=7.0"></script>
-<script type="module" src="fear.js?v=7.0"></script>
-<script type="module" src="extras.js?v=7.0"></script>
-<script type="module" src="clara.js?v=7.0"></script>
-<link rel="stylesheet" href="cinematic.css?v=7.0">
-<script type="module" src="cinematic.js?v=7.0"></script>
+<script type="module" src="c2.js?v=8.0"></script>
+<script type="module" src="fear.js?v=8.0"></script>
+<script type="module" src="extras.js?v=8.0"></script>
+<script type="module" src="clara.js?v=8.0"></script>
+<link rel="stylesheet" href="cinematic.css?v=8.0">
+<script type="module" src="cinematic.js?v=8.0"></script>
 <div id="mg" hidden></div>
 <div id="coach" hidden><div class="hole"></div><div class="bub"></div></div>
 </body>

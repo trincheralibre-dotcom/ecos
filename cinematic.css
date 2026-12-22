@@ -319,3 +319,25 @@ body.c2on #mDrama{display:none!important}
 @media(prefers-reduced-motion:reduce){#mg .tv80-shot,#mg .tv80-spotlights,#mg .tv80-glass.tuning .tv80-static,#mg .tv80-viz i{animation:none}}
 @keyframes tv80Camera{0%,45%{transform:scale(1.02) translate(0,0)}49%,70%{transform:scale(1.20) translate(-2%,3%)}74%,100%{transform:scale(1.07) translate(1.3%,-.4%)}}
 @media(prefers-reduced-motion:reduce){#mg .tv80-shot{animation:none}}
+/* V8 · never let a transparent canvas intercept the crystal. */
+#mg.mansion-scratch{box-sizing:border-box;overflow-y:auto;touch-action:pan-y;z-index:175;gap:12px;padding:clamp(10px,2vw,24px)}
+#mg.mansion-scratch .zoomBox{width:min(78vw,420px,46dvh);isolation:isolate}
+#mg.mansion-scratch canvas[hidden],#mg.mansion-scratch button[hidden]{display:none!important}
+#mg.mansion-scratch .amberG{z-index:3;border:0;pointer-events:auto}
+#mg.mansion-scratch canvas{z-index:2;touch-action:none}
+#mg.mansion-scratch .amberG.on{box-shadow:0 0 24px #ffd26b99;outline:2px solid #ffd19091}
+#mg.grow .grow-continue{position:absolute;z-index:5;bottom:clamp(18px,5vh,48px);left:50%;transform:translateX(-50%);background:#d7ac70;color:#1b1006;border:1px solid #f3d09a}
+#mg.mansion-crystal .watch-photo{width:min(70vw,400px,42dvh)}
+#mg.mansion-crystal button[hidden]{display:none!important}
+/* V8 · an immediate, playable cold open */
+#mg.mansion-coldcall .call-card{display:flex;align-items:center;gap:15px;padding:15px;border:1px solid #dcb88355;border-radius:12px;background:#100e12c9;margin:15px 0}
+#mg.mansion-coldcall .call-card span,#mg.mansion-coldcall .call-card small{display:block;color:#d9c6a9;font-size:12px;letter-spacing:.07em}
+#mg.mansion-coldcall .call-card strong{display:block;font:600 clamp(22px,4vw,36px)/1.2 Georgia,serif;color:#fff4d8}
+#mg.mansion-coldcall .call-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:#286d52;color:white;font-size:27px;animation:callPulse 1.5s infinite}
+#mg.mansion-coldcall .call-card.ended .call-icon{animation:none;background:#655445}
+#mg.mansion-coldcall .call-dialogue{font-size:clamp(16px,2vw,21px);line-height:1.55;border-left:2px solid #d7ad75;padding-left:13px;color:#ffe8bc}
+#mg.mansion-coldcall .call-whisper{font-size:14px;color:#c5b9ab}
+#mg.mansion-coldcall [hidden]{display:none!important}
+#mg.mansion-coldcall #mEnter,#mg.mansion-coldcall #callExit{margin-top:8px}
+@keyframes callPulse{0%,100%{box-shadow:0 0 0 0 #5bcc9b00}50%{box-shadow:0 0 0 9px #5bcc9b36}}
+@media(prefers-reduced-motion:reduce){#mg.mansion-coldcall .call-icon{animation:none}}
