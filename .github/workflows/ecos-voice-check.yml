@@ -24,7 +24,13 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as r:
                   data = json.load(r)
           except urllib.error.HTTPError as e:
-              sys.exit(f'ElevenLabs devuelve HTTP {e.code}. Revisa la validez y permisos de la clave.')
+              try:
+                  info = json.loads(e.read(8192)).get('detail', {})
+                  status = info.get('status', '') if isinstance(info, dict) else ''
+              except (ValueError, AttributeError):
+                  status = ''
+              known = {'invalid_api_key','missing_permissions','unauthorized','authentication_error','invalid_authorization','quota_exceeded','detected_unusual_activity','voice_not_found','permission_denied','api_key_not_found','api_key_expired','invalid_api_key_format','invalid_api_key_permissions'}
+              sys.exit(f'ElevenLabs HTTP {e.code}; diagnóstico: {status if status in known else "no especificado"}')
           except (urllib.error.URLError, TimeoutError, ValueError):
               sys.exit('No se pudo verificar ElevenLabs.')
           voices = data.get('voices', [])
