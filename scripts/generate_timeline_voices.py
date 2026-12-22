@@ -24,7 +24,7 @@ def main():
     else: manifest={'clips':{}}
     manifest.setdefault('clips',{})
     selected=[k for k in selected if not ((DIR/'es'/f'{k}.mp3').is_file() and manifest['clips'].get(k)==f'es/{k}.mp3')]
-    count=sum(len(CLIPS[k]['es']) for k in selected)
+    count=sum(len(CLIPS[k].get('tts',CLIPS[k]['es'])) for k in selected)
     print(f'{len(selected)} new clips, {count} characters. Existing recordings are skipped.')
     if count>args.max_chars: parser.error('Character safety limit exceeded')
     if not args.generate:
@@ -45,7 +45,8 @@ def main():
     (DIR/'es').mkdir(exist_ok=True)
     for k in selected:
         clip=CLIPS[k]; voice=args.voice_id or voices[clip['role']]
-        payload=json.dumps({'text':clip['es'],'model_id':'eleven_multilingual_v2','voice_settings':{'stability':0.48,'similarity_boost':0.75,'style':0.18,'use_speaker_boost':True}},ensure_ascii=False).encode()
+        settings={'stability':0.48,'similarity_boost':0.75,'style':0.18,'use_speaker_boost':True};settings.update(clip.get('settings',{}))
+        payload=json.dumps({'text':clip.get('tts',clip['es']),'model_id':clip.get('model','eleven_multilingual_v2'),'voice_settings':settings},ensure_ascii=False).encode()
         req=urllib.request.Request('https://api.elevenlabs.io/v1/text-to-speech/'+voice+'?output_format=mp3_44100_128',data=payload,headers={'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},method='POST')
         try:
             with urllib.request.urlopen(req,timeout=90) as response:
