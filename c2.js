@@ -228,6 +228,36 @@ const SC = {
    hs: { terror: P(25, 275, 150, 200), ufo: P(180, 280, 450, 600), tvVid: P(705, 360, 130, 100), doorVid: P(855, 220, 295, 345), calendar: P(1540, 195, 120, 170), pinned: P(1465, 245, 80, 100), register: P(1340, 420, 332, 190), bell: P(1190, 545, 100, 70) },
    glows: [[460, 120, 300, '#ff3da8', 'flicker'], [1265, 150, 200, '#4a8cff', 'pulse'], [770, 410, 160, '#e8f0ff', 'flicker'], [1340, 370, 220, '#ffc070'], [995, 215, 260, '#ff3da8']],
    screens: [['tvVid', P(722, 375, 100, 70)]], dust: '#ffb0e8', rain: P(865, 230, 280, 330) } } };
+const STEPS=['call','photoSeen','win','cass','played','login','notes','vhs','pol','watched','restored'];
+const MISSIONS={
+ es:['Escucha la llamada','Investiga la fotografía','Sigue el recuerdo de Clara','Recupera la cinta','Reproduce la grabación','Encuentra a Marta','Investiga el ordenador','Visita el videoclub','Recupera lo que se perdió','Mira la grabación','Devuelve el recuerdo','Clara está a salvo'],
+ en:['Listen to the call','Investigate the photograph','Follow Clara’s memory','Recover the cassette','Play the recording','Find Marta','Investigate the computer','Visit the video store','Recover what was lost','Watch the recording','Restore the memory','Clara is safe']
+};
+const MEMORIES=[
+ {until:'call',img:'breakfast',speaker:['Una voz','A voice'],es:'¿Oyes el ruido de la cocina? Era domingo. Todo parecía eterno entonces. Descuelga el teléfono. Hay algo que necesito decirte.',en:'Can you hear the kitchen? It was Sunday. Everything seemed to last forever then. Pick up the phone. There is something I need to tell you.'},
+ {until:'played',img:'street',speaker:['Clara','Clara'],es:'Mi hermana y yo jugábamos hasta que se encendían las farolas. Decíamos «cinco minutos más» aunque ya era la hora de volver. Si ves una foto en la casa, mira con atención. No quiero desaparecer de ella.',en:'My sister and I played until the street lamps came on. We always said “five more minutes.” If you see a photograph at home, look closely. I do not want to disappear from it.'},
+ {until:'notes',img:'tape',speaker:['Clara','Clara'],es:'Marta me grabó una cinta. A veces pienso que aquella música es el último hilo que me mantiene aquí. Si un recuerdo te parece insignificante, cuídalo igualmente.',en:'Marta made me a tape. Sometimes I think that music is the last thread holding me here. Even a small memory is worth protecting.'},
+ {until:'watched',img:'computer',speaker:['Clara','Clara'],es:'Marta siempre decía que aquel ordenador cambiaría el mundo. Yo solo quería que escribiera mi nombre y nunca lo borrase. Hay un recuerdo que todavía podemos devolver a su sitio.',en:'Marta always said that computer would change the world. I only wanted her to type my name and never erase it. There is a memory we can still put back.'},
+ {until:'restored',img:'return',speaker:['Clara','Clara'],es:'Me acuerdo de la luz que entraba por el salón, de las risas y de una silla que ahora está vacía. No hace falta que sea perfecto. Solo necesito que alguien recuerde que estuve allí.',en:'I remember the light in the living room, the laughter and a chair that is now empty. It does not have to be perfect. I just need someone to remember I was there.'},
+ {until:null,img:'return',speaker:['Clara','Clara'],es:'Gracias por volver. No hemos recuperado solo una fotografía. Hemos recuperado una vida. Si alguna vez vuelves a esta casa, sabrás dónde encontrarme.',en:'Thank you for coming back. We did not just recover a photograph. We recovered a life. If you ever return to this house, you will know where to find me.'}
+];
+function memoryTalk(){
+ const m=MEMORIES.find(x=>!x.until||!C.f[x.until]); const isEs=L()==='es';
+ const text=m[isEs?'es':'en'];
+ box(`<div class="clara-memory"><img src="img/memories/${m.img}.jpg" alt=""></div><div class="clara-dialogue"><b>${m.speaker[isEs?0:1]}</b>${text}</div><div class="row"><button class="btn" data-x>${isEs?'Volver a la historia':'Return to the story'}</button></div>`);
+ E.speak(text,'girl'); E.sfx('motif');
+}
+function chapterUI(){
+ const g=$('goal'),bar=$('claraBar'),i=hintIdx(),n=STEPS.filter(k=>C.f[k]).length;
+ g.hidden=!!C.done;g.textContent=(L()==='es'?'✦ ':'✦ ')+MISSIONS[L()][i];
+ bar.hidden=false;$('claraSpeak').textContent=L()==='es'?'✦ Hablar con '+(C.f.call?'Clara':'la voz'):'✦ Talk to '+(C.f.call?'Clara':'the voice');
+ $('claraSpeak').onclick=memoryTalk;
+ $('claraLabel').textContent=L()==='es'?'Recuerdos':'Memories';
+ bar.querySelector('.clara-progress i').style.width=(n/STEPS.length*100)+'%';
+ bar.querySelector('.clara-num').textContent=n+'/'+STEPS.length;
+}
+const HOT_LABELS={es:{phone75:'Teléfono rojo',photo75:'Fotografías familiares',dog:'Perro de porcelana',tv75:'Televisor antiguo',radio75:'Radio',lamp75:'Lámpara',window75:'Ventana',portrait75:'Retrato',door75:'Puerta',door85:'Salir a los recreativos',door95:'Salir al videoclub',boombox:'Radiocasete',arcadeGame:'Máquina Astro Eco',counter:'Mostrador',pc:'Ordenador de Marta',register:'Caja registradora',pinned:'Fotografía',vcr:'Reproductor VHS',doorArc:'Regresar al salón',doorVid:'Regresar al salón',watch:'Reloj de bolsillo',gclock:'Reloj de pie',portrait:'Retrato',door:'Puerta',window_h:'Ventana'},en:{phone75:'Red telephone',photo75:'Family photographs',dog:'Porcelain dog',tv75:'Old television',radio75:'Radio',lamp75:'Lamp',window75:'Window',portrait75:'Portrait',door75:'Door',door85:'Go to the arcade',door95:'Go to the video store',boombox:'Cassette player',arcadeGame:'Astro Eco machine',counter:'Counter',pc:'Marta’s computer',register:'Cash register',pinned:'Photograph',vcr:'VHS player',doorArc:'Return to living room',doorVid:'Return to living room',watch:'Pocket watch',gclock:'Grandfather clock',portrait:'Portrait',door:'Door',window_h:'Window'}};
+const labelFor=id=>HOT_LABELS[L()]?.[id]||id.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
 const MUSKEY = { phone75: 'phone', radio75: 'radio', tv75: 'tv', tv85: 'console', counter: 'cassette', rubik: 'rubik', lava: 'lava', discman: 'discman', pc: 'pc', arcadeGame: 'arcade', boombox: 'boombox', racer: 'arcade' };
 
 let focusReq = null, lastPR = '', C, panX = 0, timers = [], raf = 0;
@@ -254,13 +284,13 @@ function renderScene(sc, extra, trans) {
   (sc.snow ? `<canvas class="rn snow" style="left:${sc.snow[0]}%;top:${sc.snow[1]}%;width:${sc.snow[2]}%;height:${sc.snow[3]}%"></canvas>` : '') +
   (sc.screens || []).map(([id, r]) => `<canvas class="sc" data-s="${id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></canvas>`).join('') +
   (extra || '') +
-  Object.entries(sc.hs).map(([id, r]) => `<button class="h" data-h="${id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%" aria-label="${id}"></button>`).join('') +
+  Object.entries(sc.hs).map(([id, r]) => `<button class="h" data-h="${id}" style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%" aria-label="${labelFor(id)}"></button>`).join('') +
   `<div class="dust">${Array.from({ length: 26 }, () => `<s style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 14}s;animation-duration:${9 + Math.random() * 9}s;background:${sc.dust}"></s>`).join('')}</div>`;
- root.appendChild(v);
- if (old) { const same = old.querySelector('img')?.getAttribute('src') === sc.img; olds.forEach(o => o !== old && o.remove());
+ v.insertAdjacentHTML("beforeend",'<i class="cine-light"></i>');root.appendChild(v);
+ if (old) { old.inert=true; const same = old.querySelector('img')?.getAttribute('src') === sc.img; olds.forEach(o => o !== old && o.remove());
   if (same && !trans) old.remove();
-  else if (trans === 'wave' && !E.soft()) { v.classList.add('wave'); const ring = document.createElement('i'); ring.className = 'ring'; root.appendChild(ring); setTimeout(() => { old.remove(); ring.remove(); v.classList.remove('wave') }, 1500) }
-  else { v.style.opacity = 0; requestAnimationFrame(() => { v.style.transition = 'opacity .35s'; v.style.opacity = 1 }); setTimeout(() => old.remove(), 380) } }
+  else if (trans === 'wave' && !E.soft()) { v.classList.add('wave'); const ring = document.createElement('i'); ring.className = 'ring'; root.appendChild(ring); setTimeout(() => { old.remove(); ring.remove(); v.classList.remove('wave') }, 1200) }
+  else { v.style.opacity = 0; requestAnimationFrame(() => { v.style.transition = E.soft()?'none':'opacity .25s'; v.style.opacity = 1 }); setTimeout(() => old.remove(), 380) } }
  layout();
 }
 function render(trans) {
@@ -270,23 +300,26 @@ function render(trans) {
  ui(); save(); E.setMusic(C.room === 'arcade' ? '1985' : C.room === 'video' ? '1995' : C.era);
 }
 function layout() {
- const st = $('stage'), W = st.clientWidth, H = st.clientHeight, iw = Math.max(W, H * 16 / 9);
- $('c2').querySelectorAll('.v').forEach(v => { v.style.width = iw + 'px'; v.style.height = iw * 9 / 16 + 'px'; v.style.top = (H - iw * 9 / 16) / 2 + 'px' });
- if (focusReq != null) { panX = (W - iw) * focusReq; focusReq = null }
- const min = W - iw; panX = Math.max(min, Math.min(0, panX)); $('c2').querySelectorAll('.v').forEach(v => v.style.transform = `translateX(${panX}px)`)
+ const st=$('stage'),W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;
+ const natural=H*16/9,iw=natural,centered=iw<=W;
+ $('c2').querySelectorAll('.v').forEach(v=>{v.style.width=iw+'px';v.style.height=H+'px';v.style.top='0px'});
+ if(centered){panX=(W-iw)/2;focusReq=null}
+ else{if(focusReq!=null){panX=(W-iw)*focusReq;focusReq=null}panX=Math.max(W-iw,Math.min(0,panX))}
+ $('c2').querySelectorAll('.v').forEach(v=>v.style.transform=`translateX(${panX}px)`);
 }
+
 function ui() {
  $('where').textContent = `${T('rooms')[C.room]} · ${C.room === 'salon' ? C.era : C.room === 'arcade' ? '1985' : '1995'} · ${C.room === 'salon' ? T('eras')[C.era] : ''}`;
  $('coins').innerHTML = (L() === 'es' ? 'Monedas: ' : 'Coins: ') + `<b>${C.coins}</b>`; $('bHint').textContent = (L() === 'es' ? 'Pista · ' : 'Hint · ') + C.coins;
  const ICON = { cassette: '<svg viewBox="0 0 40 40"><rect x="4" y="10" width="32" height="20" rx="3" fill="#333"/><rect x="8" y="13" width="24" height="7" fill="#f3e3b0"/><circle cx="14" cy="24" r="3" fill="#ddd"/><circle cx="26" cy="24" r="3" fill="#ddd"/></svg>', vhs: '<svg viewBox="0 0 40 40"><rect x="3" y="11" width="34" height="19" rx="2" fill="#111"/><rect x="9" y="15" width="22" height="8" rx="2" fill="#333"/><circle cx="14" cy="19" r="3" fill="#777"/><circle cx="26" cy="19" r="3" fill="#777"/></svg>', polaroid: '<svg viewBox="0 0 40 40"><rect x="8" y="5" width="24" height="30" fill="#f4f1e6"/><rect x="11" y="8" width="18" height="18" fill="#c98a5a"/><circle cx="20" cy="15" r="4" fill="#5a3a2a"/></svg>' };
  $('inv').innerHTML = C.inv.length ? C.inv.map(i => `<div class="it">${ICON[i]}<span>${T('items')[i]}</span></div>`).join('') : `<span class="em">${T('empty')}</span>`;
  $('watch').innerHTML = ['1975', '1985', '1995'].map(y => `<button data-c2e="${y}" class="${y === C.era && C.room === 'salon' ? 'on' : ''}" ${C.eras.includes(y) ? '' : 'disabled'}>${C.eras.includes(y) ? y : '?'}</button>`).join('') + `<button data-c2m="1" style="flex:1.4;font-size:14px">${T('museum')}</button>`;
- $('navs').innerHTML = '';
+ $('navs').innerHTML = '';chapterUI();
 }
 /* ---------- LIVE SCREENS & RAIN ---------- */
 let tvFrame = 0;
 function draw() {
- raf = requestAnimationFrame(draw); tvFrame++; if (tvFrame % 3) return; const t = performance.now() / 1000;
+ raf = requestAnimationFrame(draw); tvFrame++; if(document.hidden||!$('title').hidden||E.state?.().dlg||tvFrame % 3)return; const t = performance.now() / 1000;
  document.querySelectorAll('#c2 .v:last-of-type canvas.sc').forEach(cv => {
   const w = cv.width = 160, h = cv.height = 120, x = cv.getContext('2d'), id = cv.dataset.s;
   if (id === 'tv85') { const sk = x.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#5ab0ff'); sk.addColorStop(1, '#bfe8ff'); x.fillStyle = sk; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const cx = ((i * 70 - t * 12) % 220 + 220) % 220 - 30; x.fillRect(cx, 18 + i * 9, 26, 6) } x.fillStyle = '#3a9a3a'; for (let i = -1; i < 6; i++) { const px = ((i * 40 - t * 30) % 240 + 240) % 240 - 40; x.beginPath(); x.arc(px, 102, 28, PI, 0); x.fill() } x.fillStyle = '#7a4a2a'; x.fillRect(0, 100, w, 20); const jy = 84 - Math.abs(Math.sin(t * 3)) * 22; x.fillStyle = '#e2483d'; x.fillRect(60, jy, 10, 12); x.fillStyle = '#ffd257'; x.fillRect(61, jy - 6, 8, 6); x.fillStyle = '#fff'; x.font = 'bold 9px monospace'; x.fillText('♥♥♥   0' + (Math.floor(t * 10) % 10000), 6, 11) }
@@ -307,7 +340,7 @@ function act(id) {
  const exit = scene().exits.find(e => e[0] === id); if (exit) { go(exit[1]); return }
  switch (id) {
   case 'phone75': if (!f.call) { find('call'); if (!C.eras.includes('1985')) C.eras.push('1985'); E.sfx('get'); say('phone75') } else say('phone75b'); break;
-  case 'photo75': if (f.restored) { say('photo75done'); photoView(true) } else if (has('polaroid') && f.watched) { del('polaroid'); find('restored'); E.sfx('win'); say('restore'); render(); setTimeout(() => { photoView(true); setTimeout(ending, 2600) }, 600); return } else { find('photoSeen'); say('photo75'); photoView(false) } break;
+  case 'photo75': if (f.restored) { say('photo75done'); photoView(true) } else if (has('polaroid') && f.watched) { del('polaroid'); find('restored'); E.sfx('win'); say('restore'); render(); setTimeout(()=>{photoView(true);const close=$('dlg').querySelector('[data-x]');if(close)close.addEventListener('click',ending,{once:true})},600); return } else { find('photoSeen'); say('photo75'); photoView(false) } break;
   case 'dog': find('dog'); say('dog'); break;
   case 'tv75': say('tv75'); E.sfx('motif'); break;
   case 'radio75': radio(); return;
@@ -404,20 +437,33 @@ function museumView() {
  box(`<p><b>${T('museum')}</b> · <span class="small">${T('museumCount')(C.mus.length)}</span></p><div style="display:grid;gap:8px;max-height:56vh;overflow:auto">${C.mus.length ? C.mus.map(m => { const [n, d] = MUS.find(x => x[0] === m)[1][L()]; return `<div style="padding:10px 12px;border-radius:10px;background:#ffffff10"><b>${n}</b><br><span class="small">${d}</span></div>` }).join('') : `<span class="small">${T('museumEmpty')}</span>`}</div><div class="row"><button class="btn" data-x>${T('close')}</button></div>`)
 }
 function hintIdx() { const f = C.f; if (!f.call) return 0; if (!f.photoSeen) return 1; if (!f.win) return 2; if (!f.cass) return 3; if (!f.played) return 4; if (!f.login) return 5; if (!f.notes) return 6; if (!f.vhs) return 7; if (!f.pol) return 8; if (!f.watched) return 9; if (!f.restored) return 10; return 11 }
-function hint() { const show = () => box(`<p>${T('hint')[hintIdx()]}</p><div class="row"><button class="btn" data-x>${T('close')}</button></div>`);
- box(`<p>${T('needCoin')}</p><div class="row"><button class="btn" id="hu" ${C.coins < 1 ? 'disabled' : ''}>${T('useCoin')}</button><button class="btn ghost" data-x>${T('close')}</button></div>`);
- $('hu').onclick = () => { if (C.coins < 1) return; C.coins--; ui(); save(); show() } }
-function ending() { C.done = 1; save(); const [h, p] = T('end'); $('end').innerHTML = `<div class="box"><h2>${h}</h2><p>${p}</p><p class="small">${T('museumCount')(C.mus.length)}</p><p class="small" style="margin-top:10px">${T('next')}</p><div class="row"><button class="btn" id="e2m">${T('menu')}</button><button class="btn ghost" id="e2c">${T('close')}</button></div></div>`; $('end').hidden = false; $('e2m').onclick = () => { $('end').hidden = true; window.C2.stop(); $('title').hidden = false }; $('e2c').onclick = () => $('end').hidden = true }
+function hint() {
+ const es=L()==='es',show=()=>box(`<p>${T('hint')[hintIdx()]}</p><div class="row"><button class="btn" data-x>${T('close')}</button></div>`);
+ box(`<p>${es?'Si estás atascado, Clara puede orientarte.':'If you are stuck, Clara can guide you.'}</p><button class="ch" id="hu">${es?'Pista gratis':'Free hint'}</button>${E.ads?.has()?`<button class="ch" id="ha">${es?'Ver anuncio voluntario · +2 monedas':'Optional ad · +2 coins'}</button>`:''}<div class="row"><button class="btn ghost" data-x>${T('close')}</button></div>`);
+ $('hu').onclick=show;
+ if($('ha'))$('ha').onclick=()=>{E.closeD();E.ads.rewarded(()=>{C.coins+=2;ui();save();show()},show)};
+}
+
+function ending(){
+ C.done=1;save();E.ads?.stop();const [h,p]=T('end'),es=L()==='es';
+ $('end').innerHTML=`<div class="box"><div class="clara-memory"><img src="img/memories/return.jpg" alt=""></div><h2>${h}</h2><p>${p}</p><p class="small">${T('museumCount')(C.mus.length)}</p><p class="chapter-next">${T('next')}</p><div class="row"><button class="btn" id="e2m">${T('menu')}</button><button class="btn ghost" id="e2c">${es?'Seguir explorando':'Keep exploring'}</button><button class="btn ghost" id="e2s">${es?'Compartir':'Share'}</button></div></div>`;
+ $('end').hidden=false;
+ $('e2m').onclick=()=>{$('end').hidden=true;window.C2.stop();$('title').hidden=false};
+ $('e2c').onclick=()=>{$('end').hidden=true;E.ads?.start()};
+ $('e2s').onclick=async()=>{const text=(es?'He recuperado el verano que olvidamos en ECOS. ¿Qué recuerdos encontrarás tú?':'I recovered the summer we forgot in ECOS. What memories will you find?')+' '+location.href;try{if(navigator.share)await navigator.share({title:'ECOS',text});else{await navigator.clipboard.writeText(text);$('e2s').textContent=es?'Copiado':'Copied'}}catch(e){}};
+}
+
 
 /* ---------- INPUT ---------- */
 let drag = null, moved = 0;
 function bind() {
  const st = $('c2');
  st.onpointerdown = e => { drag = e.clientX; moved = 0 };
+ st.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){panX+=e.key==='ArrowLeft'?80:-80;layout();e.preventDefault()}});
  new ResizeObserver(() => !window.C2.on && !$('c2').hidden && layout()).observe($('stage'));
- st.onpointermove = e => { if (drag == null) return; const dx = e.clientX - drag; moved += Math.abs(dx); drag = e.clientX; panX += dx; layout() };
+ st.onpointermove = e => { const r=st.getBoundingClientRect();st.style.setProperty('--light-x',((e.clientX-r.left)/r.width*100)+'%');st.style.setProperty('--light-y',((e.clientY-r.top)/r.height*100)+'%');if (drag == null) return; const dx = e.clientX - drag; moved += Math.abs(dx); drag = e.clientX; panX += dx; layout() };
  st.onpointerup = () => drag = null; st.onpointerleave = () => drag = null;
- st.onclick = e => { if (moved > 10) return; const b = e.target.closest('[data-h]'); if (!b) { const v = e.target.closest('.v'); if (v) { const r = v.getBoundingClientRect(), i = document.createElement('i'); i.className = 'tap'; i.style.left = (e.clientX - r.left) / r.width * 100 + '%'; i.style.top = (e.clientY - r.top) / r.height * 100 + '%'; v.appendChild(i); setTimeout(() => i.remove(), 520) } return } if (window.C2.on) act(b.dataset.h); else E.paintAct?.(b.dataset.h) };
+ st.onclick = e => { if (e.detail!==0&&moved > 10) return; const b = e.target.closest('[data-h]'); if (!b) { const v = e.target.closest('.v'); if (v) { const r = v.getBoundingClientRect(), i = document.createElement('i'); i.className = 'tap'; i.style.left = (e.clientX - r.left) / r.width * 100 + '%'; i.style.top = (e.clientY - r.top) / r.height * 100 + '%'; v.appendChild(i); setTimeout(() => i.remove(), 520) } return } if (window.C2.on) act(b.dataset.h); else E.paintAct?.(b.dataset.h) };
  $('watch').addEventListener('click', e => { if (!window.C2.on) return; const b = e.target.closest('[data-c2e]'); if (b && !b.disabled) jump(b.dataset.c2e); if (e.target.closest('[data-c2m]')) museumView() });
  new ResizeObserver(() => window.C2.on && layout()).observe($('stage'))
 }
@@ -425,7 +471,10 @@ let bound = false;
 window.PAINT = { show(sc, extra, trans) { if (!bound) { bind(); bound = true } if (sc.room && sc.room !== lastPR) { lastPR = sc.room; focusReq = sc.fx ?? .5 } $('c2').hidden = false; renderScene(sc, extra, trans); if (!raf) draw() }, hide() { if (window.C2.on) return; $('c2').hidden = true; $('c2').innerHTML = ''; cancelAnimationFrame(raf); raf = 0 } };
 window.C2 = {
  on: false,
- start(reset) { if (!bound) { bind(); bound = true } C = reset ? fresh() : load(); this.on = true; document.body.classList.add('c2on'); E.pause3D(true); $('c2').hidden = false; $('c2').innerHTML = ''; render(); say(Object.keys(C.f).length ? `d_${C.room}_${C.room === 'salon' ? C.era : C.room === 'arcade' ? '1985' : '1995'}` : 'intro'); cancelAnimationFrame(raf); draw() },
- stop() { this.on = false; document.body.classList.remove('c2on'); $('c2').hidden = true; $('c2').innerHTML = ''; cancelAnimationFrame(raf); raf = 0; E.pause3D(false); E.setMusic(null) },
+ start(reset) { if (!bound) { bind(); bound = true } C = reset ? fresh() : load();focusReq=C.room==='salon'&&C.era==='1975'?.65:.5; this.on = true; document.body.classList.add('c2on'); E.pause3D(true); $('c2').hidden = false; $('c2').innerHTML = ''; render(); say(Object.keys(C.f).length ? `d_${C.room}_${C.room === 'salon' ? C.era : C.room === 'arcade' ? '1985' : '1995'}` : 'intro'); cancelAnimationFrame(raf); draw() },
+ stop() { E.ads?.stop();$('claraBar').hidden=true;this.on = false; document.body.classList.remove('c2on'); $('c2').hidden = true; $('c2').innerHTML = ''; cancelAnimationFrame(raf); raf = 0; E.pause3D(false); E.setMusic(null) },
  room() { return C ? C.room : 'salon' }, hint, journal() { const J = T('J'), done = Object.keys(J).filter(k => C.f[k]); E.dlg(`<p><b>${T('jTitle')}</b></p><div style="display:grid;gap:8px;max-height:56vh;overflow:auto">${done.map(k => `<div style="padding:10px 12px;border-radius:10px;background:#ffffff10;border-left:3px solid var(--acc)">${J[k]}</div>`).join('') || `<span class="small">…</span>`}</div><p class="small" style="margin-top:12px">${T('jLeft')(Object.keys(J).length - done.length)}</p><div class="row"><button class="btn" data-x>${T('close')}</button></div>`) }, refresh() { render(); desc() }, has: () => { const s = load(); return Object.keys(s.f).length > 0 }
 };
+
+// Ensure painted mode is usable immediately, even when remote fonts or 3D assets are unavailable.
+E.refresh?.();

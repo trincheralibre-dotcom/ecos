@@ -15,3 +15,15 @@ Aventura cinematográfica de viajes en el tiempo para navegador (móvil y ordena
 - `img/`, `mus/`, `vo/` — imágenes, música y voces (ElevenLabs).
 
 Para jugar en local: sirve la carpeta con cualquier servidor web estático y abre `index.html`.
+
+## Edición cinematográfica V2
+
+Esta versión integra la compañera Clara del capítulo 1 con nuevas conversaciones y recuerdos del capítulo 2, objetivos progresivos, pistas gratuitas, encuadre adaptativo y subtítulos más legibles. Se preservan las escenas, voces, música y modos originales.
+
+- `cinematic.css` / `cinematic.js`: presentación y encuadre adaptativo.
+- `img/memories/`: imágenes provisionales para recuerdos opcionales.
+- `JUGAR.html`: versión para abrir desde una carpeta descomprimida, con el código JavaScript integrado; necesita las carpetas de recursos.
+- `build_local.py`: regenera JUGAR.html al editar el juego.
+- `LEEME.txt`: instrucciones y limitaciones.
+
+**Versión de trabajo:** validación de sintaxis JavaScript realizada; pendiente prueba completa en navegador y validación de SDK con anuncios reales. Sin SDK, no se muestran anuncios simulados. Las nuevas conversaciones del segundo capítulo usan síntesis de voz del navegador.

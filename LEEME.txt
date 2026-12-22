@@ -1,0 +1,32 @@
+ECOS · EDICIÓN CINEMATOGRÁFICA V2
+=================================
+Esta es una versión de trabajo mejorada a partir del ZIP original. Conserva los dos capítulos, sus recursos y los modos extra.
+
+PARA JUGAR EN TU MAC
+1. Descomprime TODO el ZIP en una carpeta.
+2. Abre JUGAR.html con Chrome, Safari o Firefox. El sonido puede requerir que pulses Jugar.
+3. No muevas el HTML fuera de las carpetas img, mus y vo.
+Si el navegador limita el funcionamiento desde archivos locales, abre Terminal en esta carpeta y ejecuta:
+    python3 -m http.server 8000
+Abre http://localhost:8000/index.html en el navegador.
+
+PARA PUBLICAR O EDITAR
+index.html es el archivo principal para alojamiento web.
+cinematic.css y cinematic.js contienen la nueva interfaz.
+c2.js contiene el capítulo de nostalgia y los nuevos diálogos y objetivos.
+fear.js contiene los efectos de suspense.
+extras.js conserva los modos adicionales.
+Tras modificar el código, ejecuta python3 build_local.py para actualizar JUGAR.html.
+
+CAMBIOS
+- Capítulo 2: Clara como compañera narrativa, nuevas conversaciones vinculadas a la historia y recuerdos opcionales.
+- Objetivos progresivos que orientan sin revelar todas las respuestas.
+- Pistas gratuitas que no obligan a visualizar publicidad.
+- Se conserva el suspense, pero la nostalgia tiene más espacio para respirar.
+- Nuevo encuadre adaptativo, capa de presentación cinematográfica, subtítulos más legibles y navegación más clara.
+- Se reutilizan las escenas pintadas; el motor no depende de la descarga de Three.js para funcionar.
+- Publicidad voluntaria con recompensa y transición de capítulo preparadas para SDK compatibles; sin anuncios ficticios.
+- Más apoyo para retomar la historia, compartir el resultado y explorar los recuerdos restantes.
+
+ESTADO Y LIMITACIONES
+Se ha validado la sintaxis JavaScript de ambas versiones. No se ha podido completar una partida de prueba en un navegador en este entorno. Los gráficos principales siguen siendo 2D pintados con profundidad/efectos, no un motor 3D navegable. Los nuevos diálogos usan síntesis de voz del navegador, no nuevas grabaciones de ElevenLabs. Las imágenes nuevas de los recuerdos son material provisional. Los SDK de publicidad deben configurarse y probarse en sus plataformas antes de monetizar. La versión local no muestra anuncios simulados.

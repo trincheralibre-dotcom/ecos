@@ -52,8 +52,9 @@ function ui() {
  c.querySelector('.cAv').onclick = () => { sfx('blip'); const g = $('goal')?.textContent?.replace(/^🎯\s*\S+\s*/, '') || ''; const t = C.tap[Math.random() * C.tap.length | 0]; if (g && Math.random() < .7) talk([t[0], t[1] + '«' + g + '»', t[2] + '“' + g + '”'], true); else talk(C.idle[Math.random() * C.idle.length | 0], true) };
  return c;
 }
-function talk(line, now) { if (!on || !line) return; if (now) q.unshift(line); else q.push(line); if (q.length > 6) q.length = 6; if (!busy) next() }
+function talk(line, now) { if (!on || !line || blocked()) return; if (now) q.unshift(line); else q.push(line); if (q.length > 6) q.length = 6; if (!busy) next() }
 function next() {
+ if (blocked()) { busy = false; q = []; $('clara')?.classList.remove('talk'); return }
  if (!$('dlg')?.hidden || !$('coach')?.hidden) { busy = true; setTimeout(next, 700); return }
  const line = q.shift(); const c = ui(); if (!line) { busy = false; c.classList.remove('talk'); return } busy = true; c.hidden = false;
  const [ex, a, b] = line, txt = es() ? a : b; c.querySelector('.cAv').innerHTML = FACE(ex); c.className = 'talk ' + ex; const sp = c.querySelector('.cBub span'); sp.textContent = ''; let i = 0;
@@ -61,7 +62,7 @@ function next() {
  lastT = Date.now();
 }
 let AC0 = null; function blip(ex) { try { const a = E.audio?.(); if (!a || E.muted?.()) return; const { AC, master } = a, t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = (ex === 's' ? 620 : ex === 't' ? 420 : 520) + Math.random() * 120; g.gain.setValueAtTime(.025, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06); o.connect(g); g.connect(master); o.start(t); o.stop(t + .07) } catch (e) { } }
-function blocked() { return !$('title')?.hidden || !$('cine')?.hidden || window.C2?.on }
+function blocked() { return E.ads?.busy || !$('title')?.hidden || !$('cine')?.hidden || window.C2?.on }
 document.addEventListener('ecos', ev => {
  const d = ev.detail || {}, S = st(); if (!S) return;
  if (d.t === 'ready' || (!on && S.on && S.f?.watch && !S.cold && S.gv)) { if (!on) { on = true; ui(); if (!said.intro) { mark('intro'); C.intro.forEach(l => talk(l)) } } }

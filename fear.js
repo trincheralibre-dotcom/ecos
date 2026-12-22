@@ -76,8 +76,9 @@ function story(st) {
 let ready = 0;
 function loop() {
  const st = E.state?.(); if (!st) return; clockHUD(st);
- const L0 = lvl(), blocked = st.title || st.cine || st.dlg;
- if (L0 === 0 || blocked) { setDrone(0); ready = 0; return } ready++;
+ const L0 = st.c2?Math.min(lvl(),1):lvl(), blocked = st.title || st.cine || st.dlg;
+ if (L0 === 0 || blocked) { setDrone(0); ready = 0; return }
+ if(st.c2&&st.era!=='1995'){setDrone(0);return} ready++;
  const k = tension(st); setDrone(.012 + k * .04 * L0);
  if (story({ ...st, ready })) { nextEv = Date.now() + 25000; return }
  if (Date.now() < nextEv || ready < 8) return;
@@ -86,8 +87,8 @@ function loop() {
  if (st.era === '1955' && !st.c2 && r < .6) { play('whisper'); return }
  if (st.era === '2090' && !st.c2) { flicker(false); if (r < .5 && apparition(key, true)) play('whisper'); return }
  if (r < .25) { play('creak') }
- else if (r < .45) { play('steps'); if (Math.random() < .4) setTimeout(() => E.say(T.steps), 1200) }
- else if (r < .62) { flicker(L0 === 2); play('cut'); if (!st.c2 && Math.random() < .5) setTimeout(() => E.say(T.cut), 900) }
+ else if (r < .45) { play('steps'); if (Math.random() < .4) whisperText(T.steps) }
+ else if (r < .62) { flicker(L0 === 2); play('cut'); if (!st.c2 && Math.random() < .5) whisperText(T.cut) }
  else if (r < .82) { play('whisper'); whisperText(W[L()][Math.random() * W.es.length | 0]); if (Math.random() < .3) E.voice?.('susurros', { over: true, vol: .45 }) }
  else if (L0 === 2 && apparition(key)) { play('sting'); flicker(false) }
  else play('heart', 4, .9 - k * .25);

@@ -226,6 +226,7 @@ body.stream #say{font-size:clamp(20px,2.6vw,28px);line-height:1.4}body.stream #g
 #watch .no{padding:10px 12px;color:#d9c49a;font-size:14px}
 </style>
 <section id="hud">
+  <div id="claraBar" hidden><button type="button" id="claraSpeak">Clara</button><span id="claraLabel"></span><span class="clara-progress" aria-hidden="true"><i></i></span><span class="clara-num"></span></div>
   <p id="say"></p>
   <div id="side">
     <div id="inv"></div>
@@ -394,19 +395,13 @@ body.scrubbing #c2,#c2[hidden]{animation:none}
 <div class="ov" id="dlg" hidden></div>
 <div class="ov" id="end" hidden></div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from "three";
-import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
-import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
-import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
-import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+let THREE,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GLTFLoader;
 {
 const $=i=>document.getElementById(i);
 const ERAS=['1890','1955','2025','2090'];
 const T={
-es:{play:'Jugar',cont:'Continuar',newg:'Nueva partida',tag:'Cambia el pasado. Descubre las consecuencias.',phones:'Mejor con auriculares · Modelos 3D: KayKit (CC0)',
+es:{play:'Jugar',cont:'Continuar',newg:'Nueva partida',tag:'Cambia el pasado. Descubre las consecuencias.',phones:'Mejor con auriculares',
 cine:['«Si estás leyendo esto, ya has estado aquí antes.\nNo lo recuerdas. Es normal.\n\nVen esta noche a la mansión Valcárcel, calle del Reloj, 314.\nEl reloj se detiene a las 23:55.\nEsta vez, no llegues tarde.»\n\n— A.','24 de diciembre de 2025 · 23:31\nMansión Valcárcel','Nadie vive aquí desde la Nochebuena de 1955. Esa noche, un incendio. La familia desapareció.\n\nNo se encontró a nadie. Solo el gran reloj del sótano, parado a las 23:55.','La puerta está abierta. Entras…'],cSkip:'Saltar intro',cNext:'Continuar',tcSub:'El tiempo recuerda',vibra:'El reloj vibra en tu mano. Las agujas giran solas, cada vez más rápido… y la habitación empieza a cambiar.',fear2:'Miedo: intenso',fear1:'Miedo: suave',fear0:'Miedo: apagado',voz1:'Voces: sí',voz0:'Voces: no',jour:'Diario',set:'Ajustes',soft1:'Transiciones: suaves',soft0:'Transiciones: cinematográficas',mark1:'Marcar objetos: sí',mark0:'Marcar objetos: no',langB:'Idioma: Español',jTitle:'Diario temporal · Efecto ECO',jEmpty:'Todavía no has cambiado nada. El tiempo te observa.',jLeft:n=>`Acontecimientos por descubrir: ${n}`,J:{watch:'2025 · Encontraste el reloj de bolsillo sobre la mesa del vestíbulo.',letter:'1890 · Leíste la carta del barón: su hija recién nacida se llama Aurora.',planted:'1890 → 2025 · Plantaste las semillas de Aurora. 135 años después, son un árbol enorme.',amber:'2025 · El árbol guardaba un cristal ámbar. Ahora puedes viajar a 1955.',blue:'1955 · Abriste la caja fuerte del barón. Ahora puedes viajar a 2090.',magnet:'2090 · Cogiste el imán de levitación de la vitrina.',gear:'1955 · Rescataste el engranaje maestro del fondo de la fuente.',basement:'2090 · ECO reconoció el nombre de Aurora y abrió el sótano.',placed:'2090 · El gran reloj vuelve a latir.'},eco:{hi:'—¡Un visitante! Hacía cuarenta y un años que nadie entraba… sin contar a la aspiradora. Soy ECO, guardián de la casa Valcárcel. ¿En qué puedo ayudarte?',who:'—Soy un archivo de recuerdos que flota. Guardo lo que vivió esta familia, aunque algunos recuerdos están rotos. Hay uno que me da… ¿frío? Una Nochebuena.',whoA:'—Aurora… Ese nombre me suena como una canción que no consigo recordar entera. Qué raro. Los robots no deberíamos sentir nostalgia.',clue:'—¿Una pista? Te doy una pequeña. Las grandes cuestan monedas; yo soy un guardián, no una ONG.',down:'—Abajo te espera el reloj. Yo me quedo aquí: los relojes me ponen nervioso.',bWho:'¿Quién eres?',bClue:'Dame una pista',bDoor:'Quiero bajar al sótano',bBye:'Adiós',vague:['Lo que brilla en la oscuridad suele querer que lo encuentren.','Los jardines recién plantados guardan cosas en sus bancos.','Una semilla necesita tierra… y paciencia. O un reloj.','Lo que siembras en el pasado se cosecha en el futuro.','Hay diarios que recuerdan números que las casas llevan en la puerta.','Las casas antiguas llevan su número en la frente. Las cajas fuertes, a veces, también.','Yo guardo muchas cosas… pero lo que flota en la biblioteca no es mío.','El agua helada esconde metales. Y los imanes no tienen miedo al frío.','La heredera nació en 1890. Su padre escribía cartas muy bonitas.','El corazón del reloj está abajo. Y tú llevas lo que le falta.']},hint:'Pista',snd1:'Sonido: sí',snd0:'Sonido: no',ok:'Aceptar',cancel:'Cancelar',close:'Cerrar',again:'Jugar de nuevo',
 coins:n=>`Monedas: <b>${n}</b>`,needCoin:'Una pista cuesta 1 moneda. Cada descubrimiento te da una.',getCoins:'Ver anuncio (+2 monedas)',useCoin:'Usar 1 moneda',
 adnote:'Espacio para anuncio con recompensa (simulado). En CrazyGames o Poki aquí sale un anuncio real.',adwait:s=>`Anuncio de prueba… ${s}`,adok:'¡+2 monedas!',
@@ -465,7 +460,7 @@ end_b:['El viajero eterno','Te guardas el reloj. Esta vez lo harás mejor. El ti
 end_c:['La despedida','Golpeas el engranaje maestro. El reloj estalla en luz. «Gracias», susurra Aurora, y por primera vez en setenta años su voz no suena atrapada. Despiertas en la calle, bajo la lluvia. La mansión ha desaparecido. Solo queda un árbol inmenso… y en su tronco, grabado: «Gracias». Aceptas el pasado. El bucle ha terminado.'],end_d:['La cuarta posibilidad','Lo entiendes por fin: «no se hallaron supervivientes… ni restos». Nadie murió aquella noche. Paras las agujas a las 23:54, un minuto antes. El reloj suspira, y de su interior salen, uno a uno, el barón, Aurora y los niños, con la ropa de 1955 y nieve en los hombros. La mansión en ruinas se llena de voces. Es Nochebuena. Y esta vez, estáis todos.'],
 found:n=>`Finales descubiertos: ${n}/4`,next:'Capítulo 2 · «La Torre del Reloj» — próximamente',
 hints:['Mira la mesa del vestíbulo en 2025.','Viaja a 1890 y busca en el banco del jardín.','Toca las semillas en tu inventario y luego el parterre del jardín en 1890.','Vuelve al jardín en 2025: algo ha crecido en 135 años.','Lee el diario del suelo en la biblioteca de 2025.','La combinación de la caja fuerte de 1955 es una hora de cuatro cifras: la hora en que se para el reloj.','En la biblioteca de 2090 hay una vitrina.','El engranaje está en el fondo de la fuente de 1955. Selecciona el imán en el inventario y toca la fuente.','El robot de 2090 pide un nombre. La carta del escritorio de 1890 lo dice.','Baja al sótano en 2090 y encaja el engranaje en el gran reloj.']},
-en:{play:'Play',cont:'Continue',newg:'New game',tag:'Change the past. Discover the consequences.',phones:'Best with headphones · 3D models: KayKit (CC0)',
+en:{play:'Play',cont:'Continue',newg:'New game',tag:'Change the past. Discover the consequences.',phones:'Best with headphones',
 cine:['“If you are reading this, you have been here before.\nYou don’t remember. That’s normal.\n\nCome to the Valcárcel mansion tonight, 314 Clock Street.\nThe clock stops at 11:55 PM.\nThis time, don’t be late.”\n\n— A.','24 December 2025 · 11:31 PM\nThe Valcárcel mansion','Nobody has lived here since Christmas Eve 1955. That night, a fire. The family vanished.\n\nNo one was ever found. Only the great clock in the basement, stopped at 11:55.','The door is open. You step inside…'],cSkip:'Skip intro',cNext:'Continue',tcSub:'Time remembers',vibra:'The watch vibrates in your hand. The hands spin by themselves, faster and faster… and the room begins to change.',fear2:'Fear: intense',fear1:'Fear: mild',fear0:'Fear: off',voz1:'Voices: on',voz0:'Voices: off',jour:'Journal',set:'Settings',soft1:'Transitions: gentle',soft0:'Transitions: cinematic',mark1:'Highlight objects: on',mark0:'Highlight objects: off',langB:'Language: English',jTitle:'Time journal · ECO Effect',jEmpty:'You haven’t changed anything yet. Time is watching you.',jLeft:n=>`Events still to discover: ${n}`,J:{watch:'2025 · You found the pocket watch on the hall table.',letter:'1890 · You read the baron’s letter: his newborn daughter is called Aurora.',planted:'1890 → 2025 · You planted Aurora’s seeds. 135 years later, they are a huge tree.',amber:'2025 · The tree held an amber crystal. Now you can travel to 1955.',blue:'1955 · You opened the baron’s safe. Now you can travel to 2090.',magnet:'2090 · You took the levitation magnet from the display case.',gear:'1955 · You rescued the master gear from the bottom of the fountain.',basement:'2090 · ECO recognised Aurora’s name and opened the basement.',placed:'2090 · The great clock beats again.'},eco:{hi:'“A visitor! Nobody has come in for forty-one years… not counting the vacuum cleaner. I am ECO, guardian of the Valcárcel house. How can I help?”',who:'“I am a floating archive of memories. I keep what this family lived through, though some memories are broken. One of them makes me feel… cold? A Christmas Eve.”',whoA:'“Aurora… That name sounds like a song I can’t quite remember. Strange. Robots shouldn’t feel nostalgia.”',clue:'“A hint? Here’s a small one. The big ones cost coins; I’m a guardian, not a charity.”',down:'“The clock awaits you below. I’ll stay here: clocks make me nervous.”',bWho:'Who are you?',bClue:'Give me a hint',bDoor:'I want to go down to the basement',bBye:'Goodbye',vague:['What glows in the dark usually wants to be found.','Freshly planted gardens keep things on their benches.','A seed needs soil… and patience. Or a watch.','What you sow in the past, you reap in the future.','Some diaries remember numbers that houses wear on their doors.','Old houses wear their number on their forehead. Safes sometimes do too.','I keep many things… but what floats in the library isn’t mine.','Icy water hides metal. And magnets aren’t afraid of the cold.','The heiress was born in 1890. Her father wrote lovely letters.','The heart of the clock is below. And you carry what it is missing.']},hint:'Hint',snd1:'Sound: on',snd0:'Sound: off',ok:'OK',cancel:'Cancel',close:'Close',again:'Play again',
 coins:n=>`Coins: <b>${n}</b>`,needCoin:'A hint costs 1 coin. Every discovery gives you one.',getCoins:'Watch ad (+2 coins)',useCoin:'Use 1 coin',
 adnote:'Rewarded ad slot (simulated). On CrazyGames or Poki a real ad plays here.',adwait:s=>`Test ad… ${s}`,adok:'+2 coins!',
@@ -545,7 +540,7 @@ g2025:{fog:'#5e686e',fd:.04,bloom:.25,exp:1.05,sky:'#9aa4aa',gnd:'#2a2e22',hemi:
 g2090:{fog:'#12062a',fd:.022,bloom:.55,exp:1.05,sky:'#8a5cff',gnd:'#041416',hemi:.45}};
 const cv=$('gl');
 let rdy=false,R3,scene,cam,comp,bloom,G,hot=[],anims=[],flash,lastKey='',lastRoom='',yaw=0,pitch=0,kick=0,marks=false,ok3=false;
-const clk=new THREE.Clock(),ray=new THREE.Raycaster(),TX=new Map();
+let clk,ray; const TX=new Map();
 
 function C(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
 function T2(key,w,h,draw,rep,lin){let t=TX.get(key);if(!t){t=new THREE.CanvasTexture(C(w,h,draw));if(!lin)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}TX.set(key,t)}return t}
@@ -613,7 +608,7 @@ function MT(e){return{
  gold:M('#d4a03c',{m:.95,r:.25}),metal:M('#5a6066',{m:.8,r:.4}),
  cloth:M({1890:'#7a1418',1955:'#ffcf4a',2025:'#5a5c58',2090:'#e8ecff'}[e],{r:.9,ds:true})}}
 
-const MODELS={},GLL=new GLTFLoader();
+const MODELS={}; let GLL;
 const MNAMES=['armchair_pillows','shelf_B_large_decorated','cabinet_medium_decorated','lamp_standing','book_set','couch_pillows','cabinet_small_decorated','pictureframe_standing_A','h_bench','h_lantern_standing','h_post_lantern','h_tree_dead_large','h_tree_dead_medium','h_fence','h_candle_triple','h_candle_melted','d_torch_mounted','d_candle_lit','d_shelf_small_candles','d_box_stacked','d_trunk_large_B','d_rubble_large','d_keyring_hanging','d_barrel_large','d_table_long_broken'];
 function loadModels(onp){let n=0;return Promise.all(MNAMES.map(k=>new Promise(r=>{const done=()=>{onp(++n/MNAMES.length);r()};try{fetch('m/'+k+'.json').then(r=>r.json()).then(j=>{const b=Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0));GLL.parse(b.buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData.keep=1}});MODELS[k]=g.scene;done()},done)}).catch(done)}catch(err){done()}})))}
 function prop(k,x,y,z,o={}){const src=MODELS[k];if(!src)return null;const m=src.clone(true),bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());const s=o.h?o.h/sz.y:o.w?o.w/Math.max(sz.x,sz.z):(o.s||1);
@@ -815,7 +810,7 @@ function build(){if(G){scene.remove(G);G.traverse(o=>{if(!o.userData.keep)o.geom
  hot.forEach(h=>{const bb=new THREE.Box3().setFromObject(h),c=bb.getCenter(new THREE.Vector3());const s=sprite(ringT(),'#ffffff',.22,c.x,bb.max.y+.15,c.z,G,.9);s.userData.mark=1;s.visible=marks;const ph=rnd()*6;anims.push(t=>{s.scale.setScalar(.18+.05*Math.sin(t*3+ph))})});
  if(room!==lastRoom){lastRoom=room;yaw=0;pitch=room==='basement'?.05:0;cam.position.set(...CAM[room])}}
 
-function init3D(){try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(err){$('say').textContent='WebGL no disponible en este navegador.';return false}
+function init3D(){if(!THREE||!EffectComposer||!GLTFLoader)return false;clk=new THREE.Clock();ray=new THREE.Raycaster();GLL=new GLTFLoader();try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(err){$('say').textContent='WebGL no disponible en este navegador.';return false}
  R3.setPixelRatio(Math.min(devicePixelRatio,1.75));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.outputColorSpace=THREE.SRGBColorSpace;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(64,16/9,.05,220);cam.rotation.order='YXZ';scene.add(cam);
  flash=new THREE.SpotLight('#e4ecff',160,18,.46,.5,1.4);flash.castShadow=true;flash.shadow.mapSize.set(1024,1024);flash.shadow.bias=-.002;flash.position.set(.25,-.2,0);cam.add(flash);flash.target.position.set(0,-.3,-3);cam.add(flash.target);
@@ -901,7 +896,7 @@ Object.assign(SONG,{
 function sched(){if(!AC)return;const me=curE();if(me!==lastEra){const now=AC.currentTime;bus[lastEra].gain.setTargetAtTime(0,now,.35);bus[me].gain.setTargetAtTime(1,now+.3,.4);lastEra=me;step=0;nextT=now+.6}
  music()}
 const mus={};let musK=null;
-document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;(document.hidden||ADS.busy)?AC.suspend():AC.resume()});
 function music(){if(!AC)return;const k=curE();if(k===musK)return;const now=AC.currentTime;
  if(musK&&mus[musK]){const m=mus[musK];m.g.gain.setTargetAtTime(0,now,.7);setTimeout(()=>{if(musK!==m.k)m.el.pause()},4000)}
  musK=k;let m=mus[k];if(!m){const el=new Audio('mus/'+k+'.mp3');el.loop=true;el.preload='auto';const g=AC.createGain();g.gain.value=0;try{AC.createMediaElementSource(el).connect(g)}catch(e){}g.connect(master);m=mus[k]={el,g,k}}
@@ -924,11 +919,11 @@ let vList=[];try{const lv=()=>vList=speechSynthesis.getVoices();lv();speechSynth
 const VOSET=new Set(['carta','n_intro1','n_intro2','n_intro3','n_vibra','n_girl','n_basement','n_near','vhs','eco_hola','eco_quien','eco_aurora','eco_pista','eco_clave','eco_ok','eco_mal','eco_abajo','clara_tel','clara_cinta','mujer75','susurros']);
 const VOK={vibra:'n_vibra',robot_q:'eco_clave',pw_ok:'eco_ok',pw_bad:'eco_mal',robot_ok:'eco_abajo',phone:'clara_tel'};
 let curA=null;
-function playVO(n,o={}){if(S.voice===false)return;try{speechSynthesis.cancel()}catch(e){}if(curA&&!o.over){curA.pause()}const a=new Audio('vo/'+n+'.mp3');if(!o.over)curA=a;a.volume=o.vol??1;
+function playVO(n,o={}){if(S.voice===false||!S.snd||ADS.busy)return;try{speechSynthesis.cancel()}catch(e){}if(curA&&!o.over){curA.pause()}const a=new Audio('vo/'+n+'.mp3');if(!o.over)curA=a;a.volume=o.vol??1;
  if(AC){try{const src=AC.createMediaElementSource(a);let out=src;if(n.startsWith('eco')){const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=2400;pk.gain.value=6;const d=AC.createDelay();d.delayTime.value=.011;const fb=AC.createGain();fb.gain.value=.38;src.connect(pk);pk.connect(d);d.connect(fb);fb.connect(d);const mix=AC.createGain();pk.connect(mix);d.connect(mix);out=mix}out.connect(AC.destination);
   if(master&&S.snd){master.gain.setTargetAtTime(.3,AC.currentTime,.2);a.onended=()=>master.gain.setTargetAtTime(.8,AC.currentTime,.6)}}catch(e){}}
  a.play().catch(()=>{})}
-function speak(txt,who='nar',key){if(S.voice===false||!txt)return;if(S.lang==='es'&&key&&VOSET.has(key)){playVO(key);return}if(curA){curA.pause();curA=null}try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/[«»“”"—]/g,' ').replace(/\s+/g,' '));const lg=S.lang==='es'?'es':'en';u.lang=lg==='es'?'es-ES':'en-GB';
+function speak(txt,who='nar',key){if(S.voice===false||!S.snd||ADS.busy||!txt)return;if(S.lang==='es'&&key&&VOSET.has(key)){playVO(key);return}if(curA){curA.pause();curA=null}try{const sy=speechSynthesis;sy.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/[«»“”"—]/g,' ').replace(/\s+/g,' '));const lg=S.lang==='es'?'es':'en';u.lang=lg==='es'?'es-ES':'en-GB';
  const vs=vList.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lg));const pick=re=>vs.find(v=>re.test(v.name));
  const P={nar:[.92,.88],eco:[1.08,1.55],girl:[1.02,1.6],woman:[.9,1.2]}[who]||[.95,.95];u.rate=P[0];u.pitch=P[1];
  u.voice=(who==='nar'?pick(/Jorge|Diego|Daniel|Arthur|Male|Pablo|Enrique|Google/i):who==='eco'?pick(/Google|Samantha|Monica|Paulina/i):pick(/Monica|Paulina|Marisol|Samantha|Female|Lucia|Elvira/i))||vs[0]||null;u.volume=.95;sy.speak(u)}catch(e){}}
@@ -995,18 +990,18 @@ function ask(kind){const pw=kind==='pw';dlg(`<p>${t(pw?'robot_q':'safe_q')}</p><
   if(pw){if(v==='AURORA'){S.f.basement=1;sfx('open');say('pw_ok')}else{sfx('bad');say('pw_bad')}}
   else{if(v==='314'){S.f.blue=1;unlock('2090');say('safe_ok')}else{sfx('bad');say('safe_bad')}}render()}}
 function dlg(h){$('dlg').innerHTML=`<div class="box">${h}</div>`;$('dlg').hidden=false;$('dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=closeD)}
-function closeD(){$('dlg').hidden=true}
+function closeD(){$('dlg').hidden=true;try{speechSynthesis.cancel()}catch(e){}}
 function hintIdx(){const f=S.f;if(!f.watch)return 0;if(!f.seeds)return 1;if(!f.planted)return 2;if(!f.amber)return 3;if(!f.blue)return f.diary?5:4;if(!f.magnet)return 6;if(!f.gear)return 7;if(!f.basement)return 8;return 9}
 function hint(){if(window.C2?.on){C2.hint();return}const show=()=>{dlg(`<p>${t('hints')[hintIdx()]}</p><div class="row"><button class="btn" data-x>${t('close')}</button></div>`)};
- dlg(`<p>${t('needCoin')}</p><div class="row"><button class="btn" id="bUse" ${S.coins<1?'disabled':''}>${t('useCoin')}</button><button class="btn ghost" data-x>${t('close')}</button></div>`);
- $('bUse').onclick=()=>{if(S.coins<1)return;S.coins--;ui();show()};if(ADS.has()){const b=document.createElement('button');b.className='btn ghost';b.textContent=mg('adHint');$('dlg').querySelector('.row').prepend(b);b.onclick=()=>{closeD();ADS.rewarded(show)}}}
+ dlg(`<p>${t('needCoin')}</p><div class="row"><button class="btn" id="bUse" ${S.coins<1?'disabled':''}>${t('useCoin')}</button><button class="btn ghost" id="bFree">${S.lang==='es'?'Pista gratis':'Free hint'}</button><button class="btn ghost" data-x>${t('close')}</button></div>`);
+ $('bFree').onclick=show;$('bUse').onclick=()=>{if(S.coins<1)return;S.coins--;ui();show()};if(ADS.has()){const b=document.createElement('button');b.className='btn ghost';b.textContent=mg('adHint');$('dlg').querySelector('.row').prepend(b);b.onclick=()=>{closeD();ADS.rewarded(show,()=>hint())}}}
 function finale(){emit('finale');S.atDecision=1;save();dlg(`<p>${t('fin_t')}</p>${S.stream?`<p class="vote">${S.lang==='es'?'📣 ¡Chat, votad! Escribid 1, 2 o 3':'📣 Chat, vote! Type 1, 2 or 3'}<i id="vbar"></i></p>`:''}${['a','b','c'].concat((S.ecos||[]).length>=6&&(S.f.holo||S.f.letterGot)?['d']:[]).map((k,n)=>`<button class="ch" data-end="${k}">${S.stream?(n+1)+'. ':''}${t('fin_'+k)}</button>`).join('')}`);$('dlg').querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>ending(b.dataset.end))}
 function ending(k){closeD();if(k==='b'){try{localStorage.setItem('ecos-loops',(+localStorage.getItem('ecos-loops')||0)+1)}catch(e){}}if(!ends.includes(k))ends.push(k);try{localStorage.setItem('ecos-ends',JSON.stringify(ends))}catch(e){}sfx('win');const[h,p]=t('end_'+k);
  const myP=k==='a'?(()=>{try{return localStorage.getItem('ecos-portrait')}catch(e){return null}})():null;
  $('end').innerHTML=`<div class="box">${myP?`<img class="myP" src=${myP}>`:''}<h2>${h}</h2><p>${p}</p>${k==='a'&&!myP?`<p class="small">${S.lang==='es'?'(En el vestíbulo hay un marco vacío. Cuelga tu retrato en «Más modos» y vuelve a ver este final.)':'(There’s an empty frame in the hall. Hang your portrait in “More modes” and see this ending again.)'}</p>`:''}<p class="small">${t('found',ends.length)}</p><p class="small">${mg('time')}: ${Math.round((Date.now()-(S.t0||Date.now()))/60000)} min · ${mg('ecos',(S.ecos||[]).length)}</p><div class="row"><button class="btn ghost" id="bDec">${S.lang==='es'?'↺ Volver a la decisión':'↺ Back to the choice'}</button><button class="btn ghost" id="bSaveX">${S.lang==='es'?'Guardar y salir':'Save & quit'}</button><button class="btn ghost" id="bShare">${mg('share')}</button><button class="btn ghost" id="bAgain">${t('again')}</button><button class="btn" id="bNextC">${mg('c2')} →</button></div></div>`;$('end').hidden=false;
  $('bShare').onclick=async()=>{const txt=(S.lang==='es'?`He escapado de la mansión Valcárcel en ${Math.round((Date.now()-(S.t0||Date.now()))/60000)} min con el final «${h}» y ${(S.ecos||[]).length}/6 Ecos. ¿Te atreves? `:`I escaped the Valcárcel mansion in ${Math.round((Date.now()-(S.t0||Date.now()))/60000)} min with the “${h}” ending and ${(S.ecos||[]).length}/6 Echoes. Dare to try? `)+location.href;try{if(navigator.share)await navigator.share({title:'ECOS',text:txt});else{await navigator.clipboard.writeText(txt);$('bShare').textContent='✓'}}catch(e){}};
  $('bDec').onclick=()=>{$('end').hidden=true;finale()};$('bSaveX').onclick=()=>{$('end').hidden=true;save();$('title').hidden=false;ui()};
- $('bNextC').onclick=()=>{$('end').hidden=true;ADS.mid(()=>{window.C2?.start()})};
+ $('bNextC').onclick=()=>{$('end').hidden=true;ADS.mid(()=>{window.C2?.start();ADS.start()})};
  $('bAgain').onclick=()=>{$('end').hidden=true;S=fresh();S.on=1;render();say('intro')}}
 
 /* ---------- INTRO ---------- */
@@ -1125,7 +1120,7 @@ function runCoach(){if(cOn||!cq.length)return;if(!$('dlg').hidden||!$('mg').hidd
  bub.style.cssText=below?`top:${Math.min(r.bottom+18,innerHeight-190)}px`:`bottom:${Math.max(innerHeight-r.top+18,10)}px`;c.hidden=false;sfx('blip');
  const close=()=>{c.hidden=true;cOn=false;setTimeout(runCoach,350)};c.onclick=close}
 function tutTick(){if(!S.on||window.C2?.on)return;const r=S.room;
- if(r==='hall'&&!S.f.watch&&!(S.cold&&Date.now()-S.t0<11000))coach('tap','#c2 .v:last-of-type .h[data-h="watch"]');
+ if(r==='hall'&&!S.f.watch&&!(S.cold&&Date.now()-(S.coldStarted||S.t0)<1600))coach('tap','#c2 .v:last-of-type .h[data-h="watch"]');
  if(S.f.watch&&S.f.card)coach('watch','#watch');
  if(S.f.watch&&S.era==='1890')coach('nav','#navs .nav');
  if(S.inv.length)coach('inv','#inv');
@@ -1229,10 +1224,26 @@ function echo(k){emit('echo',{k});const i=+k.slice(3)-1;S.ecos=S.ecos||[];if(!S.
 function twist(done){emit('twist');const L=mg('tw').map(x=>x.replace('${LOOP()}',LOOP())),VO=['f_eco','','f_aurora','','','','f_elige'];let i=-1,a=null;const m=mgOpen('mg twist',`<div class="twBg"></div><p class="twT"></p><p class="mgS">${mg('tap')}</p>`);
  const nx=()=>{try{a?.pause()}catch(e){}i++;if(i>=L.length){mgClose();done();return}const p=m.querySelector('.twT');p.className='twT'+(i===1||i===3||i===4?' nar':'')+(i===5?' big':'');if(i===4){slam();if(AC&&mus[musK])mus[musK].g.gain.setTargetAtTime(0,AC.currentTime,.3)}p.textContent=L[i];m.className='mg twist s'+i;if(VO[i])a=playAny(VO[i]);else{sfx(i===1?'static':'motif')}buzz(i===2?[40,80,40,80]:20)};m.onclick=nx;nx()}
 /* ---- anuncios (CrazyGames / Poki si el juego está alojado allí; si no, nada) ---- */
-const ADS={cg:()=>window.CrazyGames?.SDK,pk:()=>window.PokiSDK,has(){return!!(this.cg()||this.pk())},
- start(){try{this.cg()?.game?.gameplayStart?.();this.pk()?.gameplayStart?.()}catch(e){}},stop(){try{this.cg()?.game?.gameplayStop?.();this.pk()?.gameplayStop?.()}catch(e){}},
- rewarded(ok){const mute=()=>{if(master)master.gain.value=0},un=()=>{if(master)master.gain.value=S.snd?.8:0};try{if(this.cg()){mute();this.cg().ad.requestAd('rewarded',{adFinished:()=>{un();ok()},adError:un});return}if(this.pk()){mute();this.pk().rewardedBreak().then(s=>{un();s&&ok()});return}}catch(e){un()}},
- mid(next){const mute=()=>{if(master)master.gain.value=0},un=()=>{if(master)master.gain.value=S.snd?.8:0};try{if(this.cg()){mute();this.cg().ad.requestAd('midgame',{adFinished:()=>{un();next()},adError:()=>{un();next()}});return}if(this.pk()){mute();this.pk().commercialBreak().then(()=>{un();next()});return}}catch(e){}next()}};
+const ADS={
+ busy:false,playing:false,
+ cg:()=>window.CrazyGames?.SDK,pk:()=>window.PokiSDK,
+ has(){return !!(this.cg()?.ad?.requestAd||this.pk()?.rewardedBreak)},
+ start(){if(this.playing||this.busy)return;this.playing=true;try{this.cg()?.game?.gameplayStart?.();this.pk()?.gameplayStart?.()}catch(e){}},
+ stop(){if(!this.playing)return;this.playing=false;try{this.cg()?.game?.gameplayStop?.();this.pk()?.gameplayStop?.()}catch(e){}},
+ request(type,done){
+  const cg=this.cg(),pk=this.pk();if(this.busy||!(cg?.ad?.requestAd||(type==='rewarded'?pk?.rewardedBreak:pk?.commercialBreak))){done(false);return}
+  const was=this.playing;this.stop();this.busy=true;document.body.classList.add('ad-active');
+  try{curA?.pause();speechSynthesis.cancel();if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=0}}catch(e){}
+  let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(watchdog);this.busy=false;document.body.classList.remove('ad-active');try{if(master){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=S.snd?.8:0}}catch(e){}try{done(ok)}finally{if(was&&$('title').hidden&&$('end').hidden)this.start()}};
+  const watchdog=setTimeout(()=>finish(false),120000);
+  try{if(cg?.ad?.requestAd){cg.ad.requestAd(type,{adFinished:()=>finish(true),adError:()=>finish(false)});return}
+   const call=type==='rewarded'?pk.rewardedBreak():pk.commercialBreak();Promise.resolve(call).then(v=>finish(type==='rewarded'?v===true:true),()=>finish(false))
+  }catch(e){finish(false)}
+ },
+ rewarded(ok,fail=()=>{}){this.request('rewarded',r=>r?ok():fail())},
+ mid(next){this.request('midgame',()=>next())}
+};
+
 
 
 const CQ={es:{burnt:'«…si esta noche… pasa algo… no te… culpa… El reloj no es… …papá lo construyó para guar… …escóndela donde el fuego no lleg… …el árbol… …A.»',full:'«Para mi nieta, por si esta noche pasa algo:<br><br>No fue culpa tuya. Nunca lo será. El reloj no es una máquina para viajar: papá lo construyó para guardarnos dentro del tiempo si algo salía mal.<br><br>Si algún día vuelves y quieres traernos a todos, no lo rompas ni lo dejes correr. Páralo un minuto antes.<br><br>Esconde esta carta donde el fuego no llegue. Tu árbol la cuidará.<br><br>— A.»',take:'Te guardas la carta de Aurora. Si la mansión arde esta noche… arderá con ella. A menos que la escondas en algún sitio que sobreviva al fuego.',hide:'Metes la carta en el hueco del joven árbol y lo tapas con musgo. El fuego nunca llegará al jardín.',found:'Bajo el musgo del hueco, envuelta en tela encerada, hay una carta amarillenta. Ha esperado setenta años.',item:'Carta de Aurora',burntT:'Restos de una carta quemada',fullT:'Carta de Aurora · 1955',agedT:'La carta, setenta años después'},
@@ -1277,15 +1288,14 @@ en:{slam:'BANG! The door slams shut behind you.',ring:'In the dark… an old tel
 const co=k=>CO[S.lang][k];
 function ringPhone(n=3){if(!AC||!S.snd)return;for(let r=0;r<n;r++){const t0=AC.currentTime+r*1.6;for(let i=0;i<16;i++){const t=t0+i*.05;tone(440,t,{g:.05,r:.04,b:master,type:'square',filt:1800});tone(480,t,{g:.05,r:.04,b:master,type:'square',filt:1800})}}}
 function slam(){if(!AC)return;const t=AC.currentTime;hit(t,{g:.9,r:.9,type:'lowpass',fq:420,b:master});tone(48,t,{g:.6,r:.8,b:master,type:'triangle'});const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');buzz([80,40,120])}
-function coldOpen(){S.cold=1;const s0=$('stage');s0.classList.add('blackin');
- setTimeout(()=>{s0.classList.remove('blackin');slam();say(co('slam'),true)},250);
- setTimeout(()=>{ringPhone(3);say(co('ring'),true)},2300);
- setTimeout(()=>{sfx('static');say(co('girl'),true,'girl');try{playAny('n_error')}catch(e){}},6900);
- setTimeout(()=>{say(co('watch'),true);render()},11500)}
+function coldOpen(){S.cold=1;S.coldStarted=Date.now();const initial=S;slam();ringPhone(1);
+ say(S.lang==='es'?'La puerta se cierra. Un teléfono suena en la oscuridad. Una niña susurra: «No vuelvas a cometer el mismo error». Algo brilla sobre la mesa.':'The door slams. A telephone rings in the dark. A girl whispers: “Don’t make the same mistake again.” Something glints on the table.',true,'girl');
+ setTimeout(()=>{if(S===initial&&!S.f.watch&&S.room==='hall'&&$('title').hidden){guide();tutTick()}},1600)}
+
 const PH={es:['Sobre la mesa del vestíbulo hay una fotografía que no debería estar aquí. Es de 1955.','«Nochebuena, 1955». En el centro, una niña de diez años sostiene un reloj de bolsillo…','…tu reloj. El mismo arañazo en la tapa. Y la niña te mira a ti.'],en:['On the hall table lies a photograph that shouldn’t be here. It’s from 1955.','“Christmas Eve, 1955”. In the centre, a ten-year-old girl holds up a pocket watch…','…your watch. The same scratch on the lid. And the girl is looking at you.']};
 function photoMG(done){let i=0;const m=mgOpen('mg photo',`<div class="ph"><img src="img/foto1955.jpg" alt="" onerror="this.onerror=null;this.src='img/h1955.jpg'"><i class="ring2"></i></div><p class="mgT"></p><p class="mgS">${mg('tap')}</p>`);const T=PH[S.lang];
  const nx=()=>{if(i>=T.length){mgClose();done();return}m.querySelector('.mgT').textContent=T[i];m.querySelector('.ph').className='ph s'+i;if(i===2){sfx('static');buzz([30,60,30])}else sfx('click');i++};m.onclick=nx;nx()}
-function afterJump1890(){setTimeout(()=>{if(!S.cold)return;say(co('sabia'),true);playAny('sabia');buzz([20,60,20]);setTimeout(()=>{photoMG(()=>{S.cold=0;save();mission(true);emit('ready')})},2600)},4200)}
+function afterJump1890(){setTimeout(()=>{if(!S.cold||window.C2?.on||!$('title').hidden)return;say(co('sabia'),true);playAny('sabia');buzz([20,60,20]);setTimeout(()=>{photoMG(()=>{S.cold=0;save();mission(true);emit('ready')})},2600)},4200)}
 /* ---------- LA NIÑA QUE TE SIGUE ENTRE ÉPOCAS ---------- */
 const GIRLAT={'hall_1890':[51,38,.55,'win'],'hall_1955':[76,40,.6,'mir'],'hall_2090':[90,18,.45,'pho'],'library_2025':[46,30,.5,'win'],'garden_1955':[44,38,.5,'win']};
 function girlCheck(){if(window.C2?.on||!S.on||(S.fear??2)===0)return;const k=S.room+'_'+S.era,g=GIRLAT[k];S.girl=S.girl||{};if(!g||S.girl[k]||!S.f.watch)return;S.girl[k]=1;save();
@@ -1319,7 +1329,7 @@ document.addEventListener('DOMContentLoaded',()=>{});function save(){document.bo
  W.addEventListener('pointerdown',ev=>{if(window.C2?.on||!S.f.watch||!$('mg').hidden)return;const es=eras();if(es.length<2)return;const r=W.getBoundingClientRect();
   st={x0:ev.clientX,es,r,moved:false,v:es.indexOf(S.era),ov:null,id:ev.pointerId}});
  W.addEventListener('pointermove',ev=>{if(!st)return;const dx=ev.clientX-st.x0;if(!st.moved&&Math.abs(dx)<12)return;
-  if(!st.moved){st.moved=true;try{W.setPointerCapture(st.id)}catch(e){}const v=document.querySelector('#c2 .v:last-of-type');if(!v)return;const ov=document.createElement('div');ov.className='scrub';ov.innerHTML=st.es.map(e=>`<img src="${imgOf(e)}" data-e="${e}">`).join('')+'<b class="sy"></b>';v.appendChild(ov);st.ov=ov;st.base=st.v;document.body.classList.add('scrubbing')}
+  if(!st.moved){st.moved=true;try{W.setPointerCapture(st.id)}catch(e){}const v=document.querySelector('#c2 .v:last-of-type');if(!v){st=null;return}const ov=document.createElement('div');ov.className='scrub';ov.innerHTML=st.es.map(e=>`<img src="${imgOf(e)}" data-e="${e}">`).join('')+'<b class="sy"></b>';v.appendChild(ov);st.ov=ov;st.base=st.v;document.body.classList.add('scrubbing')}
   const span=st.r.width/(st.es.length),val=Math.max(0,Math.min(st.es.length-1,st.base+dx/span));st.v=val;const i=Math.floor(val),f=val-i;
   st.ov.querySelectorAll('img').forEach((im,k)=>{im.style.opacity=k===i?1:(k===i+1?f:0);im.style.zIndex=k===i?1:2});
   const y0=+st.es[i],y1=+(st.es[i+1]||st.es[i]),yr=Math.round(y0+(y1-y0)*f);st.ov.querySelector('.sy').textContent=yr;
@@ -1337,17 +1347,17 @@ $('watch').addEventListener('click',ev=>{if(window.C2?.on)return;const b=ev.targ
 $('bHint').onclick=hint;$('bCoins').onclick=hint;$('bJour').onclick=journal;$('bSet').onclick=settings;
 $('bSnd').onclick=()=>{S.snd=!S.snd;initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
 const lang=()=>{S.lang=S.lang==='es'?'en':'es';if(window.C2?.on){ui();C2.refresh();return}render();if(S.on)desc()};$('bLang').onclick=lang;$('bLang2').onclick=lang;
-const GV=3;$('bPlay').onclick=()=>{ADS.start();window.C2?.on&&C2.stop();initAudio();
+const GV=3;$('bPlay').onclick=()=>{if(window.C2?.on){C2.stop();lastKey=''}ADS.start();initAudio();
  if(S.on&&(S.gv||0)<GV){const es=S.lang==='es';dlg(`<p><b>${es?'✨ ¡El juego ha cambiado muchísimo!':'✨ The game has changed a lot!'}</b></p><p>${es?'Tu partida guardada es de una versión antigua. Para ver la nueva apertura, los minijuegos, los Ecos, la IA de ECO y los 4 finales, empieza desde el principio.':'Your saved game is from an old version. To see the new opening, mini-games, Echoes, ECO’s AI and the 4 endings, start from the beginning.'}</p><button class="ch" id="gvNew">${es?'▶ Empezar la nueva versión':'▶ Start the new version'}</button><button class="ch" id="gvOld">${es?'Seguir con mi partida antigua':'Continue my old game'}</button>`);
   $('gvNew').onclick=()=>{closeD();const lang=S.lang,snd=S.snd;S=fresh();S.lang=lang;S.snd=snd;S.gv=GV;S.on=1;S.t0=Date.now();$('title').hidden=true;render();coldOpen()};
   $('gvOld').onclick=()=>{closeD();S.gv=GV;$('title').hidden=true;render();desc()};return}
  $('title').hidden=true;if(!S.on){S.on=1;S.gv=GV;S.t0=Date.now();render();coldOpen()}else{render();desc()}};
-$('bNew').onclick=()=>{window.C2?.on&&C2.stop();S=fresh();S.on=1;$('title').hidden=true;initAudio();render();cinema(()=>say('intro'))};
+$('bNew').onclick=()=>{if(window.C2?.on){C2.stop();lastKey=''}ADS.start();S=fresh();S.on=1;$('title').hidden=true;initAudio();render();cinema(()=>say('intro'))};
 $('dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeD()});
-$('bMenu').onclick=()=>{$('title').hidden=false};
-$('bC2').onclick=()=>{$('title').hidden=true;initAudio();window.C2?.start()};
+$('bMenu').onclick=()=>{ADS.stop();save();try{speechSynthesis.cancel();curA?.pause()}catch(e){}$('title').hidden=false};
+$('bC2').onclick=()=>{$('title').hidden=true;initAudio();window.C2?.start();ADS.start()};
 $('bMark').onclick=()=>{marks=!marks;document.body.classList.toggle('marks',marks);G?.traverse(o=>{if(o.userData.mark)o.visible=marks});ui()};
-window.ECOS={emit,get S(){return S},act:id=>act(id),ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden,fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
+window.ECOS={emit,get S(){return S},act:id=>act(id),ads:ADS,refresh:()=>{if(S&&!window.C2?.on){lastKey='';render()}},ecoChat:()=>{initAudio();ecoChat()},audio:()=>AC?{AC,master,noise}:null,muted:()=>!S.snd||ADS.busy,state:()=>{const c=!!window.C2?.on;return{c2:c,era:c?document.documentElement.dataset.era:S.era,room:c?(C2.room?.()||'salon'):S.room,n:Object.values(S.f).filter(Boolean).length,flags:S.f,title:!$('title').hidden,cine:!$('cine').hidden,dlg:!$('dlg').hidden||!$('end').hidden||!$('mg').hidden||!$('coach').hidden||ADS.busy||!!document.querySelector('#xh:not([hidden])'),fear:S.fear??2}},paintAct:id=>act(id),say:(x,who,key)=>say(x,true,who,key),speak,voice:(n,o)=>S.lang==='es'&&playVO(n,o),dlg,closeD,sfx,lang:()=>S.lang,setMusic:e=>{mEra=e},pause3D:v=>{paused3=v},soft:()=>!!S.soft||matchMedia('(prefers-reduced-motion: reduce)').matches};
 addEventListener('keydown',ev=>{if(ev.key==='Escape')closeD()});
 
 function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}catch(e){}
@@ -1362,6 +1372,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script type="module" src="fear.js"></script>
 <script type="module" src="extras.js"></script>
 <script type="module" src="clara.js"></script>
+<link rel="stylesheet" href="cinematic.css">
+<script type="module" src="cinematic.js"></script>
 <div id="mg" hidden></div>
 <div id="coach" hidden><div class="hole"></div><div class="bub"></div></div>
 </body>
