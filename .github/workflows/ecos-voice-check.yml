@@ -1,0 +1,44 @@
+name: ECOS · Comprobar ElevenLabs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ecos-voice-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar conexión sin generar audio
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error, re
+          key = os.environ.get('ELEVENLABS_API_KEY', '').strip()
+          if not key:
+              sys.exit('Falta el secreto ELEVENLABS_API_KEY.')
+          req = urllib.request.Request('https://api.elevenlabs.io/v2/voices?page_size=100', headers={'xi-api-key': key})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = json.load(r)
+          except urllib.error.HTTPError as e:
+              sys.exit(f'ElevenLabs devuelve HTTP {e.code}. Revisa la validez y permisos de la clave.')
+          except (urllib.error.URLError, TimeoutError, ValueError):
+              sys.exit('No se pudo verificar ElevenLabs.')
+          voices = data.get('voices', [])
+          print(f'Conexión correcta. {len(voices)} voces disponibles en la primera página.')
+          for v in voices:
+              if v.get('category') != 'premade':
+                  continue
+              labels = v.get('labels') or {}
+              fields = ' '.join(str(labels.get(k, '')) for k in ('language', 'accent', 'gender')).lower()
+              if not any(w in fields for w in ('spanish','español','castilian','spain','castellano')):
+                  continue
+              vid = str(v.get('voice_id',''))
+              if re.fullmatch(r'[A-Za-z0-9_-]{8,80}',vid):
+                  name = re.sub(r'[^\w .-]', '', str(v.get('name','')))[:80]
+                  print(f'Voz de catálogo: {name} | {vid}')
+          print('No se ha generado audio ni se han consumido créditos de síntesis.')
+          PY
