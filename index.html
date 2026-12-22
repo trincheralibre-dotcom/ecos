@@ -901,7 +901,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;(document.hidden
 function music(){if(!AC)return;const k=curE();if(k===musK)return;const now=AC.currentTime;
  if(musK&&mus[musK]){const m=mus[musK];m.g.gain.setTargetAtTime(0,now,.7);setTimeout(()=>{if(musK!==m.k)m.el.pause()},4000)}
  musK=k;let m=mus[k];if(!m){const el=new Audio('mus/'+k+'.mp3');el.loop=true;el.preload='auto';const g=AC.createGain();g.gain.value=0;try{AC.createMediaElementSource(el).connect(g)}catch(e){}g.connect(master);m=mus[k]={el,g,k}}
- m.el.play().catch(()=>{});m.g.gain.setTargetAtTime(retroMusicActive?.025:.5,now+.3,.9)}
+ m.el.play().catch(()=>{});m.g.gain.setTargetAtTime(retroMusicActive?.025:.2,now+.3,.9)}
 function sfx(k){if(!AC||!S.snd)return;const t=AC.currentTime,b=master;
  if(k==='get')[72,76,79,84].forEach((m,i)=>tone(mtof(m),t+i*.07,{g:.14,r:.6,b}));
  if(k==='jump'){hit(t,{g:.3,r:1.1,type:'lowpass',fq:900,b});const o=AC.createOscillator(),v=AC.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(60,t+1);v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(v);v.connect(b);o.start(t);o.stop(t+1.2)}
@@ -1537,7 +1537,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <link rel="stylesheet" href="cinematic.css?v=10.0">
 <script type="module" src="cinematic.js?v=10.0"></script>
 <link rel="stylesheet" href="timeline.css?v=10.0">
-<script type="module" src="timeline.js?v=10.1"></script>
+<script type="module" src="timeline.js?v=10.2"></script>
 <div id="mg" hidden></div>
 <div id="coach" hidden><div class="hole"></div><div class="bub"></div></div>
 </body>
