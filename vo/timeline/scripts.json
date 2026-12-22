@@ -14,7 +14,7 @@
    "role": "madre",
    "es": "¡Venga, cariño, que se enfría! He hecho tostadas. ¿Qué te pasa? Ven aquí, anda.",
    "en": "Come on, sweetheart, it’s getting cold! I made toast. What’s wrong? Come here.",
-   "tts": "[alegre, cariñosa, con una sonrisa] ¡Venga, cariño, que se enfría! [entusiasmada] He hecho tostadas. [de repente, preocupada y tierna] ¿Qué te pasa? Ven aquí, anda.",
+   "tts": "[cheerful, warm, smiling] ¡Venga, cariño, que se enfría! [playful] He hecho tostadas. [softer, suddenly worried] ¿Qué te pasa? [tender] Ven aquí, anda.",
    "model": "eleven_v3",
    "settings": {
     "stability": 0.0,
@@ -24,92 +24,200 @@
   "photo": {
    "role": "madre",
    "es": "¿Clara? No sé quién es, cielo. ¿De dónde has sacado esa foto?",
-   "en": "Clara? I don't know who that is, sweetheart. Where did you get that photo?"
+   "en": "Clara? I don't know who that is, sweetheart. Where did you get that photo?",
+   "tts": "[confused, light laugh] ¿Clara? [puzzled] No sé quién es, cielo. [curious, a bit uneasy] ¿De dónde has sacado esa foto?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "call": {
    "role": "yo_adulto",
    "es": "Escúchame. No dejes que Clara suba al autobús de las doce. Pero no cambies nada sin saber la verdad. Busca a tu abuela, en mil novecientos setenta y cinco. Por favor. Confía en mí.",
-   "en": "Listen to me. Don’t let Clara board the noon bus. But don’t change anything without knowing the truth. Find your grandmother, in 1975. Please. Trust me."
+   "en": "Listen to me. Don’t let Clara board the noon bus. But don’t change anything without knowing the truth. Find your grandmother, in 1975. Please. Trust me.",
+   "tts": "[urgent, breathless, on a bad phone line] Escúchame. [pleading] No dejes que Clara suba al autobús de las doce. [pause] [serious] Pero no cambies nada sin saber la verdad. Busca a tu abuela, en mil novecientos setenta y cinco. [voice breaking] Por favor. [whispers] Confía en mí.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "street": {
    "role": "clara",
    "es": "¡Por fin! Mira, te he hecho una pulsera. Si algún día te olvidas de mí, nadie sabrá que existí. ¿Me acompañas al autobús?",
-   "en": "Finally! Look, I made you a bracelet. If you ever forget me, nobody will know I existed. Will you walk me to the bus?"
+   "en": "Finally! Look, I made you a bracelet. If you ever forget me, nobody will know I existed. Will you walk me to the bus?",
+   "tts": "[excited, childlike] ¡Por fin! [proud] Mira, te he hecho una pulsera. [quieter, a little sad] Si algún día te olvidas de mí, nadie sabrá que existí. [brightening, hopeful] ¿Me acompañas al autobús?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "past": {
    "role": "abuela",
    "es": "Ya sabía que vendrías. El reloj de tu abuelo no arregla el pasado, cariño. Lo divide. Cuando Clara lo lleve, el mundo entero olvidará que existió.",
-   "en": "I knew you'd come. Your grandfather’s watch does not fix the past, sweetheart. It splits it. When Clara carries it, the whole world will forget she existed."
+   "en": "I knew you'd come. Your grandfather’s watch does not fix the past, sweetheart. It splits it. When Clara carries it, the whole world will forget she existed.",
+   "tts": "[calm, knowing, gentle smile] Ya sabía que vendrías. [slow, wise] El reloj de tu abuelo no arregla el pasado, cariño. [pause] Lo divide. [grave, quiet] Cuando Clara lo lleve, el mundo entero olvidará que existió.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "grandma": {
    "role": "abuela",
    "es": "Mira. Dos caminos. Si Clara se queda, todo cambia. Pero si lleva una prueba de ambos futuros, quizá no tengáis que elegir. Busca la cinta. La cinta recuerda.",
-   "en": "Look. Two paths. If Clara stays, everything changes. But if she carries proof of both futures, perhaps you won’t have to choose. Find the tape. The tape remembers."
+   "en": "Look. Two paths. If Clara stays, everything changes. But if she carries proof of both futures, perhaps you won’t have to choose. Find the tape. The tape remembers.",
+   "tts": "[gentle] Mira. [slowly] Dos caminos. [serious] Si Clara se queda, todo cambia. [hopeful] Pero si lleva una prueba de ambos futuros, quizá no tengáis que elegir. [urgent whisper] Busca la cinta. [mysterious] La cinta recuerda.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "crossroads": {
    "role": "clara",
    "es": "Me da miedo. Si me marcho, ¿qué será de ti? Y si me quedo… ¿qué pasa con las personas que aún no conoces? Dime qué hacemos.",
-   "en": "I’m scared. If I leave, what will become of you? And if I stay… what about the people you haven’t met yet? Tell me what we should do."
+   "en": "I’m scared. If I leave, what will become of you? And if I stay… what about the people you haven’t met yet? Tell me what we should do.",
+   "tts": "[scared, trembling, childlike] Me da miedo. [worried] Si me marcho, ¿qué será de ti? [pause] [hesitant] Y si me quedo… ¿qué pasa con las personas que aún no conoces? [pleading, close to tears] Dime qué hacemos.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "bothEnding": {
    "role": "clara_adulta",
    "es": "¿Te acuerdas de la pulsera? Han pasado treinta y seis años. Y aun así, cumpliste tu promesa. Gracias. De verdad.",
-   "en": "Do you remember the bracelet? Thirty-six years have passed. And still, you kept your promise. Thank you. Truly."
+   "en": "Do you remember the bracelet? Thirty-six years have passed. And still, you kept your promise. Thank you. Truly.",
+   "tts": "[nostalgic, warm, emotional] ¿Te acuerdas de la pulsera? [soft laugh] Han pasado treinta y seis años. [moved] Y aun así, cumpliste tu promesa. [voice cracking, grateful] Gracias. De verdad.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "unchanged": {
    "role": "clara_adulta",
    "es": "Aunque nadie más se acuerde… gracias por acordarte tú.",
-   "en": "Even if nobody else remembers… thank you for remembering."
+   "en": "Even if nobody else remembers… thank you for remembering.",
+   "tts": "[quiet, bittersweet] Aunque nadie más se acuerde… [tender, holding back tears] gracias por acordarte tú.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "fractured": {
    "role": "yo_adulto",
    "es": "No me recuerdan. Ni siquiera conocen mi nombre. Hay algo que aún no hemos hecho. Tenemos que regresar.",
-   "en": "They don’t remember me. They don’t even know my name. There is something we have not done yet. We have to return."
+   "en": "They don’t remember me. They don’t even know my name. There is something we have not done yet. We have to return.",
+   "tts": "[shaken, disbelief] No me recuerdan. [hurt] Ni siquiera conocen mi nombre. [pause] [determined] Hay algo que aún no hemos hecho. [firm] Tenemos que regresar.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2start": {
    "role": "alba",
    "es": "Mira esta cinta. Tiene tu letra, ¿verdad? En algunas fotos ya no estás. No entiendo qué está pasando. Por favor, no te vayas otra vez.",
-   "en": "Look at this tape. It's your handwriting, right? In some photos you’re gone. I don’t understand what’s happening. Please, don’t leave again."
+   "en": "Look at this tape. It's your handwriting, right? In some photos you’re gone. I don’t understand what’s happening. Please, don’t leave again.",
+   "tts": "[nervous, holding a tape] Mira esta cinta. Tiene tu letra, ¿verdad? [anxious] En algunas fotos ya no estás. [confused, upset] No entiendo qué está pasando. [pleading, emotional] Por favor, no te vayas otra vez.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2video": {
    "role": "dani",
    "es": "¡Anda! ¿Dónde te habías metido? Te he guardado una peli. Mi padre cierra el videoclub mañana. Me voy esta noche… ¿vienes conmigo?",
-   "en": "Hey! Where have you been? I saved you a movie. Dad closes the video shop tomorrow. I’m leaving tonight… will you come with me?"
+   "en": "Hey! Where have you been? I saved you a movie. Dad closes the video shop tomorrow. I’m leaving tonight… will you come with me?",
+   "tts": "[surprised, happy, casual teen] ¡Anda! ¿Dónde te habías metido? [friendly] Te he guardado una peli. [pause] [sadder, slower] Mi padre cierra el videoclub mañana. [hesitant, hopeful] Me voy esta noche… ¿vienes conmigo?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2secret": {
    "role": "dani",
    "es": "No me da miedo irme. Lo que me da miedo es que todo siga como si yo nunca hubiera estado aquí. No quiero que me olvides, tío.",
-   "en": "I’m not afraid to go. I’m afraid that everything will carry on as if I’d never been here. I don’t want you to forget me, mate."
+   "en": "I’m not afraid to go. I’m afraid that everything will carry on as if I’d never been here. I don’t want you to forget me, mate.",
+   "tts": "[quiet, vulnerable] No me da miedo irme. [sighs] Lo que me da miedo es que todo siga como si yo nunca hubiera estado aquí. [voice breaking, trying to joke] No quiero que me olvides, tío.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2tape": {
    "role": "alba",
    "es": "Si te vas esta noche, no conocerás a la persona que te espera en los recreativos. Eso significa que yo no naceré. Pero tampoco quiero que abandones a tu amigo por mí.",
-   "en": "If you leave tonight, you won’t meet the person waiting at the arcade. That means I won’t be born. But I don’t want you to abandon your friend for me."
+   "en": "If you leave tonight, you won’t meet the person waiting at the arcade. That means I won’t be born. But I don’t want you to abandon your friend for me.",
+   "tts": "[serious, worried] Si te vas esta noche, no conocerás a la persona que te espera en los recreativos. [pause] [quiet, shaken] Eso significa que yo no naceré. [sincere, gentle] Pero tampoco quiero que abandones a tu amigo por mí.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2mother": {
    "role": "madre",
    "es": "Ay, cariño. Querer a una persona no significa renunciar a otra. No decidas por ellos. Dale a Dani la oportunidad de elegir también.",
-   "en": "Oh, sweetheart. Loving one person does not mean giving up another. Don’t decide for them. Give Dani a chance to choose too."
+   "en": "Oh, sweetheart. Loving one person does not mean giving up another. Don’t decide for them. Give Dani a chance to choose too.",
+   "tts": "[sighs, tender] Ay, cariño. [warm, wise] Querer a una persona no significa renunciar a otra. [gentle but firm] No decidas por ellos. [encouraging] Dale a Dani la oportunidad de elegir también.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2decision": {
    "role": "dani",
    "es": "Venga. Se hace tarde. Tengo los billetes aquí. Dime la verdad. ¿Te vienes conmigo o te quedas?",
-   "en": "Come on. It’s getting late. I’ve got the tickets here. Tell me the truth. Are you coming with me, or staying?"
+   "en": "Come on. It’s getting late. I’ve got the tickets here. Tell me the truth. Are you coming with me, or staying?",
+   "tts": "[impatient, nervous laugh] Venga. Se hace tarde. [excited] Tengo los billetes aquí. [serious, quiet] Dime la verdad. [hopeful, holding breath] ¿Te vienes conmigo o te quedas?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2home": {
    "role": "alba",
    "es": "¡Has vuelto! Sabía que volverías. Oye… ¿quién es el chico de esa cinta?",
-   "en": "You’re back! I knew you’d come back. Hey… who’s the boy on that tape?"
+   "en": "You’re back! I knew you’d come back. Hey… who’s the boy on that tape?",
+   "tts": "[overjoyed, relieved] ¡Has vuelto! [laughs] Sabía que volverías. [curious, playful] Oye… ¿quién es el chico de esa cinta?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2altered": {
    "role": "dani",
    "es": "¿Alba? No sé quién es. ¿A quién estás buscando?",
-   "en": "Alba? I don't know who that is. Who are you looking for?"
+   "en": "Alba? I don't know who that is. Who are you looking for?",
+   "tts": "[confused, casual] ¿Alba? [puzzled] No sé quién es. [slightly uneasy] ¿A quién estás buscando?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   },
   "ep2reconciled": {
    "role": "alba",
    "es": "¡Llegó Dani! Dice que todavía tiene aquella cinta. Ven, que está llamando a la puerta.",
-   "en": "Dani’s here! He says he still has that tape. Come on, he’s at the door."
+   "en": "Dani’s here! He says he still has that tape. Come on, he’s at the door.",
+   "tts": "[excited, happy] ¡Llegó Dani! [laughing] Dice que todavía tiene aquella cinta. [eager] Ven, que está llamando a la puerta.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   }
  }
 }
