@@ -262,7 +262,7 @@ const MUSKEY = { phone75: 'phone', radio75: 'radio', tv75: 'tv', tv85: 'console'
 
 let focusReq = null, lastPR = '', C, panX = 0, timers = [], raf = 0;
 const KEY = 'ecos-c2';
-const fresh = () => ({ era: '1975', room: 'salon', inv: [], f: {}, eras: ['1975'], mus: [], seen: {}, coins: 1, done: 0 });
+const fresh = () => ({ echoes: [], promise: '', era: '1975', room: 'salon', inv: [], f: {}, eras: ['1975'], mus: [], seen: {}, coins: 1, done: 0 });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(C)) } catch (e) { } }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.era) return Object.assign(fresh(), s) } catch (e) { } return fresh() }
 
@@ -270,6 +270,7 @@ const WHO2 = { phone75: 'woman', boomPlay: 'girl', boomDone: 'girl' };
 const VO2 = { phone75: 'mujer75', boomPlay: 'clara_cinta', boomDone: 'clara_cinta' };
 const say = k => E.say(typeof k === 'string' && T(k) != null ? T(k) : k, WHO2[k] || 'nar', VO2[k]);
 const has = i => C.inv.includes(i), add = i => { if (!has(i)) C.inv.push(i) }, del = i => C.inv = C.inv.filter(x => x !== i);
+function archiveEcho(k) { C.echoes ||= []; if (!C.echoes.includes(k)) { C.echoes.push(k); save(); E.sfx('get'); toast(L()==='es'?'Eco guardado en el museo':'Echo saved to the museum'); } }
 function find(k) { if (!C.f[k]) { C.f[k] = 1; C.coins++; } }
 function museum(id) { const m = MUSKEY[id]; if (m && !C.mus.includes(m)) { C.mus.push(m); C.coins++; const n = MUS.find(x => x[0] === m)[1][L()][0]; setTimeout(() => toast(T('museumNew')(n)), 900) } }
 function toast(txt) { const d = document.createElement('div'); d.className = 'c2toast'; d.textContent = txt; $('stage').appendChild(d); setTimeout(() => d.remove(), 3200) }
@@ -297,6 +298,7 @@ function render(trans) {
  const sc = scene();
  document.documentElement.dataset.era = C.room === 'salon' ? C.era : C.room === 'arcade' ? '1985' : '1995';
  renderScene(sc, C.room === 'salon' && C.era === '1975' && C.f.lampOff ? `<div class="dark"></div><b class="clara">CLARA</b><button class="h" data-h="glow" style="left:58%;top:30%;width:9%;height:14%" aria-label="glow"></button>` : '', trans);
+ if(C.room==='salon'&&C.era==='1975'&&!C.f.call) $('c2').querySelector('.v:last-of-type [data-h=phone75]')?.classList.add('calling');
  ui(); save(); E.setMusic(C.room === 'arcade' ? '1985' : C.room === 'video' ? '1995' : C.era);
 }
 function layout() {
@@ -339,10 +341,10 @@ function act(id) {
  const f = C.f; museum(id);
  const exit = scene().exits.find(e => e[0] === id); if (exit) { go(exit[1]); return }
  switch (id) {
-  case 'phone75': if (!f.call) { find('call'); if (!C.eras.includes('1985')) C.eras.push('1985'); E.sfx('get'); say('phone75') } else say('phone75b'); break;
-  case 'photo75': if (f.restored) { say('photo75done'); photoView(true) } else if (has('polaroid') && f.watched) { del('polaroid'); find('restored'); E.sfx('win'); say('restore'); render(); setTimeout(()=>{photoView(true);const close=$('dlg').querySelector('[data-x]');if(close)close.addEventListener('click',ending,{once:true})},600); return } else { find('photoSeen'); say('photo75'); photoView(false) } break;
+  case 'phone75': if (!f.call) { find('call'); if (!C.eras.includes('1985')) C.eras.push('1985'); E.sfx('get'); $('c2').querySelector('[data-h=phone75]')?.classList.remove('calling'); ui(); save(); phoneScene(); } else phoneScene(true); return;
+  case 'photo75': if (f.restored) { say('photo75done'); photoView(true,!C.done) } else if (has('polaroid') && f.watched) { del('polaroid'); find('restored'); E.sfx('win'); say('restore'); render(); photoView(true,true); return } else { find('photoSeen'); say('photo75'); photoView(false) } break;
   case 'dog': find('dog'); say('dog'); break;
-  case 'tv75': say('tv75'); E.sfx('motif'); break;
+  case 'tv75': tvMemory(); return;
   case 'radio75': radio(); return;
   case 'lamp75': f.lampOff = !f.lampOff; E.sfx('click'); say(f.lampOff ? 'lamp75off' : 'lamp75on'); render(); return;
   case 'glow': find('glow'); say('glow'); break;
@@ -364,13 +366,41 @@ function jump(y) { if (C.room !== 'salon') { say('watchOnly'); return } if (y ==
 
 /* ---------- CLOSE-UPS ---------- */
 const box = h => E.dlg(h);
-function photoView(full) {
- box(`<canvas id="ph" width="360" height="260" style="width:100%;border-radius:8px;background:#222"></canvas><div class="row"><button class="btn" data-x>${T('close')}</button></div>`);
- const x = $('ph').getContext('2d'); x.fillStyle = '#cdb48c'; x.fillRect(0, 0, 360, 260); x.fillStyle = '#e9dcc0'; x.fillRect(14, 14, 332, 232); const g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, '#9a7a5a'); g.addColorStop(1, '#5a4030'); x.fillStyle = g; x.fillRect(24, 24, 312, 212);
- const person = (px, sz, col) => { x.fillStyle = '#e6c8a4'; x.beginPath(); x.arc(px, 110 - sz * 30, 18 * sz, 0, 7); x.fill(); x.fillStyle = col; x.fillRect(px - 26 * sz, 130 - sz * 30, 52 * sz, 140) };
- person(110, 1.15, '#3b3226'); person(250, 1.05, '#6a2a3a');
- if (full) { person(180, .7, '#c8372d'); x.fillStyle = 'rgba(255,240,200,.25)'; x.fillRect(24, 24, 312, 212) } else { x.fillStyle = '#e9dcc0'; x.beginPath(); x.ellipse(180, 120, 26, 30, 0, 0, 7); x.fill(); x.fillRect(158, 140, 44, 96) }
- x.fillStyle = 'rgba(80,50,20,.25)'; for (let i = 0; i < 400; i++) x.fillRect(Math.random() * 360, Math.random() * 260, 1, 1)
+// Two playable close-ups: a conversation whose choice is remembered, and an analog TV.
+const ECHO_TEXT={
+ call:{es:['La llamada imposible','Una voz que te reconoce antes de conocerte.'],en:['The impossible call','A voice that recognises you before meeting you.']},
+ broadcast:{es:['La señal de otro tiempo','Una emisión que no debía existir.'],en:['The signal from another time','A broadcast that should not exist.']},
+ family:{es:['La fotografía incompleta','Un hueco en la memoria de una familia.'],en:['The incomplete photograph','A gap in a family’s memory.']}
+};
+function phoneScene(repeat=false) {
+ const es=L()==='es'; const first= !C.promise;
+ box(`<div class="echo-closeup phone-closeup"><div class="echo-phone-img"></div><div class="echo-veil"></div><div class="echo-top"><span>1975 · ${es?'LLAMADA ENTRANTE':'INCOMING CALL'}</span><span class="echo-live">${es?'EN LÍNEA':'ON THE LINE'}</span></div><div class="echo-bottom"><div class="echo-speaker">${es?'Una mujer · voz desconocida':'A woman · unknown voice'}</div><p id="phoneLine">${repeat?(es?'La línea vuelve a crujir. «¿Sigues ahí?»':'The line crackles again. “Are you still there?”'):T('phone75')}</p></div></div><div class="echo-choices">${first?`<button class="ch" data-promise="remember">${es?'Te prometo que no la olvidaré.':'I promise I won’t forget her.'}</button><button class="ch" data-promise="find">${es?'La encontraré. Dime dónde buscar.':'I’ll find her. Tell me where.'}</button>`:`<p class="small">${es?'La promesa sigue grabada en tu reloj.':'Your watch still holds the promise.'}</p>`}</div><div class="row"><button class="btn" data-x>${es?'Colgar · 1985 desbloqueado':'Hang up · 1985 unlocked'}</button></div>`);
+ if(!repeat) E.say(T('phone75'),'woman','mujer75');
+ archiveEcho('call');
+ $('dlg').querySelectorAll('[data-promise]').forEach(btn=>btn.onclick=()=>{
+  C.promise=btn.dataset.promise;save();E.sfx('motif');
+  const response=C.promise==='remember'?(es?'«Entonces, cuando todos digan que nunca existió… tú sabrás la verdad.»':'“Then, when everyone says she never existed… you will know the truth.”'):(es?'«Busca la máquina de las estrellas. Ella dejó algo allí para ti. No llegues demasiado tarde.»':'“Find the machine with the stars. She left something for you. Don’t be too late.”');
+  $('phoneLine').textContent=response;E.speak(response,'woman');$('dlg').querySelector('.echo-choices').innerHTML=`<p class="small">${es?'Tu promesa ha quedado guardada.':'Your promise has been saved.'}</p>`;
+ });
+}
+function tvMemory(){
+ const es=L()==='es';let channel=0;
+ const parts=[
+ {title:es?'Carta de ajuste':'Test card',image:'',text:es?'La televisión acaba de encenderse. Gira el selector para buscar una señal.':'The television has just switched on. Turn the selector to find a signal.'},
+ {title:es?'Una tarde cualquiera':'An ordinary afternoon',image:'street',text:es?'Niños jugando en la calle. Desde un balcón alguien grita: «¡A merendar!». Clara se gira al oír su nombre.':'Children play in the street. Someone shouts from a balcony: “Time for a snack!” Clara turns at her name.'},
+ {title:es?'Señal desconocida':'Unknown signal',image:'return',text:es?'«Archivo ECO · 2090. Si la niña desaparece de la fotografía, no destruyas el reloj. Reúne sus recuerdos». La imagen se corta.':'“ECO Archive · 2090. If the girl disappears from the photograph, do not destroy the watch. Gather her memories.” The image cuts out.'}
+ ];
+ box(`<div class="retro-tv"><div class="retro-screen"><div id="tvPicture" class="retro-picture test-card"></div><div class="retro-scan"></div><span id="tvChannel">I</span></div><div class="retro-controls"><span class="retro-brand">ECO<span>VISION</span></span><button id="tvPrev" aria-label="${es?'Anterior canal':'Previous channel'}">−</button><button id="tvNext" aria-label="${es?'Siguiente canal':'Next channel'}">+</button><i></i></div></div><div class="echo-transcript"><h3 id="tvTitle"></h3><p id="tvText" aria-live="polite"></p></div><div class="row"><button class="btn" data-x>${es?'Apagar televisión':'Switch television off'}</button></div>`);
+ function tune(step=0){channel=(channel+step+parts.length)%parts.length;const p=parts[channel],el=$('tvPicture');el.className='retro-picture '+(p.image?'':'test-card');el.style.backgroundImage=p.image?`url(img/memories/${p.image}.jpg)`:'';$('tvChannel').textContent=['I','II','?'][channel];$('tvTitle').textContent=p.title;$('tvText').textContent=p.text;
+  if(step){E.sfx('static');el.classList.remove('tune');void el.offsetWidth;el.classList.add('tune');if(channel===2)archiveEcho('broadcast');E.speak(p.text,channel===2?'eco':'nar')}
+ }
+ $('tvPrev').onclick=()=>tune(-1);$('tvNext').onclick=()=>tune(1);tune();
+}
+function photoView(full,finish=false) {
+ const es=L()==='es';
+ archiveEcho('family');
+ box(`<div class="family-album ${full?'restored-photo':'missing-photo'}"><div class="family-print"><img src="img/memories/family1975.jpg" alt="${es?'Retrato familiar de 1975':'1975 family portrait'}"><div class="family-tear" aria-hidden="true"></div></div><div class="family-date">${es?'VERANO':'SUMMER'} · 1975</div></div><div class="echo-transcript"><h3>${full?(es?'Clara vuelve a casa':'Clara comes home'):(es?'Alguien falta aquí':'Someone is missing')}</h3><p>${full?(es?'La luz vuelve al papel. La niña ocupa su lugar entre los dos adultos. Ya no es un hueco. Es alguien.':'Light returns to the paper. The girl takes her place between the two adults. No longer a void. Someone.') : T('photo75')}</p></div><div class="row"><button class="btn" ${finish?'id="finishClara"':'data-x'}>${finish?(es?'Ver qué ha cambiado':'See what has changed'):T('close')}</button></div>`);
+ if(finish) $('finishClara').onclick=()=>{E.closeD();ending()};
 }
 function keypad(n, check, title) {
  let v = ''; const draw = () => { $('kd').textContent = v.padEnd(n, '·') };
@@ -394,16 +424,27 @@ function computer() {
  $('pf').onsubmit = ev => { ev.preventDefault(); if ($('pp').value.trim().toUpperCase() === 'TOBY') { find('login'); E.sfx('get'); ui(); save(); desk(); render() } else { E.sfx('bad'); $('pe').textContent = T('pcBad') } }
 }
 function vhsPlay() {
- box(`<canvas id="vc" width="400" height="300" style="width:100%;border-radius:10px;background:#000"></canvas><p id="vs" style="min-height:52px;margin-top:10px"></p><div class="row"><button class="btn" id="vx">${T('close')}</button></div>`);
- const x = $('vc').getContext('2d'), lines = T('vhs'), t0 = performance.now(); let alive = true; E.sfx('static'); const hasVO = L() === 'es'; if (hasVO) setTimeout(() => alive && E.voice('vhs'), 1000);
- const fr = () => { if (!alive) return; const t = (performance.now() - t0) / 1000; x.fillStyle = '#0a0d12'; x.fillRect(0, 0, 400, 300);
-  x.fillStyle = '#1a1f26'; x.fillRect(60, 40, 280, 220); x.fillStyle = '#0d1014'; x.fillRect(160, 90, 80, 170); x.fillStyle = '#2a2f36'; x.fillRect(90, 70, 50, 80); x.fillRect(260, 70, 50, 80);
-  const fx = 200 + Math.sin(t * .7) * 30; x.fillStyle = '#050608'; x.beginPath(); x.arc(fx, 170, 14, 0, 7); x.fill(); x.fillRect(fx - 18, 184, 36, 70); const gl = x.createRadialGradient(fx + 16, 210, 0, fx + 16, 210, 30); gl.addColorStop(0, 'rgba(255,200,110,.95)'); gl.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = gl; x.fillRect(fx - 20, 170, 80, 80);
-  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .12})`; x.fillRect(Math.random() * 400, Math.random() * 300, 2, 1) } const tr = (t * 60) % 300; x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, tr, 400, 10);
-  x.fillStyle = '#fff'; x.font = 'bold 15px monospace'; x.fillText(lines[0], 14, 24); x.fillText(String(Math.floor(t)).padStart(2, '0') + 's', 352, 288);
-  const k = Math.min(lines.length - 1, 1 + Math.floor(t / 3.4)); if (t > 1.2 && $('vs').textContent !== lines[k] && !hasVO) E.speak(lines[k], 'nar'); $('vs').textContent = t > 1.2 ? lines[k] : '';
-  if (t > 3.4 * (lines.length - 1) + 3 && !C.f.vhsDone) { C.f.vhsDone = 1; save() } requestAnimationFrame(fr) };
- fr(); $('vx').onclick = () => { alive = false; E.closeD(); say(C.f.restored ? 'vhsWatched' : 'afterVhs'); if (!C.f.vhsScare) { C.f.vhsScare = 1; window.FEAR?.vhs() } ui(); save() }
+ const es=L()==='es',lines=T('vhs');
+ const shots=['img/s1995.jpg','img/memories/family1975.jpg','img/h2025.jpg','img/memories/family1975.jpg','img/s1975.jpg'];
+ box(`<div class="vhs-deck"><div class="vhs-screen"><div id="vhsFrame" class="vhs-frame"></div><div class="vhs-noise"></div><div class="vhs-osd"><span>▶ PLAY</span><span id="vhsStamp">00:00</span></div><span class="vhs-date">24.12.2025 · 23:54</span></div><div class="vhs-hardware"><span>STEREO VHS</span><i></i><button id="vhsPause" aria-label="${es?'Pausar o reanudar':'Pause or resume'}">Ⅱ</button><button id="vhsReplay" aria-label="${es?'Reiniciar cinta':'Restart tape'}">↶</button></div></div><div class="echo-transcript"><p id="vs" aria-live="polite"></p></div><div class="row"><button class="btn" id="vx">${es?'Expulsar cinta':'Eject tape'}</button></div>`);
+ let t0=performance.now(),paused=false,pausedAt=0,last=-1,alive=true,voiceStarted=false;
+ const frame=$('vhsFrame'),label=$('vs'),stamp=$('vhsStamp');
+ const fr=()=>{
+  if (!alive||$('dlg').hidden||!frame.isConnected)return;
+  const t=( (paused?pausedAt:performance.now())-t0 )/1000;
+  stamp.textContent='00:'+String(Math.min(59,Math.floor(t))).padStart(2,'0');
+  const k=Math.min(lines.length-1,Math.floor(t/3.6));
+  if(k!==last){last=k;frame.style.backgroundImage=`url(${shots[k%shots.length]})`;frame.classList.remove('cut');void frame.offsetWidth;frame.classList.add('cut');label.textContent=lines[k];
+    if(k>0&&!es)E.speak(lines[k],'nar');
+  }
+  if(es&&t>.6&&!voiceStarted&&!paused){voiceStarted=true;E.voice('vhs')}
+  if(t>3.6*lines.length&&!C.f.vhsDone){C.f.vhsDone=1;save()}
+  requestAnimationFrame(fr)
+ };
+ fr();E.sfx('static');
+ $('vhsPause').onclick=()=>{if(paused){t0+=performance.now()-pausedAt;paused=false;frame.style.animationPlayState='running';$('vhsPause').textContent='Ⅱ';E.resumeVoice?.()}else{pausedAt=performance.now();paused=true;frame.style.animationPlayState='paused';$('vhsPause').textContent='▶';E.pauseVoice?.()}};
+ $('vhsReplay').onclick=()=>{E.stopVoice?.();t0=performance.now();paused=false;frame.style.animationPlayState='running';last=-1;voiceStarted=false;$('vhsPause').textContent='Ⅱ';E.sfx('static')};
+ $('vx').onclick=()=>{alive=false;E.stopVoice?.();E.closeD();say(C.f.restored?'vhsWatched':'afterVhs');if(!C.f.vhsScare){C.f.vhsScare=1;window.FEAR?.vhs()}ui();save()};
 }
 function astro() {
  box(`<p style="margin:0 0 8px"><b>${T('game').title}</b> · <span class="small">${T('game').goal(300)}</span></p><canvas id="ag" width="240" height="320" style="width:100%;max-width:340px;display:block;margin:0 auto;border-radius:10px;background:#050318;touch-action:none;image-rendering:pixelated"></canvas><div class="row" id="ab"></div><div class="row"><button class="btn ghost" id="axx">${T('close')}</button></div>`);
@@ -415,7 +456,8 @@ function astro() {
   $('a1') && ($('a1').onclick = () => { easy = false; begin() }); $('a2') && ($('a2').onclick = () => { easy = true; begin() }); $('a3') && ($('a3').onclick = win) };
  const begin = () => { st = 'play'; sc = 0; lives = easy ? 9 : 3; en = []; sh = []; E.sfx('blip'); buttons() };
  const win = () => { st = 'win'; find('win'); E.sfx('win'); buttons(); ui(); save() };
- const fr = () => { if (!alive) return; const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; tk += dt;
+ const cleanup=()=>{alive=false;removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+ const fr = () => { if (!alive || $('dlg').hidden || !$('ag')?.isConnected) {cleanup();return} const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; tk += dt;
   x.fillStyle = '#050318'; x.fillRect(0, 0, 240, 320); for (let i = 0; i < 50; i++) { x.fillStyle = i % 5 ? '#556' : '#fff'; x.fillRect((i * 47) % 240, ((i * 71) + tk * 30 * (1 + i % 3)) % 320, 1.5, 1.5) }
   if (st === 'play') { if (keys.ArrowLeft) sx -= 200 * dt; if (keys.ArrowRight) sx += 200 * dt; sx = Math.max(12, Math.min(228, sx));
    if (tk % .28 < dt) { sh.push([sx, 286]); }
@@ -431,10 +473,11 @@ function astro() {
   if (st === 'over') { x.fillStyle = '#ff3da8'; x.font = 'bold 20px monospace'; x.fillText(T('game').over, 120, 150) }
   if (st === 'win') { x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, 100, 240, 120); x.fillStyle = '#ffd257'; x.font = 'bold 13px monospace'; const m = L() === 'es' ? ['PUNTUACIÓN MÁXIMA', 'CLARA', '19 - 07 - 1985', 'NO ME OLVIDES'] : ['HIGH SCORE', 'CLARA', '19 - 07 - 1985', 'DON’T FORGET ME']; m.forEach((s, i) => x.fillText(s, 120, 126 + i * 24)) }
   x.textAlign = 'left'; x.fillStyle = 'rgba(0,0,0,.2)'; for (let yy = 0; yy < 320; yy += 3) x.fillRect(0, yy, 240, 1); requestAnimationFrame(fr) };
- fr(); $('axx').onclick = () => { alive = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); E.closeD(); if (C.f.win) say('winMsg'); ui(); save() }
+ fr(); $('axx').onclick = () => { cleanup(); E.closeD(); if (C.f.win) say('winMsg'); ui(); save() }
 }
 function museumView() {
- box(`<p><b>${T('museum')}</b> · <span class="small">${T('museumCount')(C.mus.length)}</span></p><div style="display:grid;gap:8px;max-height:56vh;overflow:auto">${C.mus.length ? C.mus.map(m => { const [n, d] = MUS.find(x => x[0] === m)[1][L()]; return `<div style="padding:10px 12px;border-radius:10px;background:#ffffff10"><b>${n}</b><br><span class="small">${d}</span></div>` }).join('') : `<span class="small">${T('museumEmpty')}</span>`}</div><div class="row"><button class="btn" data-x>${T('close')}</button></div>`)
+ const es=L()==='es';const echoes=(C.echoes||[]).filter(k=>ECHO_TEXT[k]);
+ box(`<p><b>${T('museum')}</b> · <span class="small">${T('museumCount')(C.mus.length)}</span></p><div style="display:grid;gap:8px;max-height:56vh;overflow:auto">${C.mus.length ? C.mus.map(m => { const [n, d] = MUS.find(x => x[0] === m)[1][L()]; return `<div style="padding:10px 12px;border-radius:10px;background:#ffffff10"><b>${n}</b><br><span class="small">${d}</span></div>` }).join('') : `<span class="small">${T('museumEmpty')}</span>`}</div><section class="echo-collection"><h3>${es?'Ecos de la historia':'Story echoes'} · ${echoes.length}/3</h3>${Object.keys(ECHO_TEXT).map(k=>`<div class="echo-entry"><b>${echoes.includes(k)?'✦ '+ECHO_TEXT[k][L()][0]:(es?'Recuerdo por descubrir':'Undiscovered memory')}</b><span>${echoes.includes(k)?ECHO_TEXT[k][L()][1]:'···'}</span></div>`).join('')}</section><div class="row"><button class="btn" data-x>${T('close')}</button></div>`)
 }
 function hintIdx() { const f = C.f; if (!f.call) return 0; if (!f.photoSeen) return 1; if (!f.win) return 2; if (!f.cass) return 3; if (!f.played) return 4; if (!f.login) return 5; if (!f.notes) return 6; if (!f.vhs) return 7; if (!f.pol) return 8; if (!f.watched) return 9; if (!f.restored) return 10; return 11 }
 function hint() {
@@ -445,8 +488,8 @@ function hint() {
 }
 
 function ending(){
- C.done=1;save();E.ads?.stop();const [h,p]=T('end'),es=L()==='es';
- $('end').innerHTML=`<div class="box"><div class="clara-memory"><img src="img/memories/return.jpg" alt=""></div><h2>${h}</h2><p>${p}</p><p class="small">${T('museumCount')(C.mus.length)}</p><p class="chapter-next">${T('next')}</p><div class="row"><button class="btn" id="e2m">${T('menu')}</button><button class="btn ghost" id="e2c">${es?'Seguir explorando':'Keep exploring'}</button><button class="btn ghost" id="e2s">${es?'Compartir':'Share'}</button></div></div>`;
+ C.done=1;save();E.ads?.stop();const [h,p]=T('end'),es=L()==='es';const promise=C.promise==='remember'?(es?'Cumpliste tu promesa: alguien recuerda a Clara.':'You kept your promise: someone remembers Clara.'):C.promise==='find'?(es?'Cumpliste tu promesa: encontraste a Clara.':'You kept your promise: you found Clara.'):'';
+ $('end').innerHTML=`<div class="box"><div class="clara-memory"><img src="img/memories/return.jpg" alt=""></div><h2>${h}</h2><p>${p}</p>${promise?`<p class="promise-return">${promise}</p>`:''}<p class="small">${T('museumCount')(C.mus.length)}</p><p class="chapter-next">${T('next')}</p><div class="row"><button class="btn" id="e2m">${T('menu')}</button><button class="btn ghost" id="e2c">${es?'Seguir explorando':'Keep exploring'}</button><button class="btn ghost" id="e2s">${es?'Compartir':'Share'}</button></div></div>`;
  $('end').hidden=false;
  $('e2m').onclick=()=>{$('end').hidden=true;window.C2.stop();$('title').hidden=false};
  $('e2c').onclick=()=>{$('end').hidden=true;E.ads?.start()};
@@ -462,7 +505,7 @@ function bind() {
  st.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){panX+=e.key==='ArrowLeft'?80:-80;layout();e.preventDefault()}});
  new ResizeObserver(() => !window.C2.on && !$('c2').hidden && layout()).observe($('stage'));
  st.onpointermove = e => { const r=st.getBoundingClientRect();st.style.setProperty('--light-x',((e.clientX-r.left)/r.width*100)+'%');st.style.setProperty('--light-y',((e.clientY-r.top)/r.height*100)+'%');if (drag == null) return; const dx = e.clientX - drag; moved += Math.abs(dx); drag = e.clientX; panX += dx; layout() };
- st.onpointerup = () => drag = null; st.onpointerleave = () => drag = null;
+ st.onpointerup = () => drag = null; st.onpointerleave = () => drag = null; st.onpointercancel = () => drag = null;
  st.onclick = e => { if (e.detail!==0&&moved > 10) return; const b = e.target.closest('[data-h]'); if (!b) { const v = e.target.closest('.v'); if (v) { const r = v.getBoundingClientRect(), i = document.createElement('i'); i.className = 'tap'; i.style.left = (e.clientX - r.left) / r.width * 100 + '%'; i.style.top = (e.clientY - r.top) / r.height * 100 + '%'; v.appendChild(i); setTimeout(() => i.remove(), 520) } return } if (window.C2.on) act(b.dataset.h); else E.paintAct?.(b.dataset.h) };
  $('watch').addEventListener('click', e => { if (!window.C2.on) return; const b = e.target.closest('[data-c2e]'); if (b && !b.disabled) jump(b.dataset.c2e); if (e.target.closest('[data-c2m]')) museumView() });
  new ResizeObserver(() => window.C2.on && layout()).observe($('stage'))

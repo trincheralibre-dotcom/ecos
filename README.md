@@ -27,3 +27,13 @@ Esta versión integra la compañera Clara del capítulo 1 con nuevas conversacio
 - `LEEME.txt`: instrucciones y limitaciones.
 
 **Versión de trabajo:** validación de sintaxis JavaScript realizada; pendiente prueba completa en navegador y validación de SDK con anuncios reales. Sin SDK, no se muestran anuncios simulados. Las nuevas conversaciones del segundo capítulo usan síntesis de voz del navegador.
+
+## V3 · La llamada y los recuerdos vivos
+
+- Llamada de 1975 convertida en un primer plano interactivo, con dos respuestas y una promesa persistente que reaparece al final.
+- Televisor antiguo manipulable: tres señales, incluida una transmisión temporal opcional.
+- La fotografía familiar pasa de incompleta a restaurada con una revelación visual.
+- Tres Ecos narrativos independientes de la cadena de puzles, conservados en el museo.
+- Correcciones de encuadre del menú y de la ejecución de minijuegos cuando se cierran con Escape.
+- La cinta VHS cuenta el misterio con planos de las escenas, efectos analógicos, subtítulos, pausa y rebobinado. Se mantiene la locución original.
+- Nueva fotografía de la familia, generada específicamente para el juego.
