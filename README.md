@@ -56,3 +56,6 @@ Entrada narrada con el archivo de voz grabada `vo/n_intro2.mp3` ya presente en e
 
 ### V9 · El verano que no existió
 Nueva aventura principal de decisiones en cuatro épocas (1975, 1989, 1995 y 2025). Cuatro finales alcanzables; el final de la tercera línea exige la promesa, la servilleta y la cinta. La aventura guarda su estado separadamente de la mansión y el capítulo retro. Música original y efectos, movimientos de cámara sobre imágenes cinematográficas, interfaz bilingüe. Los anuncios de plataforma solo se solicitan en descansos entre partidas cuando hay SDK; GitHub Pages no simula anuncios.
+
+### V10 · La vida que no viviste
+El segundo episodio continúa desde los finales del primer episodio que conservan una línea temporal. 1995, 1989 y 2025; amistad, familia y una cinta VHS imposible. Tres nuevos desenlaces, siete en total. El archivo de partida conserva los finales anteriores. Guiones de voz originales y reproductor de diálogos opcional; las grabaciones todavía requieren la autorización de ElevenLabs. Ver [VOCES-ELEVENLABS.md](VOCES-ELEVENLABS.md).

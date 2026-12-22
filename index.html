@@ -332,7 +332,7 @@ body.p1 #gl{visibility:hidden}
     <h1>ECOS</h1>
     <p class="tag" id="tTag"></p>
     <div class="cards">
-      <button id="bTimeline" class="timeline-main"><img src="img/timeline/morning.jpg" alt=""><div><small id="timelineKicker">AVENTURA PRINCIPAL · 1975 · 1989 · 1995 · 2025</small><b id="timelineName">El verano que no existió</b><strong id="timelinePlayText">Empezar aventura</strong></div></button>
+      <button id="bTimeline" class="timeline-main"><img src="img/timeline/morning.jpg" alt=""><div><small id="timelineKicker">DOS EPISODIOS · 1975 · 1989 · 1995 · 2025</small><b id="timelineName">El verano que no existió</b><strong id="timelinePlayText">Empezar aventura</strong></div></button>
       <button class="card" id="bPlay"><img src="img/mansion/exterior.jpg" alt=""><b id="c1t">Capítulo 1 · La mansión</b><span id="bPlayT">Cargando…</span></button>
       <button class="card" id="bC2"><img src="img/s1985.jpg" alt=""><i id="c2n" hidden>NUEVO</i><b id="c2t">Capítulo 2 · Los veranos que olvidamos</b><span>1975 · 1985 · 1995</span></button>
     </div>
@@ -1472,7 +1472,7 @@ function render(){const e=S.era,f=S.f;document.documentElement.dataset.era=e;doc
  $('navs').innerHTML=Object.entries(ex).map(([d,rm])=>`<button class="nav ${d}" data-go="${rm}">${d==='r'||d==='d'?'':ar[d]+' '}${t('rooms')[rm]}${d==='r'||d==='d'?' '+ar[d]:''}</button>`).join('');
  document.querySelectorAll('#map b').forEach(b=>{b.className=(S.seen[b.dataset.r]?'seen ':'')+(b.dataset.r===S.room?'cur':'')});
  ui();save();setTimeout(()=>{guide();tutTick();girlCheck();emit('scene',{room:S.room,era:S.era})},60)}
-function ui(){syncDrama();$('timelineName').textContent=S.lang==='es'?'El verano que no existió':'The summer that never was';$('timelineKicker').textContent=S.lang==='es'?'AVENTURA PRINCIPAL · 1975 · 1989 · 1995 · 2025':'MAIN ADVENTURE · 1975 · 1989 · 1995 · 2025';$('timelinePlayText').textContent=S.lang==='es'?'Vivir tu historia':'Live your story';window.ECOS_TIMELINE?.updateMenu();$('bIntro').hidden=!S.on||!S.introSeen;$('bIntro').textContent=S.lang==='es'?'Ver nuevo inicio':'See new opening';$('bTV80').textContent=S.lang==='es'?'Ver la tele de los 80':'Watch 80s television';$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
+function ui(){syncDrama();$('timelineName').textContent=S.lang==='es'?'El verano que no existió':'The summer that never was';$('timelineKicker').textContent=S.lang==='es'?'DOS EPISODIOS · 1975 · 1989 · 1995 · 2025':'TWO EPISODES · 1975 · 1989 · 1995 · 2025';$('timelinePlayText').textContent=S.lang==='es'?'Vivir tu historia':'Live your story';window.ECOS_TIMELINE?.updateMenu();$('bIntro').hidden=!S.on||!S.introSeen;$('bIntro').textContent=S.lang==='es'?'Ver nuevo inicio':'See new opening';$('bTV80').textContent=S.lang==='es'?'Ver la tele de los 80':'Watch 80s television';$('bTrial').textContent=S.lang==='es'?'Probar decisiones de 1955':'Try 1955 choices';$('where').textContent=`${t('rooms')[S.room]} · ${S.era} · ${t('eras')[S.era]}`;
  $('coins').innerHTML=t('coins',S.coins);$('bHint').textContent=t('hint')+' · '+S.coins;$('bJour').textContent=t('jour');$('bSnd').textContent=t(S.snd?'snd1':'snd0');$('bLang').textContent=S.lang==='es'?'EN':'ES';$('bLang2').textContent=S.lang==='es'?'English':'Español';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  $('inv').innerHTML=S.inv.length?S.inv.map(i=>`<div class="it${sel===i?' sel':''}" data-i="${i}" role="button" tabindex="0">${ICON[i]}<span>${t('items')[i]}</span></div>`).join(''):`<span class="em">${t('empty')}</span>`;
@@ -1506,7 +1506,7 @@ $('watch').addEventListener('click',ev=>{if(window.C2?.on)return;const b=ev.targ
 $('bHint').onclick=hint;$('bCoins').onclick=hint;$('bJour').onclick=journal;$('bSet').onclick=settings;
 $('bSnd').onclick=()=>{S.snd=!S.snd;if(!S.snd)stopNarration();initAudio();if(master)master.gain.setTargetAtTime(S.snd?.8:0,AC.currentTime,.1);ui();save()};
 const lang=()=>{S.lang=S.lang==='es'?'en':'es';if(window.C2?.on){ui();C2.refresh();return}render();if(S.on)desc()};$('bLang').onclick=lang;$('bLang2').onclick=lang;
-const GV=9;
+const GV=10;
 function beginMansion(restart=false){
  if(window.C2?.on){C2.stop();lastKey=''}ADS.start();initAudio();
  if(restart){const settings={lang:S.lang,snd:S.snd,voice:S.voice,systemVoice:S.systemVoice,soft:S.soft,fear:S.fear,guide:S.guide,stream:S.stream};S=Object.assign(fresh(),settings);sel=null;cq=[];cOn=false;$('coach').hidden=true;S.t0=Date.now()}
@@ -1530,14 +1530,14 @@ function start(d){try{ends=JSON.parse(localStorage.getItem('ecos-ends'))||[]}cat
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script type="module" src="c2.js?v=9.0"></script>
-<script type="module" src="fear.js?v=9.0"></script>
-<script type="module" src="extras.js?v=9.0"></script>
-<script type="module" src="clara.js?v=9.0"></script>
-<link rel="stylesheet" href="cinematic.css?v=9.0">
-<script type="module" src="cinematic.js?v=9.0"></script>
-<link rel="stylesheet" href="timeline.css?v=9.0">
-<script type="module" src="timeline.js?v=9.0"></script>
+<script type="module" src="c2.js?v=10.0"></script>
+<script type="module" src="fear.js?v=10.0"></script>
+<script type="module" src="extras.js?v=10.0"></script>
+<script type="module" src="clara.js?v=10.0"></script>
+<link rel="stylesheet" href="cinematic.css?v=10.0">
+<script type="module" src="cinematic.js?v=10.0"></script>
+<link rel="stylesheet" href="timeline.css?v=10.0">
+<script type="module" src="timeline.js?v=10.0"></script>
 <div id="mg" hidden></div>
 <div id="coach" hidden><div class="hole"></div><div class="bub"></div></div>
 </body>

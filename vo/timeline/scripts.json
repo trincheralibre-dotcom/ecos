@@ -1,0 +1,33 @@
+{
+  "language": "es-ES",
+  "roles": {
+    "madre":"Mujer española de 32-36 años, cálida, natural, conversación íntima. Acento español de España, sin tono publicitario.",
+    "clara":"Voz joven española, natural, dulce y valiente. Interpretación de un personaje infantil sin caricatura.",
+    "abuela":"Mujer mayor española, cercana, serena, con pausas naturales y emoción contenida.",
+    "yo_adulto":"Voz adulta española, íntima, cansada, con urgencia controlada. Suena como una llamada personal, no un tráiler.",
+    "clara_adulta":"Mujer española alrededor de 46 años, con emoción contenida y calidez.",
+    "dani":"Voz juvenil masculina española, espontánea, cómplice y vulnerable.",
+    "alba":"Voz juvenil femenina española, afectuosa, preocupada pero sin sobreactuar."
+  },
+  "clips": {
+    "morning":{"role":"madre","es":"¡Venga, cariño, que se enfría! He hecho tostadas. ¿Qué te pasa? Ven aquí, anda.","en":"Come on, sweetheart, it’s getting cold! I made toast. What’s wrong? Come here."},
+    "photo":{"role":"madre","es":"¿Clara? No sé quién es, cielo. ¿De dónde has sacado esa foto?","en":"Clara? I don't know who that is, sweetheart. Where did you get that photo?"},
+    "call":{"role":"yo_adulto","es":"Escúchame. No dejes que Clara suba al autobús de las doce. Pero no cambies nada sin saber la verdad. Busca a tu abuela, en mil novecientos setenta y cinco. Por favor. Confía en mí.","en":"Listen to me. Don’t let Clara board the noon bus. But don’t change anything without knowing the truth. Find your grandmother, in 1975. Please. Trust me."},
+    "street":{"role":"clara","es":"¡Por fin! Mira, te he hecho una pulsera. Si algún día te olvidas de mí, nadie sabrá que existí. ¿Me acompañas al autobús?","en":"Finally! Look, I made you a bracelet. If you ever forget me, nobody will know I existed. Will you walk me to the bus?"},
+    "past":{"role":"abuela","es":"Ya sabía que vendrías. El reloj de tu abuelo no arregla el pasado, cariño. Lo divide. Cuando Clara lo lleve, el mundo entero olvidará que existió.","en":"I knew you'd come. Your grandfather’s watch does not fix the past, sweetheart. It splits it. When Clara carries it, the whole world will forget she existed."},
+    "grandma":{"role":"abuela","es":"Mira. Dos caminos. Si Clara se queda, todo cambia. Pero si lleva una prueba de ambos futuros, quizá no tengáis que elegir. Busca la cinta. La cinta recuerda.","en":"Look. Two paths. If Clara stays, everything changes. But if she carries proof of both futures, perhaps you won’t have to choose. Find the tape. The tape remembers."},
+    "crossroads":{"role":"clara","es":"Me da miedo. Si me marcho, ¿qué será de ti? Y si me quedo… ¿qué pasa con las personas que aún no conoces? Dime qué hacemos.","en":"I’m scared. If I leave, what will become of you? And if I stay… what about the people you haven’t met yet? Tell me what we should do."},
+    "bothEnding":{"role":"clara_adulta","es":"¿Te acuerdas de la pulsera? Han pasado treinta y seis años. Y aun así, cumpliste tu promesa. Gracias. De verdad.","en":"Do you remember the bracelet? Thirty-six years have passed. And still, you kept your promise. Thank you. Truly."},
+    "unchanged":{"role":"clara_adulta","es":"Aunque nadie más se acuerde… gracias por acordarte tú.","en":"Even if nobody else remembers… thank you for remembering."},
+    "fractured":{"role":"yo_adulto","es":"No me recuerdan. Ni siquiera conocen mi nombre. Hay algo que aún no hemos hecho. Tenemos que regresar.","en":"They don’t remember me. They don’t even know my name. There is something we have not done yet. We have to return."},
+    "ep2start":{"role":"alba","es":"Mira esta cinta. Tiene tu letra, ¿verdad? En algunas fotos ya no estás. No entiendo qué está pasando. Por favor, no te vayas otra vez.","en":"Look at this tape. It's your handwriting, right? In some photos you’re gone. I don’t understand what’s happening. Please, don’t leave again."},
+    "ep2video":{"role":"dani","es":"¡Anda! ¿Dónde te habías metido? Te he guardado una peli. Mi padre cierra el videoclub mañana. Me voy esta noche… ¿vienes conmigo?","en":"Hey! Where have you been? I saved you a movie. Dad closes the video shop tomorrow. I’m leaving tonight… will you come with me?"},
+    "ep2secret":{"role":"dani","es":"No me da miedo irme. Lo que me da miedo es que todo siga como si yo nunca hubiera estado aquí. No quiero que me olvides, tío.","en":"I’m not afraid to go. I’m afraid that everything will carry on as if I’d never been here. I don’t want you to forget me, mate."},
+    "ep2tape":{"role":"alba","es":"Si te vas esta noche, no conocerás a la persona que te espera en los recreativos. Eso significa que yo no naceré. Pero tampoco quiero que abandones a tu amigo por mí.","en":"If you leave tonight, you won’t meet the person waiting at the arcade. That means I won’t be born. But I don’t want you to abandon your friend for me."},
+    "ep2mother":{"role":"madre","es":"Ay, cariño. Querer a una persona no significa renunciar a otra. No decidas por ellos. Dale a Dani la oportunidad de elegir también.","en":"Oh, sweetheart. Loving one person does not mean giving up another. Don’t decide for them. Give Dani a chance to choose too."},
+    "ep2decision":{"role":"dani","es":"Venga. Se hace tarde. Tengo los billetes aquí. Dime la verdad. ¿Te vienes conmigo o te quedas?","en":"Come on. It’s getting late. I’ve got the tickets here. Tell me the truth. Are you coming with me, or staying?"},
+    "ep2home":{"role":"alba","es":"¡Has vuelto! Sabía que volverías. Oye… ¿quién es el chico de esa cinta?","en":"You’re back! I knew you’d come back. Hey… who’s the boy on that tape?"},
+    "ep2altered":{"role":"dani","es":"¿Alba? No sé quién es. ¿A quién estás buscando?","en":"Alba? I don't know who that is. Who are you looking for?"},
+    "ep2reconciled":{"role":"alba","es":"¡Llegó Dani! Dice que todavía tiene aquella cinta. Ven, que está llamando a la puerta.","en":"Dani’s here! He says he still has that tape. Come on, he’s at the door."}
+  }
+}

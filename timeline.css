@@ -49,3 +49,11 @@ body.timeline-active #clara,body.timeline-active #coach{display:none!important}
 #title .in{max-height:100%;overflow:auto}
 @media(max-width:620px){#title h1{font-size:clamp(56px,13vw,88px)}#title .cards{gap:7px;grid-template-columns:1fr 1fr}#title .card img{height:60px}#title .card b{font-size:13px;padding:7px 8px 0}#title .card span{font-size:11px;padding:4px 8px 8px}#title .foot{gap:6px;margin-top:8px}#title .timeline-main{min-height:92px;gap:10px}#title .timeline-main img{height:70px}#timeline-root .tl-calendar{gap:6px}#timeline-root .tl-header button{padding:10px;font-size:12px}#timeline-root .tl-spacer{min-height:22vh}#timeline-root .tl-choices{grid-template-columns:1fr}#timeline-root .tl-backdrop{background-position:58% 32%}}
 @media(prefers-reduced-motion:reduce){#timeline-root *{animation:none!important}#timeline-root.tl-jumping .tl-jump{opacity:1}}
+/* Spoken dialogue is a separate, optional layer. */
+#timeline-root [hidden]{display:none!important}
+#timeline-root .tl-dialogue-wrap:has(.tl-dialogue:not([hidden])){display:flex;align-items:flex-start;gap:12px;margin:5px 0 15px}
+#timeline-root .tl-dialogue{flex:1;margin:0;padding:9px 13px;border-left:2px solid #e8ba74;background:#17130d9c;font:500 clamp(14px,1.65vw,18px)/1.45 Inter,system-ui;color:#fff4db}
+#timeline-root .tl-voice{flex:none;padding:10px 12px;border:1px solid #e8ba74a0;background:#19140fe0;border-radius:20px;color:#ffe8b6;font-size:12px;min-height:44px}
+#timeline-root .tl-voice:disabled{opacity:.5}
+#timeline-root .tl-voice:focus-visible{outline:2px solid #fff4db}
+@media(max-width:620px){#timeline-root .tl-dialogue-wrap:has(.tl-dialogue:not([hidden])){flex-wrap:wrap;gap:5px}#timeline-root .tl-dialogue{flex:1 1 100%}}

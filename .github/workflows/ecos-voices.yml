@@ -1,0 +1,55 @@
+name: ECOS · Voces ElevenLabs
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "sample = solo mamá; all = todo; o rol/escena concreta"
+        required: true
+        default: sample
+        type: string
+      voice_id:
+        description: "ID de voz para una sola escena (opcional si ECOS_VOICE_MAP está configurado)"
+        required: false
+        type: string
+      publish:
+        description: "Confirmo que autorizo consumir créditos y tengo licencia comercial para publicar los audios"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: ecos-voices-manual
+  cancel-in-progress: false
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Preview requested characters
+        env:
+          REQUEST_SCOPE: ${{ inputs.scope }}
+          REQUEST_VOICE: ${{ inputs.voice_id }}
+        run: python3 scripts/generate_timeline_voices.py --scope "$REQUEST_SCOPE" --voice-id "$REQUEST_VOICE"
+      - name: Generate authorized recordings
+        id: generate
+        if: inputs.publish
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ECOS_VOICE_MAP: ${{ vars.ECOS_VOICE_MAP }}
+          REQUEST_SCOPE: ${{ inputs.scope }}
+          REQUEST_VOICE: ${{ inputs.voice_id }}
+        run: python3 scripts/generate_timeline_voices.py --generate --scope "$REQUEST_SCOPE" --voice-id "$REQUEST_VOICE"
+      - name: Publish completed recordings only
+        if: always() && inputs.publish && steps.generate.outcome != 'skipped'
+        run: |
+          git add vo/timeline/manifest.json
+          if [ -d vo/timeline/es ]; then git add vo/timeline/es; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ECOS: publicar grabaciones de voz autorizadas"
+          git pull --rebase origin main
+          git push origin HEAD:main
