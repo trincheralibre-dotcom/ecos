@@ -53,3 +53,6 @@ Entrada narrada con el archivo de voz grabada `vo/n_intro2.mp3` ya presente en e
 ### V8
 - Prólogo interactivo: una llamada de 1955, con una decisión que afecta al rescate.
 - Cristal ámbar recuperable sin bloqueo, incluso en partidas guardadas.
+
+### V9 · El verano que no existió
+Nueva aventura principal de decisiones en cuatro épocas (1975, 1989, 1995 y 2025). Cuatro finales alcanzables; el final de la tercera línea exige la promesa, la servilleta y la cinta. La aventura guarda su estado separadamente de la mansión y el capítulo retro. Música original y efectos, movimientos de cámara sobre imágenes cinematográficas, interfaz bilingüe. Los anuncios de plataforma solo se solicitan en descansos entre partidas cuando hay SDK; GitHub Pages no simula anuncios.
