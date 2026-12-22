@@ -150,3 +150,84 @@ body.c2on #clara,body.ad-active #clara{display:none!important}
 .vhs-hardware i{width:7px;height:7px;border-radius:50%;background:#c74142;box-shadow:0 0 8px #f63344;margin-right:auto}
 .vhs-hardware button{background:#242326;border:1px solid #ffffff24;border-radius:4px;color:#ddd;min-width:42px;min-height:40px;font-size:18px}
 @media(prefers-reduced-motion:reduce){.vhs-frame.cut{animation:none!important}}
+
+/* V4 · La última Nochebuena: widescreen thriller, tactile photographic props. */
+#mg.mansion-prologue,#mg.time-portal,#mg.mansion-wind,#mg.mansion-crystal,#mg.mansion-photo{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;justify-content:center;isolation:isolate;color:#f5eadd;gap:12px;padding:clamp(12px,3vw,34px);background:#08090b}
+#mg .mansion-kicker{font:600 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.18em;color:#d7b17b;text-transform:uppercase;margin:0}
+#mg h2{font:500 clamp(28px,5vw,46px)/1.08 Georgia,serif;margin:3px 0 7px;color:#f9eddb;text-align:center;letter-spacing:-.02em}
+#mg .mansion-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;width:100%;margin-top:7px}
+#mg .mansion-actions .btn,#mg .portal-content .btn{font:600 14px Inter,system-ui,sans-serif;min-height:44px;background:linear-gradient(180deg,#f3d9ac,#c99655);color:#211509;border:1px solid #e8c89b;border-radius:7px;box-shadow:0 6px 24px #0006;white-space:normal}
+#mg .mansion-actions .btn.ghost,#mg .portal-content .btn.ghost{color:#e6d6c6;background:#171819c9;border:1px solid #ffffff35;box-shadow:none}
+#mg .mansion-establish{position:absolute;inset:0;z-index:-3;background:linear-gradient(90deg,#0305079e,#04060830 60%),url(img/mansion/exterior.jpg) center/cover no-repeat;animation:establish 12s ease-out both}
+@keyframes establish{from{transform:scale(1.035)}to{transform:scale(1)}}
+#mg.mansion-prologue::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07080ce8 0,#07080ca6 35%,transparent 80%),linear-gradient(0deg,#050608ed,transparent 35%);pointer-events:none}
+#mg .mansion-rain{position:absolute;inset:0;z-index:-2;opacity:.34;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 37px,#b6c8d527 38px,transparent 40px);animation:mRain .7s linear infinite}
+@keyframes mRain{to{background-position:-38px 80px}}
+#mg .mansion-intro-copy{width:min(590px,90vw);align-self:flex-start;margin-left:clamp(0px,4vw,70px);text-align:left;padding:clamp(8px,2vw,24px)}
+#mg .mansion-intro-copy h2{font-size:clamp(38px,5.6vw,78px);text-align:left;max-width:10ch;text-shadow:0 4px 24px #000;margin:10px 0 18px}
+#mg .mansion-intro-copy>p:not(.mansion-kicker){font:400 clamp(16px,2vw,20px)/1.5 Georgia,serif;max-width:34ch;color:#f5e6d5;text-shadow:0 2px 6px #000}
+#mg .mansion-letter{border-left:2px solid #b98f54;padding:10px 15px;background:#1a1718b0;color:#e8d5b9;margin:21px 0;max-width:485px;backdrop-filter:blur(8px)}
+#mg .mansion-letter span{font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e4b778}
+#mg .mansion-letter p{font:italic 18px/1.5 Georgia,serif;margin:9px 0 3px}
+#mg .mansion-letter em{display:block;text-align:right;font-size:16px;margin-top:8px}
+#mg .mansion-intro-copy .mansion-actions{justify-content:flex-start}
+#mg.mansion-wind,#mg.mansion-crystal{background:radial-gradient(ellipse at 50% 40%,#23201a,#07090c 68%);padding:16px}
+#mg .watch-photo{position:relative;width:min(78vw,440px,51dvh);aspect-ratio:1;border:1px solid #c8a57665;border-radius:18px;overflow:hidden;touch-action:none;box-shadow:0 20px 60px #000b;isolation:isolate;--charge:0%}
+#mg .watch-photo img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;pointer-events:none}
+#mg .watch-aura{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#fbe0ad var(--charge),#fbe0ad14 0);mask:radial-gradient(circle,#0000 68%,#000 69% 71%,#0000 72%);pointer-events:none;filter:drop-shadow(0 0 9px #f4ba65)}
+#mg .watch-photo.charged{box-shadow:0 0 44px #e2b77f70,0 20px 50px #0009;border-color:#efc888;animation:chargeGlow 1.6s ease-in-out infinite alternate}
+@keyframes chargeGlow{to{box-shadow:0 0 66px #e2b77f9c,0 20px 50px #0009}}
+#mg .watch-photo:focus-visible{outline:2px solid #ecd2a2;outline-offset:3px}
+#mg .wind-meter{width:min(80vw,420px);height:5px;border-radius:20px;overflow:hidden;background:#ffffff1a}
+#mg .wind-meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#7e5939,#eacb97);box-shadow:0 0 10px #f1c990;transition:width .12s}
+#mg .watch-sockets{position:absolute;inset:24% 18% 12%;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;justify-items:center;align-items:center}
+#mg .m-slot{display:grid;place-items:center;gap:3px;background:#101014aa;border:1px solid #b38c5c;border-radius:50%;width:clamp(46px,8vw,72px);aspect-ratio:1;box-shadow:inset 0 0 12px #000b;color:#eddfca;font:600 11px Inter,sans-serif}
+#mg .m-slot i{display:block;width:24px;height:24px;background:radial-gradient(circle,#14110c,#382716);border:1px solid #a47743;border-radius:50%}
+#mg .m-slot.lit i{background:radial-gradient(circle,#fff6cd,#ffc165 50%,#81511e);box-shadow:0 0 14px #f6d29a}
+#mg .m-slot.target{outline:2px solid #ffe4a8;box-shadow:0 0 15px #f3c477}
+#mg .mansion-gem{width:54px;height:54px;border:0;clip-path:polygon(48% 0,95% 27%,86% 76%,49% 100%,9% 76%,0 28%);cursor:grab;touch-action:none;z-index:2;background:conic-gradient(from 25deg,#fbd898,#8b4e14,#fff4c0,#c4741b,#ffe0a2)}
+#mg .mansion-gem.blue{background:conic-gradient(from 25deg,#a8d7ff,#0b478d,#d7f0ff,#2875b7,#80c4ff)}
+#mg .mansion-gem[hidden]{display:none}
+#mg.time-portal{padding:0;gap:0;justify-content:flex-end;overflow:hidden}
+#mg .portal-stage{--reveal:48%;position:absolute;inset:0;z-index:-2;overflow:hidden}
+#mg .portal-old,#mg .portal-new{position:absolute;inset:0;background-size:cover;background-position:center}
+#mg .portal-old{background-image:url(img/h2025.jpg)}
+#mg .portal-new{background-image:url(img/h1890.jpg);clip-path:inset(0 calc(100% - var(--reveal)) 0 0)}
+#mg .portal-edge{position:absolute;left:var(--reveal);top:0;bottom:0;width:2px;background:#ffe5bd;box-shadow:0 0 15px 3px #ffd797;pointer-events:none}
+#mg .portal-years{position:absolute;inset:20px 24px auto;display:flex;justify-content:space-between;font:600 clamp(21px,5vw,46px) Georgia,serif;text-shadow:0 3px 15px #000;color:white}
+#mg .portal-content{width:100%;padding:clamp(16px,4vw,38px);text-align:center;background:linear-gradient(0deg,#07080ded 55%,#07080d99 85%,transparent);box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:9px}
+#mg .portal-content h2,#mg .portal-content p{width:100%;margin:0}
+#mg .portal-content p:not(.mansion-kicker){font:400 16px/1.45 Inter,sans-serif;color:#f0e2d5}
+#mg .portal-content input{width:min(80vw,400px);display:block;accent-color:#e5b97d;margin:6px max(5%,12px);touch-action:auto}
+#mg .portal-content .btn{min-width:132px}
+#mg.mansion-photo{background:radial-gradient(ellipse,#292119,#06080b 70%);text-align:center}
+#mg .mansion-photo-print{width:min(78vw,420px,46dvh);padding:9px 9px 5px;background:#e8dbc4;box-shadow:0 12px 40px #0009;border-radius:4px;box-sizing:border-box;transform:rotate(-1deg)}
+#mg .mansion-photo-print img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #ae9674}
+#mg .mansion-photo-print span{display:block;font:italic 13px Georgia,serif;color:#5a4331;padding:7px 0}
+#mg .mansion-photo-text{width:min(88vw,550px)}
+#mg .mansion-photo-text p:not(.mansion-kicker){font:400 16px/1.5 Georgia,serif;color:#e8d6c1}
+#mg .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#title #bNew:not([hidden]){display:inline-block;background:#16171bd8;border:1px solid #ffffff38;color:#edddc9;border-radius:9px;padding:10px 12px;font:600 12px Inter,sans-serif}
+body.p1 #goal{background:#0b1118e9;letter-spacing:.015em;font-size:12px;padding:9px 12px;border-color:#d6b17c42}
+body.p1 #tclk{background:#0a1018d9;border:1px solid #b6c7d338;color:#d7dde3;font-size:17px}
+body.p1 #c2 .h[data-h="photoM"]::after{content:'';position:absolute;inset:16%;border-radius:50%;box-shadow:0 0 10px 3px #fbe0a788;animation:callPulse 3s ease-in-out infinite;pointer-events:none}
+body.p1 #bHint.hint-ready{border-color:#e3c69674}
+body.p1 #say{border-left-color:#c49c64;color:#f3e7d8}
+@media(max-width:680px){#mg .mansion-intro-copy{margin:0;padding:16px;align-self:center}#mg.mansion-prologue{justify-content:flex-end;padding:8px}#mg.mansion-prologue::after{background:linear-gradient(0deg,#07080cf7 0,#07080cd9 48%,transparent 100%)}#mg .mansion-intro-copy h2{font-size:clamp(35px,10vw,62px)}#mg .mansion-letter{margin:12px 0}#mg .mansion-letter p{font-size:16px}#mg .mansion-actions .btn{min-width:100px;padding:10px 15px}#mg .portal-stage .portal-old,#mg .portal-stage .portal-new{background-position:49% center}#mg .portal-content p:not(.mansion-kicker){font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){#mg.mansion-wind,#mg.mansion-crystal,#mg.mansion-photo{justify-content:flex-start;gap:6px}#mg .watch-photo{width:min(42vh,270px)}#mg .mansion-photo-print{width:min(34vh,250px)}#mg h2{font-size:24px}#mg .mansion-actions{margin:2px 0}#mg .mansion-intro-copy{padding:0;margin:0}#mg .mansion-intro-copy h2{font-size:40px;margin:6px 0}#mg .mansion-letter{margin:8px 0}#mg .mansion-letter p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#mg .mansion-establish,#mg .mansion-rain,#mg .watch-photo.charged,body.p1 #c2 .h[data-h="photoM"]::after{animation:none}}
+/* Mansion: readable controls, photographic memories, reduced flicker */
+#mg.mansion-prologue,#mg.mansion-wind,#mg.time-portal,#mg.mansion-crystal,#mg.mansion-photo,#mg.mansion-echo{z-index:175}
+#mg .tl .sky{animation:none;opacity:0}
+#mg.mansion-echo .eBg{filter:sepia(.45) brightness(.75);animation:eZ 14s linear forwards}
+#mg.mansion-echo .ghostScene{position:absolute;inset:auto 0 0;padding:40px 22px 28px;background:linear-gradient(transparent,#08090dee 46%);text-align:center;max-width:none;transform:none}
+#mg.mansion-echo .eT{font:500 clamp(24px,5vw,46px) Georgia,serif;color:#f3dec2;margin:8px 0}
+#mg.mansion-echo .eX{font:400 18px/1.5 Georgia,serif;max-width:640px;margin:12px auto;color:#f5e8d7}
+#mg.twist .twBg{background-size:cover;background-position:center;filter:brightness(.38) blur(2px);animation:none}
+#dlg .m-safe{padding:10px;background:linear-gradient(145deg,#322d27,#16191b);border:1px solid #aa8c644d;border-radius:12px;text-align:center}
+#dlg .m-safe .safeD{gap:7px;justify-content:center}
+#dlg .m-safe .wh{width:min(17vw,64px);background:#121311;border:1px solid #9a8061;border-radius:7px;overflow:hidden}
+#dlg .m-safe input{font:600 clamp(20px,7vw,34px) Georgia,serif;text-align:center;color:#e6d5aa;background:#080b0c;border:0;width:100%;height:44px;min-width:0;padding:0;box-sizing:border-box}
+#dlg .m-safe .wh button{width:100%;min-height:32px}
+#safeFeedback{color:#e6d5aa;min-height:2em}
+@media(prefers-reduced-motion:reduce){#mg.mansion-echo .eBg{animation:none}}

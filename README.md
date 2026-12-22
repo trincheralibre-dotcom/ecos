@@ -37,3 +37,6 @@ Esta versión integra la compañera Clara del capítulo 1 con nuevas conversacio
 - Correcciones de encuadre del menú y de la ejecución de minijuegos cuando se cierran con Escape.
 - La cinta VHS cuenta el misterio con planos de las escenas, efectos analógicos, subtítulos, pausa y rebobinado. Se mantiene la locución original.
 - Nueva fotografía de la familia, generada específicamente para el juego.
+
+## V4 · La última Nochebuena
+Nueva apertura cinematográfica de la mansión, dos imágenes originales (fachada y reloj de bolsillo), cuerda accesible por gesto o botón, fisura temporal manipulable, fotografía imposible de 1955, caja fuerte con rueda y entrada directa, recuerdos fotográficos. Reiniciar la mansión no borra el capítulo de los veranos. Se mantienen los puzles y finales originales; esta es la primera fase de renovación, no una reconstrucción de todas las salas.
