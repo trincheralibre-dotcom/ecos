@@ -1,0 +1,9 @@
+{
+ "language":"es-ES",
+ "roles":{"madre":"Madre cálida y cercana","yo_adulto":"Adulto con emoción contenida"},
+ "clips":{
+  "v20mum":{"role":"madre","es":"¿Qué te pasa hoy? Ven aquí. No llores. Siéntate conmigo un ratito, que todavía tenemos toda la mañana.","en":"What's wrong today? Come here. Don't cry. Sit with me for a while, we still have the whole morning.","settings":{"stability":0.55,"style":0.1}},
+  "v20promise":{"role":"madre","es":"No sé qué te preocupa, cariño. Pero cuando seas mayor, acuérdate de volver a casa. La puerta siempre estará abierta.","en":"I don't know what's worrying you, sweetheart. But when you're older, remember to come home. The door will always be open.","settings":{"stability":0.55,"style":0.1}},
+  "v20other":{"role":"yo_adulto","es":"Ese niño también es tu hijo. En otra vida. Si cruzas esa puerta, Alba no habrá nacido. No puedes quedarte con las dos historias.","en":"That boy is your son too. In another life. If you cross that door, Alba will never have been born. You cannot keep both stories.","settings":{"stability":0.6,"style":0.1}}
+ }
+}
