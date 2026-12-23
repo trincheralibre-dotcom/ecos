@@ -27,6 +27,11 @@
     "v17home": "es/v17home.mp3",
     "v20mum": "es/v20mum.mp3",
     "v20promise": "es/v20promise.mp3",
-    "v20other": "es/v20other.mp3"
+    "v20other": "es/v20other.mp3",
+    "ch1tape": "es/ch1tape.mp3",
+    "ch1call": "es/ch1call.mp3",
+    "ch1clara": "es/ch1clara.mp3",
+    "ch1record": "es/ch1record.mp3",
+    "ch1radio": "es/ch1radio.mp3"
   }
 }
