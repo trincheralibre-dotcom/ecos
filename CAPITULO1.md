@@ -44,3 +44,12 @@ Pista entre épocas añadida al capítulo 1: el número de Clara está a medias 
 
 # Final «Nochebuena de 2025»
 Tras elegir el destino en 2090, el capítulo aplica las reglas del juego (`resolveFuture`) sin su película, vuelve a la misma noche del principio y enseña **el álbum antes/después** (Clara, Dani, Alba, familia se restauran o se borran una a una). Si Alba existe, suena su voz `v17home`. Después se abre la pantalla final del juego (2065) con compartir, tarjeta, carta a tu infancia y rebobinar.
+
+# Mejoras para enganchar, compartir y monetizar (23-12-2026, noche)
+- **Final rápido del capítulo 1** (~12 min): tarjeta «Fin del capítulo 1» con fotos, frase y compartir; «Seguir viviendo» o «Guardar y salir».
+- **Sustos**: niña sin cara en la ventana de la mansión (1989), voz de Alba **al revés** en la tele del videoclub (1995), alguien respira detrás de ti en el archivo (2090).
+- **Sonido ambiente por escena** (procedural): lluvia, salón, gente en la calle/plaza/Expo, zumbido de tele de tubo, siseo de cinta, dron de 2090.
+- **«¿Y si…?»** tras el álbum final: enseña qué habría cambiado con otra decisión y ofrece «Volver a intentarlo» (abre el rebobinado del juego).
+- **Destinos descubiertos** (x/8) bajo el álbum final.
+- **💡 Pista** en cada puzle: con CrazyGames/Poki pide un anuncio recompensado voluntario (`runAd('reward')`); sin plataforma, la pista es gratis.
+- **Anuncios solo entre capítulos** (`runAd('midgame')` al pasar del capítulo 1 al 2 y del 2 al 3), nunca en mitad de una escena.

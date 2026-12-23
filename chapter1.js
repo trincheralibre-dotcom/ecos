@@ -86,10 +86,10 @@ let root,$=id=>document.getElementById(id);
 function build(){
  if(root)return;const st=document.createElement('style');st.textContent=css;document.head.append(st);
  root=document.createElement('div');root.id='c1';root.innerHTML=`<div id="c1shake" style="position:absolute;inset:0;overflow:hidden;overflow:clip"><div class="c1bg" id="c1A"><img alt=""></div><div class="c1bg" id="c1B"><img alt=""></div><canvas id="c1fx"></canvas><div id="c1tint"></div><canvas id="c1dark"></canvas><div id="c1hot"></div><div id="c1fade"></div></div>
- <div id="c1top"><div id="c1year"><span id="c1yN"></span><small id="c1yS"></small></div><div id="c1icons"><button class="c1ic" id="c1snd" aria-label="Sonido">🔊</button></div></div>
+ <div id="c1top"><div id="c1year"><span id="c1yN"></span><small id="c1yS"></small></div><div id="c1icons"><button class="c1ic" id="c1hintBtn" aria-label="Pista" style="display:none">💡</button><button class="c1ic" id="c1snd" aria-label="Sonido">🔊</button></div></div>
  <div id="c1inv"></div><div id="c1panel"><div id="c1who"></div><div id="c1txt"></div><div id="c1hint"></div><div id="c1ch"></div></div><div id="c1toast"></div><div id="c1flash"></div>`;
  document.body.append(root);sizeCanv();addEventListener('resize',()=>{root.querySelectorAll('.c1bg img').forEach(layout);sizeCanv()});
- $('c1snd').onclick=e=>{e.stopPropagation();try{sound=!sound;localStorage.setItem('ecos-v12-sound',sound?'on':'off')}catch(x){}upSnd()};upSnd();
+ $('c1hintBtn').onclick=e=>{e.stopPropagation();askHint()};$('c1snd').onclick=e=>{e.stopPropagation();try{sound=!sound;localStorage.setItem('ecos-v12-sound',sound?'on':'off')}catch(x){}upSnd()};upSnd();
  root.addEventListener('dragstart',e=>e.preventDefault());$('c1inv').addEventListener('pointerup',invInfo);
 }
 function upSnd(){$('c1snd').textContent=SND()?'🔊':'🔇';if(mGain)mGain.gain.value=SND()?MV:0;if(vEl)vEl.muted=!SND()}
@@ -152,7 +152,7 @@ function initLook(){root.addEventListener('pointerdown',e=>{if(!look||e.target.c
  addEventListener('pointerup',()=>{lx=null})}
 // hotspots in image coordinates, with progressive help
 let cancelSpots=null;
-function spots(list,{help,helpEn,t1=40000,t2=90000,first}={}){return new Promise(res=>{cancelSpots=()=>{done();res(null)};const hot=$('c1hot');hot.innerHTML='';let tm1,tm2,glints=[];const ok=list.find(s=>s.ok);
+function spots(list,{help,helpEn,t1=40000,t2=90000,first}={}){if(help)setHelp(help,helpEn);return new Promise(res=>{cancelSpots=()=>{done();res(null)};const hot=$('c1hot');hot.innerHTML='';let tm1,tm2,glints=[];const ok=list.find(s=>s.ok);
  const place=()=>{glints.forEach(([g,s])=>{const [x,y]=scr(s.x,s.y);g.style.left=x+'px';g.style.top=y+'px'});requestAnimationFrame(()=>{if(hot.isConnected&&glints.length)place()})};
  const addGlint=(s,cls)=>{const g=document.createElement('div');g.className=cls;hot.append(g);glints.push([g,s]);place()};
  list.filter(s=>s.sprite).forEach(s=>{const n=document.createElement('div');n.className='c1note';n.innerHTML=s.sprite;hot.append(n);glints.push([n,s])});place();
@@ -164,7 +164,7 @@ function spots(list,{help,helpEn,t1=40000,t2=90000,first}={}){return new Promise
   let best=null,bd=1e9;for(const s of list){const [x,y]=scr(s.x,s.y);const d=Math.hypot(e.clientX-x,e.clientY-y);if(d<(s.r||75)&&d<bd){best=s;bd=d}}
   if(!best){SFX.wrong();return}
   if(best.ok){done();SFX.find();res(best)}else{SFX.click();if(best.say)say(...best.say);if(best.fn)best.fn()}};
- const done=()=>{cancelSpots=null;clearTimeout(tm1);clearTimeout(tm2);root.removeEventListener('pointerup',up);root.removeEventListener('pointerdown',arm);glints=[];hot.innerHTML='';lookOn(false)};
+ const done=()=>{if(help)setHelp(null);cancelSpots=null;clearTimeout(tm1);clearTimeout(tm2);root.removeEventListener('pointerup',up);root.removeEventListener('pointerdown',arm);glints=[];hot.innerHTML='';lookOn(false)};
  lookOn(true);root.addEventListener('pointerup',up)})}
 
 /* ---------- particles ---------- */
@@ -284,9 +284,51 @@ async function vanish(){const im=cur;const sh=$('c1shake');let stop=false;
  big.innerHTML+=`<div style="margin-top:12px;font-family:Georgia,serif;font-size:16px;color:#cfc4b2;opacity:0;transition:opacity 1.2s">${TT('Y tú eres la única persona que lo recuerda.','And you are the only one who remembers.')}</div>`;await wait(60);big.lastChild.style.opacity=1;await wait(2600);
  if(master&&AC)master.gain.setTargetAtTime(1,AC.currentTime,1.2);
  big.style.transition='opacity 1s';big.style.opacity=0;w.style.transition='opacity 1.4s';w.style.opacity=0;setTimeout(()=>{big.remove();w.remove()},1500)}
+
+/* ===== ads (real SDKs via the main game's runAd), hints, scares, ambience ===== */
+function adBreak(kind,label){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(master&&AC)master.gain.setTargetAtTime(1,AC.currentTime,.3);setTimeout(()=>{try{stopAudio()}catch(e){}},0);res(!!ok)};
+ try{if(typeof runAd!=='function'){fin(false);return}if(master&&AC)master.gain.setTargetAtTime(0,AC.currentTime,.05);runAd(kind,label,fin)}catch(e){fin(false)}})}
+const canAd=()=>{try{return typeof adAvailable==='function'&&adAvailable()}catch(e){return false}};
+let curHelp=null;function setHelp(es,en){curHelp=es?[es,en||es]:null;const b=$('c1hintBtn');if(b)b.style.display=curHelp?'grid':'none'}
+async function askHint(){if(!curHelp)return;const h=curHelp;SFX.click();
+ if(canAd()){const o=ov(`<h3>💡 ${TT('¿NECESITAS UNA PISTA?','NEED A HINT?')}</h3><div class="sub">${TT('Mira un anuncio voluntario y el reloj te dirá exactamente qué hacer.','Watch an optional ad and the watch will tell you exactly what to do.')}</div><div style="display:flex;gap:10px"><button class="c1btn" id="c1hy">${TT('Ver anuncio','Watch ad')}</button><button class="c1btn ghost" id="c1hn">${TT('Seguir buscando','Keep looking')}</button></div>`);
+  const r=await new Promise(res=>{o.querySelector('#c1hy').onclick=e=>{e.stopPropagation();res(1)};o.querySelector('#c1hn').onclick=e=>{e.stopPropagation();res(0)}});o.remove();if(!r)return;
+  const ok=await adBreak('reward','chapter-hint');if(!ok){toast(TT('El anuncio no se completó. Prueba otra vez más tarde.','The ad didn’t complete. Try again later.'));return}}
+ toast('💡 '+TT(h[0],h[1]),7000)}
+// short scare: a flash of a faded face + sting
+function scare(img,es,en,pos='50% 30%'){return new Promise(async res=>{const o=document.createElement('div');Object.assign(o.style,{position:'absolute',inset:'0',zIndex:55,background:`#000 url(${img}) ${pos}/cover`,filter:'grayscale(1) contrast(1.8) brightness(.8) invert(.08)',opacity:0,pointerEvents:'none'});root.append(o);
+ tone(110,1.1,'sawtooth',.09,0,55);burst(.8,.5,1800);tone(1900,.6,'square',.025);if(navigator.vibrate)navigator.vibrate([80,30,160]);shake();
+ o.style.opacity=1;await wait(120);o.style.opacity=0;await wait(110);o.style.opacity=.85;await wait(260);o.style.transition='opacity .5s';o.style.opacity=0;setTimeout(()=>o.remove(),600);
+ if(es){await say(es,en)}res()})}
+// reversed voice (creepy) then the normal line
+async function reversed(id){if(!AC||!SND()||!ES()||!has(id))return;try{const buf=await fetch('vo/timeline/es/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b));for(let c=0;c<buf.numberOfChannels;c++)buf.getChannelData(c).reverse();const src=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;src.buffer=buf;g.gain.value=.9;src.playbackRate.value=.92;src.connect(f).connect(g).connect(master);duck(true);src.start();await wait(Math.min(4200,buf.duration*1000));src.stop();duck(false)}catch(e){}}
+// ambience beds per era (procedural): rain, tube-TV hum, crowd, tape hiss, drone
+let amb=null;
+function ambience(kind){if(!AC)return;if(amb){const a=amb;a.g.gain.setTargetAtTime(0,AC.currentTime,.6);setTimeout(()=>{a.nodes.forEach(n=>{try{n.stop()}catch(e){}})},2500);amb=null}if(!kind)return;
+ const g=AC.createGain();g.gain.value=0;g.connect(master);const nodes=[];const nz=(freq,type,q,vol)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(2);s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const v=AC.createGain();v.gain.value=vol;s.connect(f).connect(v).connect(g);s.start();nodes.push(s);return v};
+ const osc=(fr,type,vol)=>{const o=AC.createOscillator();o.type=type;o.frequency.value=fr;const v=AC.createGain();v.gain.value=vol;o.connect(v).connect(g);o.start();nodes.push(o);return v};
+ if(kind==='rain'){nz(1200,'lowpass',.3,.35);nz(5000,'highpass',.2,.05)}
+ if(kind==='tv'){osc(60,'sine',.04);osc(15700,'sine',.006);nz(3000,'bandpass',.8,.03)}
+ if(kind==='crowd'){const v=nz(600,'bandpass',.7,.18);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.35;lg.gain.value=.08;l.connect(lg).connect(v.gain);l.start();nodes.push(l)}
+ if(kind==='tape'){nz(6000,'highpass',.3,.03);osc(50,'sine',.02)}
+ if(kind==='drone'){osc(55,'sine',.06);osc(82.4,'sine',.035);osc(110.3,'triangle',.015);nz(400,'lowpass',.5,.05)}
+ if(kind==='room'){nz(250,'lowpass',.4,.05);osc(50,'sine',.01)}
+ g.gain.setTargetAtTime(SND()?1:0,AC.currentTime,1.2);amb={g,nodes}}
+// "what if…": show what would have changed with one different decision
+const WHATIF={clara:['Si en 1989 le hubieras dado la cinta a Clara antes de las doce, hoy te escribiría cada Navidad.','If in 1989 you had given Clara the tape before twelve, she’d write to you every Christmas.','img/timeline/clara.jpg'],
+ dani:['Si en 1995 hubieras grabado aquel mensaje con Dani y confiado en Alba, Dani seguiría llamándote los domingos.','If in 1995 you had recorded that message with Dani and trusted Alba, Dani would still call you on Sundays.','img/timeline/videoclub.jpg'],
+ alba:['Si aquella noche en Valencia te hubieras acercado a esa persona cuando la luz pasó por ella… Alba habría nacido.','If that night in Valencia you had walked over when the light passed over that person… Alba would have been born.','img/timeline/alba.jpg'],
+ family:['Si en 2005 hubieras contestado la llamada de mamá y leído la letra pequeña, habrías encontrado tiempo para todo.','If in 2005 you had answered Mum’s call and read the small print, you’d have found time for everything.','img/timeline/morning.jpg']};
+function whatIf(rows){const lost=rows.find(r=>!r.kept);if(!lost)return Promise.resolve();const k=lost.key,w=WHATIF[k];if(!w)return Promise.resolve();
+ return new Promise(res=>{const o=ov(`<h3>${TT('¿Y SI…?','WHAT IF…?')}</h3><div style="width:min(78vw,320px);aspect-ratio:4/3;border:10px solid #f1ece2;border-bottom-width:34px;background:#111 center 30%/cover url(${w[2]});filter:grayscale(1) blur(4px);transition:filter 4s ease;box-shadow:0 20px 40px #000c" id="c1wi"></div><div class="sub" style="font-family:Georgia,serif;font-size:18px;line-height:1.45;color:#f6efe3;max-width:360px">${TT(w[0],w[1])}</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="c1btn" id="c1again">${TT('⟲ Volver a intentarlo','⟲ Try again')}</button><button class="c1btn ghost" id="c1wn">${TT('Seguir','Continue')}</button></div>`);
+  setTimeout(()=>{const e=o.querySelector('#c1wi');if(e)e.style.filter='grayscale(0) blur(0)'},400);SFX.glint();
+  o.querySelector('#c1again').onclick=e=>{e.stopPropagation();o.remove();res('again')};o.querySelector('#c1wn').onclick=e=>{e.stopPropagation();o.remove();res()}})}
+// destinies collection strip
+function destinies(){let got=[],all=[];try{got=s.specials||[];all=Object.keys(FATES)}catch(e){}if(!all.length)return '';return `<div style="margin-top:14px;font-family:Inter,system-ui;font-size:11px;letter-spacing:.14em;color:#e8c07d;font-weight:800">${TT('DESTINOS DESCUBIERTOS','DESTINIES FOUND')} ${got.length}/${all.length}</div><div style="display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap">${all.map(k=>`<span style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:${got.includes(k)?'#e8c07d':'#ffffff14'};color:${got.includes(k)?'#1b130a':'#fff5'}">${got.includes(k)?'★':'?'}</span>`).join('')}</div>`}
+const helped=(es,en,pr)=>{setHelp(es,en);return pr.finally(()=>setHelp(null))};
 /* ===== STORY ===== */
 async function act0(){ // 2025
- music('mus/q/2025.mp3');rainOn=1;await scene('img/timeline/alba.jpg',.78,.4);year(2025,'23:54 · '+(NAME()?'CASA DE '+NAME().toUpperCase():'TU CASA'),'11:54 PM · '+(NAME()?NAME().toUpperCase()+'’S HOME':'HOME'));
+ music('mus/q/2025.mp3');rainOn=1;ambience('rain');await scene('img/timeline/alba.jpg',.78,.4);year(2025,'23:54 · '+(NAME()?'CASA DE '+NAME().toUpperCase():'TU CASA'),'11:54 PM · '+(NAME()?NAME().toUpperCase()+'’S HOME':'HOME'));
  await voice('v17opening',(TT('ALBA','ALBA')),'Mírame. La foto está cambiando otra vez. Si mañana ya no estoy, por favor, acuérdate de mí.','Look at me. The photo is changing again. If I’m not here tomorrow, please, remember me.');
  await next();
  // Alba fades
@@ -295,19 +337,19 @@ async function act0(){ // 2025
  await say('Y ya no está. Su taza sigue caliente. En el álbum, la foto de Alba se está quedando en blanco.','And she’s gone. Her cup is still warm. In the album, Alba’s photo is turning white.');await next();
  await album({alba:true,clara:true,text:TT('Las personas que el tiempo está olvidando se borran de tus fotos. Mientras quede un rastro, aún puedes traerlas de vuelta.','The people time is forgetting fade from your photos. While a trace remains, you can still bring them back.')},TT('EL ÁLBUM QUE OLVIDA','THE ALBUM THAT FORGETS'));
  await say('Sobre la mesa ha quedado la cinta de vídeo que Alba tenía en las manos.','On the table lies the videotape Alba was holding.');await next();
- hint('Rebobina la cinta','Rewind the tape');await rewindVHS();hint('');
- hint('Ajusta el vídeo','Tune the VCR');await tracking();hint('');
+ hint('Rebobina la cinta','Rewind the tape');await helped('Pon el dedo sobre la cinta y dibuja círculos grandes, sin parar, hasta llenar la barra.','Put your finger on the tape and draw big circles without stopping until the bar fills.',rewindVHS());hint('');
+ hint('Ajusta el vídeo','Tune the VCR');await helped('Mueve el control muy despacio. Cuando la imagen se vea limpia, deja de moverlo un segundo.','Move the slider very slowly. When the picture is clean, hold still for a second.',tracking());hint('');
  await voice('ch1tape','ALBA · '+TT('LA CINTA','THE TAPE'),'Si estás viendo esto, es que ya ha empezado. Mañana ya no estaré en ninguna foto. Vuelve al verano de 1989, a las ocho y doce. La abuela te estará haciendo el desayuno. Y escucha: no dejes que Clara se lleve el reloj.','If you’re watching this, it has already started. Tomorrow I won’t be in any photo. Go back to the summer of 1989, at 8:12. Grandma will be making you breakfast. And listen: don’t let Clara take the watch.');
  await next();
  SFX.thunder();shake();await say('Un trueno. Se va la luz.','Thunder. The power goes out.');await wait(600);
  hint('Mueve el dedo por la pantalla para alumbrar con la linterna del móvil','Move your finger to shine your phone’s flashlight');
- await flashlight(1180,480);hint('');give('watch','El reloj del abuelo','Grandfather’s watch');
+ await helped('El reloj está sobre la mesa, a la derecha, junto al lazo y el marco de fotos.','The watch is on the table, on the right, by the ribbon and the photo frame.',flashlight(1180,480));hint('');give('watch','El reloj del abuelo','Grandfather’s watch');
  await say('El reloj de bolsillo del abuelo. Dentro de la tapa, alguien grabó con una aguja: <i>«· 5 · 2 — C.»</i> Late como un corazón.','Grandfather’s pocket watch. Inside the lid, someone scratched with a needle: <i>“· 5 · 2 — C.”</i> It beats like a heart.');await next();
  await say('Las agujas empiezan a girar hacia atrás. <i>(Puedes tocar tus objetos, arriba a la derecha, para volver a mirarlos.)</i>','The hands begin to turn backwards. <i>(Tap your items, top right, to look at them again.)</i>');await next();
  P.act=1;saveP()}
 async function act1(){ // 1989 kitchen
  await travel(2025,1989);rainOn=0;dust=1;music('mus/q/1985.mp3');try{check('child')}catch(e){}
- await scene('img/timeline/morning.jpg',.74,.4);year(1989,'23 JULIO · 08:12','23 JULY · 08:12');
+ ambience('room');await scene('img/timeline/morning.jpg',.74,.4);year(1989,'23 JULIO · 08:12','23 JULY · 08:12');
  await say('Huele a café y a tostadas. Tienes '+nES(AGE(1989))+' años. Y tu madre es joven… y está aquí.','Coffee and toast. You are '+nEN(AGE(1989))+'. And your mother is young… and here.');await next();
  await voice('v20mum','MAMÁ','¿Qué te pasa hoy? Ven aquí. No llores. Siéntate conmigo un ratito, que todavía tenemos toda la mañana.','What’s wrong today? Come here. Don’t cry. Sit with me a little, we still have the whole morning.');
  const r=await choose([['promise',TT('«Te prometo que siempre volveré a casa»','“I promise I’ll always come home”'),TT('PROMETER','PROMISE')],['question',TT('Enseñarle el reloj del abuelo','Show her grandfather’s watch'),TT('PREGUNTAR','ASK')],['quiet',TT('Abrazarla sin decir nada','Hug her without a word'),TT('SENTIR','FEEL')]]);
@@ -325,32 +367,34 @@ async function act1(){ // 1989 kitchen
  hint('Busca el número de Clara junto al teléfono','Find Clara’s number by the phone');
  await spots([{x:335,y:395,r:70,ok:true,sprite:'Clara ♥ 4 · 1 ·<br><s>Tito P. 2318</s>'},{x:150,y:110,r:80,say:['Un cuadro de la playa. Ese verano fuisteis a Peñíscola.','A beach painting. That summer you went to Peñíscola.']},],{help:'El número está apuntado justo debajo del teléfono',helpEn:'The number is written just below the phone'});
  await say('Con tu letra de niño: <i>«CLARA ♥ 4 · 1 ·»</i>. La humedad ha borrado dos números. ¿Dónde has visto antes esos huecos?','In your childhood handwriting: <i>“CLARA ♥ 4 · 1 ·”</i>. Damp has erased two digits. Where have you seen those gaps before?');await next();
- await rotary('4512');
+ await helped('El número completo de Clara es 4 5 1 2.','Clara’s full number is 4 5 1 2.',rotary('4512'));
  await voice('ch1clara','CLARA','¿Diga? ¡Ah, eres tú! Baja al barrio, corre, que tengo una cosa para ti y me voy enseguida.','Hello? Oh, it’s you! Come down to the street, quick, I’ve got something for you and I’m leaving soon.');
  await next();P.act=2;saveP()}
 async function act2(){ // street + record
- await scene('img/timeline/clara.jpg',.63,.32);year(1989,'EL BARRIO · 10:40','THE STREET · 10:40');
+ ambience('crowd');await scene('img/timeline/clara.jpg',.63,.32);year(1989,'EL BARRIO · 10:40','THE STREET · 10:40');
  await voice('street','CLARA','¡Por fin! Mira, te he hecho una pulsera. Si algún día te olvidas de mí, nadie sabrá que existí. ¿Me acompañas al autobús?','Finally! Look, I made you a bracelet. If you ever forget me, no one will know I existed. Will you walk me to the bus?');
  give('bracelet','La pulsera de Clara','Clara’s bracelet');P.f.metClara=1;saveP();await next();
  await say('Clara saca de la mochila un radiocasete con una cinta virgen. <i>«Para que el futuro sepa que estuve aquí.»</i>','Clara pulls a tape recorder from her backpack. <i>“So the future knows I was here.”</i>','CLARA');await next();
- await record();give('tape','La cinta de Clara','Clara’s tape');P.f.tape=1;saveP();
+ await helped('Mantén el dedo sobre REC sin soltarlo hasta que Clara termine de hablar.','Keep your finger on REC without letting go until Clara finishes.',record());give('tape','La cinta de Clara','Clara’s tape');P.f.tape=1;saveP();
  await say('Clara se ríe. <i>«Me voy a las doce con el reloj de mi abuelo. Dice que me llevará lejos.»</i> El reloj de tu bolsillo late más fuerte.','Clara laughs. <i>“I’m leaving at twelve with my grandfather’s watch. He says it will take me far.”</i> The watch in your pocket beats harder.','CLARA');await next();
  P.act=3;saveP()}
 async function act3(){ // mansion → 1975 grandma radio → disco
- rainOn=0;await scene('img/mansion/exterior.jpg',.55,.5);year(1989,'LA MANSIÓN · 11:10','THE MANSION · 11:10');
- await say('La vieja mansión de la familia. En la puerta, una nota clavada con una chincheta oxidada.','The old family mansion. On the door, a note pinned with a rusty tack.');await next();
- await setClock(P.f.mumResponse==='question');P.f.clockSet=1;saveP();flash();
+ rainOn=1;ambience('rain');await scene('img/mansion/exterior.jpg',.55,.5);year(1989,'LA MANSIÓN · 11:10','THE MANSION · 11:10');
+ await say('La vieja mansión de la familia. Las ventanas están oscuras…','The old family mansion. The windows are dark…');await wait(1800);
+ await scare('img/timeline/clara.jpg',TT('En la ventana de arriba, por un instante, una niña sin cara te ha mirado.','In the upper window, for an instant, a faceless girl looked at you.'),'','62% 30%');await next();
+ await say('En la puerta, una nota clavada con una chincheta oxidada.','On the door, a note pinned with a rusty tack.');await next();
+ await helped('Arrastra la aguja larga en el sentido del reloj hasta el 11 (minuto 55). La corta irá sola.','Drag the long hand clockwise to the 11 (minute 55). The short one follows.',setClock(P.f.mumResponse==='question'));P.f.clockSet=1;saveP();flash();
  await travel(1989,1975);music('mus/q/1975.mp3');
- await scene('img/s1975.jpg',.76,.5);year(1975,'CASA DE LA ABUELA','GRANDMA’S HOUSE');
+ rainOn=0;ambience('room');await scene('img/s1975.jpg',.76,.5);year(1975,'CASA DE LA ABUELA','GRANDMA’S HOUSE');
  await voice('past','LA ABUELA','Ya sabía que vendrías. El reloj de tu abuelo no arregla el pasado, cariño. Lo divide. Cuando Clara lo lleve, el mundo entero olvidará que existió.','I knew you would come. Your grandfather’s watch doesn’t fix the past, love. It splits it. When Clara carries it, the whole world will forget she existed.');await next();
  await say('La abuela te da una foto en blanco y negro. Detrás, con su letra: <i>«Nuestra canción · 95.5»</i>. Mira hacia la radio.','Grandma hands you a black-and-white photo. On the back, in her hand: <i>“Our song · 95.5”</i>. She glances at the radio.','LA ABUELA');
  hint('Toca la radio','Tap the radio');
  await spots([{x:1395,y:370,r:85,ok:true},{x:1135,y:605,r:80,say:['El teléfono rojo. Mudo, por ahora.','The red phone. Silent, for now.']},{x:1270,y:560,r:60,say:['Caramelos de los que nadie se come.','Sweets nobody ever eats.']}],{help:'La radio está a la derecha, sobre el mueble',helpEn:'The radio is on the right, on the cabinet'});
- music('');const stopSong=await radio(95.5);
+ music('');const stopSong=await helped('Lleva la aguja roja hasta 95.5 y déjala quieta hasta que se oiga la canción limpia.','Move the red needle to 95.5 and hold it until the song is clear.',radio(95.5));
  await voice('ch1radio','LA ABUELA · '+TT('GRABACIÓN','RECORDING'),'Si estás oyendo esto, cariño, ya sabes lo que hace el reloj. Quien lo lleva, desaparece de todas las fotos. Pero una voz grabada puede sostener dos futuros. Dale a Clara su cinta. Y quédate tú el reloj.','If you’re hearing this, love, you know what the watch does. Whoever carries it vanishes from every photo. But a recorded voice can hold two futures. Give Clara her tape. And keep the watch yourself.');
  stopSong&&stopSong();P.f.secret=1;saveP();await next();
  await say('Desde la calle llega música de discoteca. La abuela sonríe: <i>«Tu madre está ahí. Todavía no te conoce.»</i>','Disco music drifts in from the street. Grandma smiles: <i>“Your mother is there. She doesn’t know you yet.”</i>','LA ABUELA');await next();
- music('mus/disco70-v21.mp3',.45);await scene('img/timeline/disco1975-v21.webp',.45,.5);year(1975,'SÁBADO NOCHE','SATURDAY NIGHT');dust=0;
+ ambience('');music('mus/disco70-v21.mp3',.45);await scene('img/timeline/disco1975-v21.webp',.45,.5);year(1975,'SÁBADO NOCHE','SATURDAY NIGHT');dust=0;
  await say('Bajo la bola de espejos, tu madre baila. Tiene veinte años. Solo puedes llevarte un recuerdo de esta noche.','Under the mirror ball, your mother dances. She is twenty. You can only take one memory from tonight.');
  hint('Arrastra para mirar · toca el vinilo del DJ o a mamá bailando','Drag to look around · tap the DJ’s record or Mum dancing');
  const pick=await spots([{x:1230,y:540,r:90,ok:true,id:'vinyl',glint:true},{x:600,y:470,r:110,ok:true,id:'photo',glint:true}],{first:true});
@@ -361,10 +405,10 @@ async function act3(){ // mansion → 1975 grandma radio → disco
  await next();P.act=4;saveP()}
 async function act4(){ // the bus
  await travel(1975,1989);music('mus/q/1985.mp3');
- await scene('img/timeline/clara.jpg',.12,.3,false);year(1989,'LA PARADA · 11:58','THE BUS STOP · 11:58');
+ ambience('crowd');await scene('img/timeline/clara.jpg',.12,.3,false);year(1989,'LA PARADA · 11:58','THE BUS STOP · 11:58');
  await say('El autobús de las doce ya está en la plaza, con el motor encendido.','The twelve o’clock bus is already in the square, engine running.');await wait(1800);await pan(.63,2200);
  await voice('crossroads','CLARA','Me da miedo. Si me marcho, ¿qué será de ti? Y si me quedo… ¿qué pasa con las personas que aún no conoces? Dime qué hacemos.','I’m scared. If I leave, what happens to you? And if I stay… what about the people you haven’t met yet? Tell me what we do.');
- const k=await finale();
+ const k=await helped('Arrastra la cinta 📼 desde tus objetos hasta Clara para unir los dos futuros.','Drag the tape 📼 from your items onto Clara to join both futures.',finale());
  let saved,stable,txt;
  if(k==='tape'){saved=true;stable=true;txt=TT('Clara guarda la cinta en su mochila. <i>«Así existiré en los dos futuros.»</i> Tú te quedas el reloj. El autobús arranca… y en tu bolsillo, el reloj late tranquilo.','Clara puts the tape in her backpack. <i>“So I’ll exist in both futures.”</i> You keep the watch. The bus pulls away… and in your pocket, the watch beats calmly.')}
  else if(k==='hold'){saved=true;stable=false;txt=TT('No le sueltas la mano. El autobús se va sin ella. Clara se queda… pero el reloj empieza a vibrar, inestable.','You don’t let go of her hand. The bus leaves without her. Clara stays… but the watch starts to shake, unstable.')}
@@ -372,7 +416,9 @@ async function act4(){ // the bus
  else{saved=false;stable=true;txt=TT('Te quedas quieto. El motor arranca y Clara se va con el reloj de su abuelo. La pulsera queda en tu muñeca.','You freeze. The engine starts and Clara leaves with her grandfather’s watch. The bracelet stays on your wrist.')}
  SFX.heart();await say(txt,txt);await next();
  await album({alba:!(saved&&stable),clara:!saved,text:saved&&stable?TT('Las dos fotos recuperan el color. Alba sonríe otra vez desde el álbum. Pero la historia de tu vida no ha terminado…','Both photos regain their colour. Alba smiles again from the album. But your life’s story isn’t over…'):saved?TT('Clara vuelve a la foto, pero la de Alba sigue borrosa. Todavía puedes cambiar lo que viene.','Clara returns to the photo, but Alba’s is still blurred. You can still change what comes next.'):TT('La foto de Clara se queda en blanco. Solo tú la recuerdas. Lo que hagas a partir de ahora decidirá si Alba existe.','Clara’s photo turns white. Only you remember her. What you do from now on will decide whether Alba exists.')},TT('CAPÍTULO 1 · COMPLETADO','CHAPTER 1 · COMPLETE'));
- P.result={saved,stable};P.f.clara=saved;P.f.stable=stable;P.act=5;saveP();return{saved,stable}}
+ P.result={saved,stable};P.f.clara=saved;P.f.stable=stable;P.act=5;saveP();
+ await chapterEnd(1,[{key:'clara',who:{es:'Clara',en:'Clara'},img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:saved},{key:'alba',who:{es:'Alba',en:'Alba'},img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:saved&&stable}],saved&&stable?TT('El primer eco','The first echo'):saved?TT('Un reloj inestable','An unstable watch'):TT('La niña olvidada','The forgotten girl'));
+ return{saved,stable}}
 
 
 /* ===== CHAPTER 2 puzzles ===== */
@@ -410,7 +456,7 @@ function showMom(){let el=$('c1mom');if(!el){el=document.createElement('div');el
 function hideMom(){const el=$('c1mom');if(el)el.remove()}
 const canKeep=()=>!!(P.f.daniTrust&&P.f.partner&&(P.f.message||P.f.phoneChoice==='trust'));
 async function act5(){ // NYE 1989
- flash();music('mus/q/1985.mp3');dust=0;await scene('img/timeline/newyear1989.webp',.46,.45);year(1989,'31 DIC · 23:59','31 DEC · 11:59 PM');
+ flash();music('mus/q/1985.mp3');dust=0;ambience('tv');await scene('img/timeline/newyear1989.webp',.46,.45);year(1989,'31 DIC · 23:59','31 DEC · 11:59 PM');
  await say(P.f.clara?'Nochevieja. Clara te ha mandado una postal desde el pueblo de su abuela: «¿Ves? Sigo aquí».':'Nochevieja. Nadie en la mesa recuerda a Clara. Solo tú sigues llevando su pulsera.',P.f.clara?'New Year’s Eve. Clara sent you a postcard from her grandma’s village: “See? I’m still here.”':'New Year’s Eve. No one at the table remembers Clara. Only you still wear her bracelet.');await next();
  await voice('v17newyear','MAMÁ','Ven, ponte aquí para la foto. Qué deprisa pasa todo, ¿verdad? Prométeme una cosa: cuando seas mayor, llámanos de vez en cuando.','Come, stand here for the photo. Time flies, doesn’t it? Promise me one thing: when you grow up, call us now and then.');
  await voice('ch2uvas','MAMÁ','¡Que empiezan, que empiezan! ¡Las uvas! Una por campanada, ¿eh? Y el que se ría, pierde.','They’re starting! The grapes! One per chime, okay? And whoever laughs, loses.');
@@ -422,12 +468,12 @@ async function act5(){ // NYE 1989
  if(c==='family'){SFX.shutter();flash();await say('Flash. Todos sonríen. Es la última foto en la que salís todos juntos… y ahora existe.','Flash. Everyone smiles. It’s the last photo of all of you together… and now it exists.')}else{await say('El reloj absorbe las doce campanadas. Notas en el bolsillo un tiempo de más, como una moneda caliente.','The watch absorbs the twelve chimes. You feel extra time in your pocket, like a warm coin.')}
  await next();P.act=6;saveP()}
 async function act6(){ // Expo 92
- await travel(1990,1992);music('mus/q/1995.mp3');await scene('img/timeline/expo1992.webp',.95,.45);year(1992,'SEVILLA · EXPO','SEVILLE · EXPO');
+ await travel(1990,1992);music('mus/q/1995.mp3');ambience('crowd');await scene('img/timeline/expo1992.webp',.95,.45);year(1992,'SEVILLA · EXPO','SEVILLE · EXPO');
  await say('Sevilla, 1992. Tienes '+nES(AGE(1992))+' años, una gorra que te queda grande y a Dani, tu mejor amigo, a tu lado.','Seville, 1992. You’re '+nEN(AGE(1992))+', with a cap too big for you and Dani, your best friend, beside you.');await next();
  await voice('ch2expo','DANI','¡Mira eso! Dicen que dentro de treinta años todo el mundo llevará un teléfono en el bolsillo. ¡Qué tontería! ¿Para qué querría nadie eso?','Look at that! They say in thirty years everyone will carry a phone in their pocket. What nonsense! Who’d want that?');await next();
  await say('El reloj empieza a pitar. Hay una señal del futuro en algún lugar de la Expo.','The watch starts beeping. There’s a signal from the future somewhere in the Expo.');
  hint('Mantén el dedo en la pantalla y muévelo: el reloj pita más rápido cuanto más cerca estás','Hold your finger on the screen and move it: the watch beeps faster the closer you get');
- await hotcold(1300,250);hint('');
+ await helped('La señal sale de la gran esfera plateada, arriba a la derecha. Deja el dedo encima.','The signal comes from the big silver sphere, top right. Keep your finger on it.',hotcold(1300,250));hint('');
  await say('Dentro de la esfera plateada, una pantalla enseña una fecha: <i>«2025 · 23:54»</i>. La misma hora en que Alba desapareció.','Inside the silver sphere, a screen shows a date: <i>“2025 · 11:54 PM”</i>. The exact time Alba vanished.');
  const c=await choose([['memory',TT('Hacerte una foto con Dani','Take a photo with Dani'),TT('RECUERDO','MEMORY')],['signal',TT('Grabar la señal en el reloj','Record the signal in the watch'),TT('PISTA PARA EL FUTURO','A CLUE FOR THE FUTURE')]]);
  P.f.expoChoice=c;saveP();if(c==='memory'){SFX.shutter();flash();await say('Dani pone cara de tonto en la foto. Será tu foto favorita durante veinte años.','Dani pulls a silly face. It’ll be your favourite photo for twenty years.')}else await say('El reloj guarda la señal como un latido nuevo. Algún día sabrás para qué sirve.','The watch keeps the signal like a new heartbeat. One day you’ll know what it’s for.');
@@ -436,7 +482,7 @@ async function act7(){ // 1995 hub: videoclub <-> disco
  await travel(1992,1995);
  while(true){
   if(P.f.where==='video'){
-   music('mus/q/1995.mp3');await scene('img/timeline/videoclub.jpg',.6,.45,false);year(1995,'VIDEOCLUB · 17:06','VIDEO SHOP · 5:06 PM');showMom();
+   music('mus/q/1995.mp3');ambience('tape');await scene('img/timeline/videoclub.jpg',.6,.45,false);year(1995,'VIDEOCLUB · 17:06','VIDEO SHOP · 5:06 PM');showMom();
    if(!P.f.vIntro){P.f.vIntro=1;saveP();await voice('ep2video','DANI','¡Anda! ¿Dónde te habías metido? Te he guardado una peli. Mi padre cierra el videoclub mañana. Me voy esta noche… ¿vienes conmigo?','Hey! Where have you been? I saved you a film. My dad closes the video shop tomorrow. I’m leaving tonight… are you coming?');give('ticket','Dos billetes de tren','Two train tickets');await next()}
    await say(TT('Tienes hasta las nueve. Cada cosa importante gasta un momento.','You have until nine. Each important thing costs a moment.'),'');
    const list=[{x:1050,y:430,r:120,ok:true,id:'dani',glint:!P.f.daniTrust},{x:370,y:220,r:90,ok:true,id:'tv',glint:!P.f.phoneChoice}];if(P.f.daniTrust&&!P.f.message)list.push({x:780,y:520,r:80,ok:true,id:'rec',glint:true,sprite:'📼 ● REC'});
@@ -449,15 +495,15 @@ async function act7(){ // 1995 hub: videoclub <-> disco
     if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
     P.f.turns--;P.f.daniTrust=1;saveP();showMom();await voice('ep2secret','DANI','No me da miedo irme. Lo que me da miedo es que todo siga como si yo nunca hubiera estado aquí. No quiero que me olvides, tío.','I’m not scared of leaving. I’m scared everything will carry on as if I’d never been here. I don’t want you to forget me, man.');await next()}
    if(r.id==='tv'){if(P.f.phoneChoice){toast(TT('La tele solo enseña nieve.','The TV only shows snow.'));continue}
-    SFX.ring();shake();await say('La tele del videoclub se enciende sola. Entre la nieve aparece una cara que conoces…','The shop TV switches itself on. Through the static, a face you know…');await wait(800);
+    SFX.ring();shake();staticOn(.2);await say('La tele del videoclub se enciende sola. Entre la nieve se oye una voz… al revés.','The shop TV switches itself on. Through the static, a voice… backwards.');await reversed('v17phone');staticOn(0);await say('Luego la imagen se aclara. Es una cara que conoces…','Then the picture clears. A face you know…');await wait(900);
     await voice('v17phone','ALBA','Soy Alba. Todavía no he nacido. No abandones a Dani, pero no subas al tren. Prométele que volverás a llamarlo.','It’s Alba. I haven’t been born yet. Don’t abandon Dani, but don’t board the train. Promise him you’ll call him again.');
     const c=await choose([['trust',TT('Prometérselo a Alba','Promise Alba'),TT('CONFIAR','TRUST')],['ignore',TT('Apagar la tele: no puedes fiarte','Switch off the TV: you can’t trust it'),TT('DUDAR','DOUBT')]]);P.f.phoneChoice=c;saveP();await say(c==='trust'?'Alba sonríe entre la nieve y desaparece.':'La pantalla se apaga con un chasquido. Te quedas solo con tu reflejo.',c==='trust'?'Alba smiles through the static and fades.':'The screen dies with a click. You’re left with your reflection.');await next()}
    if(r.id==='rec'){if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
     P.f.turns--;showMom();await say('Dani mete una cinta virgen en la grabadora del mostrador. <i>«Para cuando seamos viejos.»</i>','Dani puts a blank tape in the counter recorder. <i>“For when we’re old.”</i>','DANI');await next();
     await recordLine('v17dani','DANI','No me importa que te quedes. Lo que me da miedo es que un día dejemos de ser amigos. ¿Me prometes que no desaparecerás?','I don’t mind if you stay. What scares me is that one day we stop being friends. Promise you won’t disappear?');P.f.message=1;saveP()}
   }else{
-   const {mix,stop}=await (async()=>{await scene('img/timeline/valencia1995-v21.webp',.55,.45,false);year(1995,'VALENCIA · 19:30','VALENCIA · 7:30 PM');showMom();
-    if(!P.f.djDone){await say('Una nave junto a la playa. Graves, láseres verdes y mil personas saltando. El DJ te hace un gesto: <i>«¿Te atreves?»</i>','A warehouse by the beach. Bass, green lasers and a thousand people jumping. The DJ waves you over: <i>“Dare you?”</i>');await next();const r=await dj();P.f.djDone=1;P.f.clubMix=r.mix;saveP();return r}
+   const {mix,stop}=await (async()=>{ambience('');await scene('img/timeline/valencia1995-v21.webp',.55,.45,false);year(1995,'VALENCIA · 19:30','VALENCIA · 7:30 PM');showMom();
+    if(!P.f.djDone){await say('Una nave junto a la playa. Graves, láseres verdes y mil personas saltando. El DJ te hace un gesto: <i>«¿Te atreves?»</i>','A warehouse by the beach. Bass, green lasers and a thousand people jumping. The DJ waves you over: <i>“Dare you?”</i>');await next();const r=await helped('Mueve el crossfader de un lado a otro varias veces y pulsa «Listo».','Slide the crossfader back and forth a few times and press “Done”.',dj());P.f.djDone=1;P.f.clubMix=r.mix;saveP();return r}
     music(P.f.clubMix==='techno'?'mus/techno90-v21.mp3':'mus/disco90-v21.mp3',.8);return{mix:P.f.clubMix,stop:()=>{}}})();
    await say('Al otro lado de la pista, alguien te sonríe entre las luces.','Across the floor, someone smiles at you through the lights.');
    const opts=[];if(!P.f.partner)opts.push(['meet',TT('Acercarte a esa persona','Walk over to that person'),TT('1 MOMENTO','1 MOMENT')]);if(!P.f.daniTrust)opts.push(['dance',TT('Bailar con Dani','Dance with Dani'),TT('1 MOMENTO','1 MOMENT')]);opts.push(['video',TT('Volver al videoclub','Back to the video shop'),'']);opts.push(['farewell',TT('Ir a la despedida de Dani (21:00)','Go to Dani’s farewell (9 PM)'),TT('DECISIÓN','DECISION')]);
@@ -466,7 +512,7 @@ async function act7(){ // 1995 hub: videoclub <-> disco
    if(c==='video'){stop();P.f.where='video';saveP();continue}
    if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
    if(c==='dance'){P.f.turns--;P.f.daniTrust=1;saveP();showMom();await say('Dani y tú saltáis como idiotas hasta que os duele la tripa de reír. <i>«Te voy a echar de menos»</i>, grita por encima de la música.','You and Dani jump like idiots until your stomachs hurt from laughing. <i>“I’m going to miss you”</i>, he shouts over the music.');await next();continue}
-   if(c==='meet'){hint('Toca a esa persona cuando la luz pase por encima de ella','Tap that person when the light passes over her');await strobe(700,590);hint('');P.f.turns--;P.f.partner=1;saveP();showMom();
+   if(c==='meet'){hint('Toca a esa persona cuando la luz pase por encima de ella','Tap that person when the light passes over her');await helped('Toca a la chica de top blanco, en el centro, justo cuando la ilumina el foco.','Tap the girl in the white top, centre, right when the spotlight hits her.',strobe(700,590));hint('');P.f.turns--;P.f.partner=1;saveP();showMom();
     await say('Os miráis. Os reís de lo mal que bailáis. Te dice su nombre al oído y se te olvida al instante… pero no su cara.','You look at each other. You laugh at how badly you both dance. They tell you their name in your ear and you forget it instantly… but not their face.');await next();
     await voice('ch2partner','ALBA · '+TT('EN EL RELOJ','IN THE WATCH'),'No te lo vas a creer… pero acabas de conocer a la persona con la que tendrás una hija. Esa hija soy yo.','You won’t believe it… but you just met the person you’ll have a daughter with. That daughter is me.');await next()}
   }
@@ -491,7 +537,7 @@ async function act8(){ // farewell 20:52
  const alba=c!=='leave'&&!!P.f.partner;
  await say(c==='leave'?'El tren arranca. Dani grita de alegría. Por la ventanilla ves pasar la discoteca… y a alguien que ya nunca volverás a ver.':c==='together'?'Dani lee el número y se ríe con los ojos húmedos. <i>«Más te vale cogerlo.»</i> El tren se va. La amistad, no.':'Dani mira el billete que le devuelves. Te abraza fuerte. El asiento de al lado se queda vacío.',c==='leave'?'The train pulls out. Dani whoops. Through the window you see the club pass by… and someone you will never see again.':c==='together'?'Dani reads the number and laughs with wet eyes. <i>“You’d better pick up.”</i> The train leaves. The friendship doesn’t.':'Dani looks at the ticket you hand back. He hugs you tight. The seat beside him stays empty.');await next();
  await album({alba:!alba,clara:!P.f.clara,text:alba?TT('En el álbum, la foto de Alba recupera los colores… casi. Aún falta un último viaje.','In the album, Alba’s photo regains its colours… almost. One last journey remains.'):TT('La foto de Alba sigue borrándose. Pero el reloj todavía tiene cuerda.','Alba’s photo keeps fading. But the watch still has some wind left.')},TT('CAPÍTULO 2 · COMPLETADO','CHAPTER 2 · COMPLETE'));
- P.act=9;saveP();return c}
+ P.act=9;saveP();if(canAd())await adBreak('midgame','chapter-2');return c}
 
 
 /* ===== CHAPTER 3 puzzles ===== */
@@ -524,19 +570,19 @@ function order(items,correct,hintOrder){return new Promise(res=>{const o=ov(`<h3
 
 /* ===== CHAPTER 3 story ===== */
 async function act9(){ // 2000
- await travel(1995,1999);music('mus/q/1995.mp3');await scene('img/timeline/millennium2000.webp',.3,.45);year(1999,'31 DIC · 23:59','31 DEC · 11:59 PM');
+ await travel(1995,1999);music('mus/q/1995.mp3');ambience('room');await scene('img/timeline/millennium2000.webp',.3,.45);year(1999,'31 DIC · 23:59','31 DEC · 11:59 PM');
  await say('Tu cuarto. Pósters, CDs grabados y un ordenador que hace ruido de avión. Todo el mundo dice que a medianoche los ordenadores se volverán locos.','Your room. Posters, burnt CDs and a computer that sounds like a jet. Everyone says computers will go crazy at midnight.');await next();
  await modem();
  await say('Tu bandeja de entrada tiene dos mensajes imposibles. Uno lleva la fecha de 2025.','Your inbox has two impossible messages. One is dated 2025.');await next();
- const k=await floppy();P.f.millenniumChoice=k;saveP();
+ const k=await helped('Arrastra cualquiera de los dos iconos hasta el disquete de la derecha.','Drag either icon onto the floppy on the right.',floppy());P.f.millenniumChoice=k;saveP();
  year(2000,'1 ENE · 00:00','1 JAN · 00:00');SFX.thunder();
  await say(k==='memory'?'Guardas la canción de vuestra despedida. Mientras suenan los fuegos, la oyes otra vez: Dani riéndose al fondo.':'Abres el aviso: <i>«2005. Cuando suene el móvil, contesta. No dejes que sea la cuarta llamada perdida.»</i> Lo firma alguien con tus iniciales.',k==='memory'?'You save the song from your goodbye. While the fireworks burst, you hear it again: Dani laughing in the background.':'You open the warning: <i>“2005. When the phone rings, answer. Don’t let it be the fourth missed call.”</i> It’s signed with your initials.');await next();
  P.act=10;saveP()}
 async function act10(){ // 2005
- await travel(2000,2005);music('mus/q/2025.mp3',.7);await scene('img/timeline/home2005.webp',.72,.5);year(2005,'TU PRIMERA CASA','YOUR FIRST HOME');
+ await travel(2000,2005);music('mus/q/2025.mp3',.7);ambience('room');await scene('img/timeline/home2005.webp',.72,.5);year(2005,'TU PRIMERA CASA','YOUR FIRST HOME');
  await say(P.f.partner&&P.f.teen!=='leave'?'Tienes '+AGE(2005)+' años. En la habitación de al lado duerme un bebé: Alba. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.':'Tienes '+AGE(2005)+' años. La casa está demasiado silenciosa. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.',P.f.partner&&P.f.teen!=='leave'?'You’re '+AGE(2005)+'. In the next room a baby sleeps: Alba. On the table, a contract for a job far from here.':'You’re '+AGE(2005)+'. The house is too quiet. On the table, a contract for a job far from here.');
  let r;while(!(P.f.contract&&P.f.called!==undefined)){hint(!P.f.contract&&P.f.called===undefined?'Toca el contrato o el móvil':!P.f.contract?'Toca el contrato':'El móvil vibra: tócalo',!P.f.contract&&P.f.called===undefined?'Tap the contract or the phone':!P.f.contract?'Tap the contract':'The phone buzzes: tap it');r=await spots([{x:968,y:551,r:80,ok:true,id:'contract',glint:!P.f.contract},{x:1159,y:563,r:70,ok:true,id:'phone',glint:P.f.called===undefined}],{first:true});
-  if(r.id==='contract'){if(P.f.contract){toast(TT('Ya lo has leído: la cláusula 7.','You’ve read it: clause 7.'));continue}await magnifier();P.f.contract=1;saveP();await say('Cláusula 7: <i>el horario podrá negociarse por motivos familiares.</i> Nadie te lo había dicho.','Clause 7: <i>hours may be negotiated for family reasons.</i> No one had told you.');await next()}
+  if(r.id==='contract'){if(P.f.contract){toast(TT('Ya lo has leído: la cláusula 7.','You’ve read it: clause 7.'));continue}await helped('La cláusula buena está en el centro de la hoja, resaltada en amarillo. Deja el dedo encima.','The key clause is in the middle of the page, highlighted yellow. Hold your finger on it.',magnifier());P.f.contract=1;saveP();await say('Cláusula 7: <i>el horario podrá negociarse por motivos familiares.</i> Nadie te lo había dicho.','Clause 7: <i>hours may be negotiated for family reasons.</i> No one had told you.');await next()}
   if(r.id==='phone'){if(P.f.called!==undefined){toast(TT('El móvil ya no suena.','The phone is silent now.'));continue}const a=await slideAnswer(TT('MAMÁ','MUM'));P.f.called=a;saveP();
    await say(a?'<i>«¿Vendrás a cenar esta noche? He hecho croquetas. Solo… me apetecía oírte.»</i> Su voz suena más cansada que en 1989.':'Deja de sonar. <i>4 llamadas perdidas · Mamá.</i> Te dices que la llamarás mañana.',a?'<i>“Will you come for dinner tonight? I made croquettes. I just… wanted to hear you.”</i> Her voice sounds more tired than in 1989.':'It stops ringing. <i>4 missed calls · Mum.</i> You tell yourself you’ll call her tomorrow.','MAMÁ');await next()}}
  hint('');const ok=P.f.contract&&P.f.called;
@@ -546,7 +592,7 @@ async function act10(){ // 2005
  P.act=11;saveP()}
 async function act11(){ // 2090
  flash();SFX.whoosh();await say('El reloj se dispara solo. No has elegido este salto.','The watch fires by itself. You didn’t choose this jump.');await wait(900);
- await travel(2005,2090);music('mus/q/2025.mp3',.6);dust=1;
+ await travel(2005,2090);music('mus/q/2025.mp3',.6);ambience('drone');dust=1;
  P.f.fTurns=P.f.fTurns===undefined?3:P.f.fTurns;saveP();
  const where={museum:['img/timeline/museum2090.webp',.5,'MUSEO DEL TIEMPO','MUSEUM OF TIME'],archive:['img/b2090.jpg',.6,'EL ARCHIVO','THE ARCHIVE'],rift:['img/k2090.jpg',.66,'LA GRIETA','THE RIFT']};
  let w=P.f.fWhere||'museum';
@@ -567,9 +613,10 @@ async function act11(){ // 2090
    await voice('v17traveller',TT('EL VIAJERO','THE TRAVELLER'),'Mira el reloj. Es el tuyo. Soy lo que queda de una vida que intentó corregirlo todo. No cometas mi error.','Look at the watch. It’s yours. I’m what’s left of a life that tried to fix everything. Don’t make my mistake.');
    await say('Se gira. Tiene tu cara, con cuarenta años más… y tu misma cicatriz en la ceja. <b>La voz del teléfono de 1989 no era solo Alba. Era también él: eras tú.</b>','He turns. He has your face, forty years older… and your same scar on the eyebrow. <b>The voice on the 1989 phone wasn’t only Alba. It was him too: it was you.</b>');shake();SFX.heart();await next()}
   if(r.id==='letter'){if(P.f.letter){toast(TT('«Vive la tuya.»','“Live yours.”'));continue}if(!cost())continue;P.f.letter=1;saveP();
-   await say('Una carta con la letra de Alba, de mayor: <i>«'+PW()+': no arregles mi vida. Vive la tuya. Yo solo quería que volvieras a casa.»</i>','A letter in Alba’s grown-up handwriting: <i>“'+(PW()==='Mamá'?'Mum':'Dad')+': don’t fix my life. Live yours. I only wanted you to come home.”</i>','ALBA');await next()}
+   await say('Una carta con la letra de Alba, de mayor: <i>«'+PW()+': no arregles mi vida. Vive la tuya. Yo solo quería que volvieras a casa.»</i>','A letter in Alba’s grown-up handwriting: <i>“'+(PW()==='Mamá'?'Mum':'Dad')+': don’t fix my life. Live yours. I only wanted you to come home.”</i>','ALBA');await next();
+   await scare('img/timeline/museum2090.webp',TT('Alguien respira detrás de ti. Cuando te giras, solo queda el reflejo del cristal.','Someone breathes behind you. When you turn, there’s only the reflection in the glass.'),'','50% 40%');await next()}
   if(r.id==='calib'){if(P.f.calibrated){toast(TT('La grieta ya está sincronizada.','The rift is synchronised.'));continue}if(!cost())continue;
-   await order([{y:2005,img:'img/timeline/home2005.webp',name:TT('La llamada','The call')},{y:1989,img:'img/timeline/clara.jpg',name:TT('La pulsera','The bracelet')},{y:1995,img:'img/timeline/videoclub.jpg',name:TT('Los billetes','The tickets')}],[1989,1995,2005],P.f.expoChoice==='signal');P.f.calibrated=1;saveP();await say('La grieta deja de temblar. Ahora puedes cruzarla sin perderte.','The rift stops shaking. Now you can cross it without getting lost.');await next()}
+   await helped('El orden es: la pulsera (1989), los billetes (1995) y la llamada (2005).','The order is: the bracelet (1989), the tickets (1995), the call (2005).',order([{y:2005,img:'img/timeline/home2005.webp',name:TT('La llamada','The call')},{y:1989,img:'img/timeline/clara.jpg',name:TT('La pulsera','The bracelet')},{y:1995,img:'img/timeline/videoclub.jpg',name:TT('Los billetes','The tickets')}],[1989,1995,2005],P.f.expoChoice==='signal'));P.f.calibrated=1;saveP();await say('La grieta deja de temblar. Ahora puedes cruzarla sin perderte.','The rift stops shaking. Now you can cross it without getting lost.');await next()}
  }
  const unlocked=P.f.origin&&P.f.letter&&P.f.calibrated;
  await say('El viajero te ofrece un último trato: <i>«No existe una vida perfecta. ¿Qué estás dispuesto a perder?»</i>','The traveller offers one last bargain: <i>“There is no perfect life. What are you willing to lose?”</i>',TT('EL VIAJERO','THE TRAVELLER'));
@@ -597,8 +644,13 @@ async function makeCard(rows,title){const c=document.createElement('canvas');c.w
  return c}
 async function shareCard(rows,title){try{const c=await makeCard(rows,title);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'ECOS-mi-album.png',{type:'image/png'});const text=sentence(rows)+' '+TT('¿Y tú? #ECOS','And you? #ECOS');
  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'ECOS'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ECOS-mi-album.png';document.body.append(a);a.click();a.remove();toast(TT('Tarjeta descargada','Card downloaded'))}}catch(e){console.warn(e)}}
+
+/* end of a chapter: shareable mini-ending, continue or save & quit, then (optional) a natural-pause ad */
+function chapterEnd(n,rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('FIN DEL CAPÍTULO '+n,'END OF CHAPTER '+n)}</h3><div style="font-family:Georgia,serif;font-size:28px;margin-bottom:14px;text-align:center">${title}</div><div class="c1album">${rows.map((r,i)=>`<div class="c1ph ${r.kept?'':'fading'}" style="--r:${i?2:-3}deg;--p:${r.p};width:min(38vw,170px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div class="sub" style="color:#f6efe3;font-family:Georgia,serif;font-size:17px">${sentence(rows)}</div><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="c1btn" id="c1go">${TT('Seguir viviendo →','Keep living →')}</button><button class="c1btn ghost" id="c1sh">${TT('📲 Compartir','📲 Share')}</button></div><button class="c1btn ghost" id="c1q" style="margin-top:10px;font-size:12px;padding:10px 16px">${TT('Guardar y salir','Save and quit')}</button>`);
+ SFX.shutter();o.querySelector('#c1sh').onclick=e=>{e.stopPropagation();shareCard(rows,title)};o.querySelector('#c1q').onclick=e=>{e.stopPropagation();saveP();location.reload()};
+ o.querySelector('#c1go').onclick=async e=>{e.stopPropagation();SFX.click();o.remove();if(canAd())await adBreak('midgame','chapter-'+n);res()}})}
 /* ===== FINALE: back to 2025, the album before/after ===== */
-function albumFinal(rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><div id="c1abt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s"><button class="c1btn" id="c1share">${TT('📲 Compartir mi álbum','📲 Share my album')}</button><button class="c1btn ghost" id="c1dest">${TT('Ver mi destino','See my destiny')}</button></div>`);
+function albumFinal(rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><div id="c1abt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s"><button class="c1btn" id="c1share">${TT('📲 Compartir mi álbum','📲 Share my album')}</button><button class="c1btn ghost" id="c1dest">${TT('Ver mi destino','See my destiny')}</button></div>${destinies()}`);
  const phs=[...o.querySelectorAll('.c1ph')],txt=o.querySelector('#c1afin'),b=o.querySelector('#c1abt');
  (async()=>{await wait(900);for(let i=0;i<rows.length;i++){const r=rows[i];if(r.kept){phs[i].classList.remove('fading');SFX.shutter();txt.innerHTML=r.yes}else{SFX.wrong();txt.innerHTML=r.no}await wait(1700)}txt.innerHTML='<b style="color:#f6efe3">'+sentence(rows)+'</b>';b.style.opacity=1;b.style.pointerEvents='auto'})();
  o.querySelector('#c1share').onclick=e=>{e.stopPropagation();SFX.click();shareCard(rows,title)};o.querySelector('#c1dest').onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
@@ -608,7 +660,7 @@ async function act12(){
  let ok=false;try{const of=window.film;window.film=(fr,after)=>{after&&after()};try{resolveFuture(fate);ok=true}finally{window.film=of}}catch(e){console.warn('fate',e)}
  try{stopAudio()}catch(e){}
  const f=(typeof s!=='undefined'&&s.flags)||{};const info=(()=>{try{return fateInfo()}catch(e){return null}})();
- await travel(2090,2025);music('mus/q/2025.mp3');dust=0;rainOn=1;
+ await travel(2090,2025);music('mus/q/2025.mp3');ambience('rain');dust=0;rainOn=1;
  const img=(()=>{try{return A[futureArt()]}catch(e){return 'img/timeline/empty2025.webp'}})();
  await scene(img||'img/timeline/empty2025.webp',.7,.45);year(2025,'NOCHEBUENA · 23:54','CHRISTMAS EVE · 11:54 PM');
  await say('La misma noche. La misma lluvia. El mismo salón… pero no es el mismo.','The same night. The same rain. The same living room… but it isn’t the same.');await next();
@@ -618,11 +670,12 @@ async function act12(){
  else if(f.fate==='wealthy'){await say('Una casa enorme. Cuadros caros. Ninguna foto en las paredes.','A huge house. Expensive paintings. Not a single photo on the walls.');await next()}
  else{await say('La taza de Alba ya no está sobre la mesa. Nadie la ha puesto nunca ahí.','Alba’s cup is no longer on the table. No one ever put it there.');await next()}
  const rows=[
-  {who:{es:'Clara',en:'Clara'},img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:!!f.clara,yes:TT('Clara existe. Te escribe cada Navidad.','Clara exists. She writes to you every Christmas.'),no:TT('Clara se borra. Solo tú recuerdas su nombre.','Clara fades. Only you remember her name.')},
-  {who:{es:'Dani',en:'Dani'},img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
-  {who:{es:'Alba',en:'Alba'},img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
-  {who:{es:'mi familia',en:'my family'},img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
+  {key:'clara',who:{es:'Clara',en:'Clara'},img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:!!f.clara,yes:TT('Clara existe. Te escribe cada Navidad.','Clara exists. She writes to you every Christmas.'),no:TT('Clara se borra. Solo tú recuerdas su nombre.','Clara fades. Only you remember her name.')},
+  {key:'dani',who:{es:'Dani',en:'Dani'},img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
+  {key:'alba',who:{es:'Alba',en:'Alba'},img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
+  {key:'family',who:{es:'mi familia',en:'my family'},img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
  await albumFinal(rows,info?TT(info.name[0],info.name[1]):'');
+ const wi=await whatIf(rows);if(wi==='again')P.again=1;
  if(info){await say('<b>'+TT(info.name[0],info.name[1])+'</b><br>'+TT(info.line[0],info.line[1]),'<b>'+info.name[1]+'</b><br>'+info.line[1]);await next()}
  rainOn=0;P.act=13;saveP();return ok}
 
@@ -652,10 +705,10 @@ function syncState(mode){
 function handoff(mode){
  if(P.act<13)syncState(mode);
  try{}catch(e){}
- music('');staticOn(0);rainOn=0;dust=0;
+ music('');ambience('');staticOn(0);rainOn=0;dust=0;
  root.style.transition='opacity .9s';root.style.opacity=0;setTimeout(()=>{if(root){root.remove();root=null}},950);
  const fate=P.f.fate,P13=P.act>=13;try{localStorage.removeItem(KEY)}catch(e){}
- try{menu=false;if(fate&&P13){try{stopAudio()}catch(e){}phase('ending','home')}else{render();if(fate)resolveFuture(fate);else resolveTeen(mode)}}catch(e){console.warn(e)}
+ const again=P.again;try{menu=false;if(fate&&P13){try{stopAudio()}catch(e){}phase('ending','home');if(again)setTimeout(()=>{try{rewindModal()}catch(e){}},900)}else{render();if(fate)resolveFuture(fate);else resolveTeen(mode)}}catch(e){console.warn(e)}
 }
 
 /* ===== start ===== */
