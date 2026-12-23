@@ -7,6 +7,11 @@ const TT=(es,en)=>{try{return lang==='en'?en:es}catch(e){return es}};
 const SND=()=>{try{return !!sound}catch(e){return true}};
 const ES=()=>{try{return lang!=='en'}catch(e){return true}};
 const PW=()=>{try{return parentWord()}catch(e){return 'Papá'}};
+const AGE=y=>{try{return age(y)}catch(e){return y-1979}};
+const NAME=()=>{try{return (s.profile&&s.profile.name||'').trim()}catch(e){return ''}};
+const NUMS=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'];
+const EN_N=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const nES=n=>NUMS[n]||String(n),nEN=n=>EN_N[n]||String(n);
 const KEY='ecos-ch1';
 let P={act:0,inv:[],f:{}};try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x.act==='number')P=x}catch(e){}
 const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
@@ -177,7 +182,7 @@ function spin(el,need,onStep){return new Promise(res=>{let last=null,acc=0,fin=f
 
 /* ===== PUZZLES ===== */
 // 1. Rewind the VHS by turning the reels
-async function rewindVHS(){const o=ov(`<h3>${TT('LA CINTA DE ALBA','ALBA’S TAPE')}</h3><svg id="c1vhs" viewBox="0 0 320 190" style="width:min(86vw,380px)"><rect x="4" y="4" width="312" height="182" rx="12" fill="#151515" stroke="#333" stroke-width="3"/><rect x="40" y="26" width="240" height="44" rx="4" fill="#efe6d2"/><text x="160" y="54" text-anchor="middle" font-family="Bradley Hand,Segoe Print,cursive" font-size="17" fill="#3b2b1a">${TT('Para '+PW()+' · no la pierdas','For '+(PW()==='Mamá'?'Mum':'Dad')+' · don’t lose it')}</text><rect x="60" y="92" width="200" height="72" rx="10" fill="#0b0b0b" stroke="#444"/>${[100,220].map(x=>`<g class="reel" style="transform-origin:${x}px 128px"><circle cx="${x}" cy="128" r="30" fill="#3a2a1a"/><circle cx="${x}" cy="128" r="11" fill="#ddd"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-2}" y="117" width="4" height="10" fill="#555" transform="rotate(${a} ${x} 128)"/>`).join('')}</g>`).join('')}</svg><div class="c1prog"><i></i></div><div class="sub">${TT('Gira el dedo en círculos sobre la cinta para rebobinarla','Turn your finger in circles over the tape to rewind it')}</div>`);
+async function rewindVHS(){const o=ov(`<h3>${TT('LA CINTA DE ALBA','ALBA’S TAPE')}</h3><svg id="c1vhs" viewBox="0 0 320 190" style="width:min(86vw,380px)"><rect x="4" y="4" width="312" height="182" rx="12" fill="#151515" stroke="#333" stroke-width="3"/><rect x="40" y="26" width="240" height="44" rx="4" fill="#efe6d2"/><text x="160" y="54" text-anchor="middle" font-family="Bradley Hand,Segoe Print,cursive" font-size="17" fill="#3b2b1a">${TT('Para '+(NAME()||PW())+' · no la pierdas','For '+(NAME()||(PW()==='Mamá'?'Mum':'Dad'))+' · don’t lose it')}</text><rect x="60" y="92" width="200" height="72" rx="10" fill="#0b0b0b" stroke="#444"/>${[100,220].map(x=>`<g class="reel" style="transform-origin:${x}px 128px"><circle cx="${x}" cy="128" r="30" fill="#3a2a1a"/><circle cx="${x}" cy="128" r="11" fill="#ddd"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-2}" y="117" width="4" height="10" fill="#555" transform="rotate(${a} ${x} 128)"/>`).join('')}</g>`).join('')}</svg><div class="c1prog"><i></i></div><div class="sub">${TT('Gira el dedo en círculos sobre la cinta para rebobinarla','Turn your finger in circles over the tape to rewind it')}</div>`);
  const reels=o.querySelectorAll('.reel'),bar=o.querySelector('.c1prog i');let lastTick=0;
  await spin(o.querySelector('#c1vhs'),900,(p,acc)=>{reels.forEach((r,i)=>r.style.transform=`rotate(${-acc*57.3*(i?1.4:1)}deg)`);bar.style.width=p*100+'%';if(acc-lastTick>.5){lastTick=acc;SFX.reel()}});
  SFX.click();o.remove()}
@@ -258,14 +263,35 @@ function finale(){return new Promise(res=>{let left=45,doneF=false;const tmr=doc
  const off=()=>{root.removeEventListener('pointerdown',dn,true);root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up)};
  root.addEventListener('pointerdown',dn,true);root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up)})}
 
+
+/* the vanishing: glitch, whiteout from her face, total silence, black */
+async function vanish(){const im=cur;const sh=$('c1shake');let stop=false;
+ // tape warble + static
+ tone(520,1.4,'sawtooth',.05,0,90);staticOn(.18);SFX.heart();
+ const fx=['contrast(1.8) saturate(2) hue-rotate(40deg)','invert(1) contrast(1.4)','grayscale(1) brightness(1.8)','contrast(2.2) saturate(0) blur(1px)','none'];let i=0;
+ const jit=()=>{if(stop)return;im.style.filter=fx[i%fx.length];im.style.transform=`translate(${(Math.random()-.5)*28}px,${(Math.random()-.5)*10}px) scale(1.04)`;sh.style.clipPath=Math.random()<.4?`inset(${Math.random()*60}% 0 ${Math.random()*30}% 0)`:'none';i++;setTimeout(jit,60+Math.random()*70)};jit();
+ if(navigator.vibrate)navigator.vibrate([60,40,60,40,200]);
+ await wait(1300);stop=true;sh.style.clipPath='none';im.style.transform='';im.style.filter='';staticOn(0);
+ // whiteout from her face
+ const [fx0,fy0]=scr(1320,300);const w=document.createElement('div');Object.assign(w.style,{position:'absolute',inset:'0',zIndex:35,pointerEvents:'none',overflow:'hidden'});const dot=document.createElement('div');Object.assign(dot.style,{position:'absolute',left:(fx0-50)+'px',top:(fy0-50)+'px',width:'100px',height:'100px',borderRadius:'50%',background:'radial-gradient(circle,#fff 0,#fff 55%,rgba(255,255,255,.8) 75%,transparent 100%)',transform:'scale(.05)',transition:'transform 1.3s cubic-bezier(.6,0,.9,.4)'});w.append(dot);root.append(w);
+ void dot.offsetWidth;dot.style.transform='scale('+(Math.hypot(innerWidth,innerHeight)/35)+')';tone(880,1.3,'sine',.06,0,3200);await wait(1400);
+ // silence
+ if(master&&AC){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(0,AC.currentTime)}if(vEl)vEl.pause();
+ w.style.transition='background-color .5s';w.style.backgroundColor='#000';dot.style.transition='opacity .5s';dot.style.opacity=0;await wait(600);
+ const big=document.createElement('div');Object.assign(big.style,{position:'absolute',inset:'0',zIndex:36,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',fontFamily:'Inter,system-ui,sans-serif',color:'#fff',padding:'30px'});root.append(big);
+ big.innerHTML=`<div style="font-weight:900;font-size:64px;letter-spacing:-.04em">23:54</div>`;await wait(1400);
+ big.innerHTML+=`<div style="margin-top:18px;font-family:Georgia,serif;font-size:24px;line-height:1.35;opacity:0;transition:opacity 1.2s">${TT('Alba ya no existe.','Alba no longer exists.')}</div>`;await wait(60);big.lastChild.style.opacity=1;await wait(2300);
+ big.innerHTML+=`<div style="margin-top:12px;font-family:Georgia,serif;font-size:16px;color:#cfc4b2;opacity:0;transition:opacity 1.2s">${TT('Y tú eres la única persona que lo recuerda.','And you are the only one who remembers.')}</div>`;await wait(60);big.lastChild.style.opacity=1;await wait(2600);
+ if(master&&AC)master.gain.setTargetAtTime(1,AC.currentTime,1.2);
+ big.style.transition='opacity 1s';big.style.opacity=0;w.style.transition='opacity 1.4s';w.style.opacity=0;setTimeout(()=>{big.remove();w.remove()},1500)}
 /* ===== STORY ===== */
 async function act0(){ // 2025
- music('mus/q/2025.mp3');rainOn=1;await scene('img/timeline/alba.jpg',.78,.4);year(2025,'23:54 · TU CASA','11:54 PM · HOME');
+ music('mus/q/2025.mp3');rainOn=1;await scene('img/timeline/alba.jpg',.78,.4);year(2025,'23:54 · '+(NAME()?'CASA DE '+NAME().toUpperCase():'TU CASA'),'11:54 PM · '+(NAME()?NAME().toUpperCase()+'’S HOME':'HOME'));
  await voice('v17opening',(TT('ALBA','ALBA')),'Mírame. La foto está cambiando otra vez. Si mañana ya no estoy, por favor, acuérdate de mí.','Look at me. The photo is changing again. If I’m not here tomorrow, please, remember me.');
  await next();
  // Alba fades
- const im=cur;im.style.transition='filter 3s,opacity 3s';im.style.filter='blur(6px) grayscale(1) brightness(1.4)';SFX.heart();shake();await wait(1600);
- await scene('img/timeline/empty2025.webp',.8,.45);im.style.filter='';
+ await vanish();
+ await scene('img/timeline/empty2025.webp',.8,.45);
  await say('Y ya no está. Su taza sigue caliente. En el álbum, la foto de Alba se está quedando en blanco.','And she’s gone. Her cup is still warm. In the album, Alba’s photo is turning white.');await next();
  await album({alba:true,clara:true,text:TT('Las personas que el tiempo está olvidando se borran de tus fotos. Mientras quede un rastro, aún puedes traerlas de vuelta.','The people time is forgetting fade from your photos. While a trace remains, you can still bring them back.')},TT('EL ÁLBUM QUE OLVIDA','THE ALBUM THAT FORGETS'));
  await say('Sobre la mesa ha quedado la cinta de vídeo que Alba tenía en las manos.','On the table lies the videotape Alba was holding.');await next();
@@ -282,7 +308,7 @@ async function act0(){ // 2025
 async function act1(){ // 1989 kitchen
  await travel(2025,1989);rainOn=0;dust=1;music('mus/q/1985.mp3');try{check('child')}catch(e){}
  await scene('img/timeline/morning.jpg',.74,.4);year(1989,'23 JULIO · 08:12','23 JULY · 08:12');
- await say('Huele a café y a tostadas. Tienes diez años. Y tu madre es joven… y está aquí.','Coffee and toast. You are ten. And your mother is young… and here.');await next();
+ await say('Huele a café y a tostadas. Tienes '+nES(AGE(1989))+' años. Y tu madre es joven… y está aquí.','Coffee and toast. You are '+nEN(AGE(1989))+'. And your mother is young… and here.');await next();
  await voice('v20mum','MAMÁ','¿Qué te pasa hoy? Ven aquí. No llores. Siéntate conmigo un ratito, que todavía tenemos toda la mañana.','What’s wrong today? Come here. Don’t cry. Sit with me a little, we still have the whole morning.');
  const r=await choose([['promise',TT('«Te prometo que siempre volveré a casa»','“I promise I’ll always come home”'),TT('PROMETER','PROMISE')],['question',TT('Enseñarle el reloj del abuelo','Show her grandfather’s watch'),TT('PREGUNTAR','ASK')],['quiet',TT('Abrazarla sin decir nada','Hug her without a word'),TT('SENTIR','FEEL')]]);
  P.f.mumResponse=r;saveP();
@@ -397,7 +423,7 @@ async function act5(){ // NYE 1989
  await next();P.act=6;saveP()}
 async function act6(){ // Expo 92
  await travel(1990,1992);music('mus/q/1995.mp3');await scene('img/timeline/expo1992.webp',.95,.45);year(1992,'SEVILLA · EXPO','SEVILLE · EXPO');
- await say('Sevilla, 1992. Tienes trece años, una gorra que te queda grande y a Dani, tu mejor amigo, a tu lado.','Seville, 1992. You’re thirteen, with a cap too big for you and Dani, your best friend, beside you.');await next();
+ await say('Sevilla, 1992. Tienes '+nES(AGE(1992))+' años, una gorra que te queda grande y a Dani, tu mejor amigo, a tu lado.','Seville, 1992. You’re '+nEN(AGE(1992))+', with a cap too big for you and Dani, your best friend, beside you.');await next();
  await voice('ch2expo','DANI','¡Mira eso! Dicen que dentro de treinta años todo el mundo llevará un teléfono en el bolsillo. ¡Qué tontería! ¿Para qué querría nadie eso?','Look at that! They say in thirty years everyone will carry a phone in their pocket. What nonsense! Who’d want that?');await next();
  await say('El reloj empieza a pitar. Hay una señal del futuro en algún lugar de la Expo.','The watch starts beeping. There’s a signal from the future somewhere in the Expo.');
  hint('Mantén el dedo en la pantalla y muévelo: el reloj pita más rápido cuanto más cerca estás','Hold your finger on the screen and move it: the watch beeps faster the closer you get');
@@ -508,7 +534,7 @@ async function act9(){ // 2000
  P.act=10;saveP()}
 async function act10(){ // 2005
  await travel(2000,2005);music('mus/q/2025.mp3',.7);await scene('img/timeline/home2005.webp',.72,.5);year(2005,'TU PRIMERA CASA','YOUR FIRST HOME');
- await say(P.f.partner&&P.f.teen!=='leave'?'Tienes 26 años. En la habitación de al lado duerme un bebé: Alba. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.':'Tienes 26 años. La casa está demasiado silenciosa. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.',P.f.partner&&P.f.teen!=='leave'?'You’re 26. In the next room a baby sleeps: Alba. On the table, a contract for a job far from here.':'You’re 26. The house is too quiet. On the table, a contract for a job far from here.');
+ await say(P.f.partner&&P.f.teen!=='leave'?'Tienes '+AGE(2005)+' años. En la habitación de al lado duerme un bebé: Alba. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.':'Tienes '+AGE(2005)+' años. La casa está demasiado silenciosa. Sobre la mesa, un contrato para un trabajo muy lejos de aquí.',P.f.partner&&P.f.teen!=='leave'?'You’re '+AGE(2005)+'. In the next room a baby sleeps: Alba. On the table, a contract for a job far from here.':'You’re '+AGE(2005)+'. The house is too quiet. On the table, a contract for a job far from here.');
  let r;while(!(P.f.contract&&P.f.called!==undefined)){hint(!P.f.contract&&P.f.called===undefined?'Toca el contrato o el móvil':!P.f.contract?'Toca el contrato':'El móvil vibra: tócalo',!P.f.contract&&P.f.called===undefined?'Tap the contract or the phone':!P.f.contract?'Tap the contract':'The phone buzzes: tap it');r=await spots([{x:968,y:551,r:80,ok:true,id:'contract',glint:!P.f.contract},{x:1159,y:563,r:70,ok:true,id:'phone',glint:P.f.called===undefined}],{first:true});
   if(r.id==='contract'){if(P.f.contract){toast(TT('Ya lo has leído: la cláusula 7.','You’ve read it: clause 7.'));continue}await magnifier();P.f.contract=1;saveP();await say('Cláusula 7: <i>el horario podrá negociarse por motivos familiares.</i> Nadie te lo había dicho.','Clause 7: <i>hours may be negotiated for family reasons.</i> No one had told you.');await next()}
   if(r.id==='phone'){if(P.f.called!==undefined){toast(TT('El móvil ya no suena.','The phone is silent now.'));continue}const a=await slideAnswer(TT('MAMÁ','MUM'));P.f.called=a;saveP();
@@ -551,11 +577,31 @@ async function act11(){ // 2090
  dust=0;hideMom();P.f.fate=c;P.act=12;saveP();return c}
 
 
+
+/* shareable vertical card (1080x1920) with the before/after album */
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function sentence(rows){const kept=rows.filter(r=>r.kept).map(r=>r.who),lost=rows.filter(r=>!r.kept).map(r=>r.who);const j=(a,y)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+y+' '+a[a.length-1];
+ const es=(kept.length?'Salvé '+j(kept.map(k=>'a '+k.es),'y'):'No salvé a nadie')+(lost.length?'. Perdí '+j(lost.map(k=>'a '+k.es),'y'):'')+'.',en=(kept.length?'I saved '+j(kept.map(k=>k.en),'and'):'I saved no one')+(lost.length?'. I lost '+j(lost.map(k=>k.en),'and'):'')+'.';return TT(es,en)}
+async function makeCard(rows,title){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#1d150d');g.addColorStop(1,'#050403');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ x.fillStyle='#e8c07d';x.textAlign='center';x.font='900 150px Inter,system-ui,sans-serif';x.fillText('ECOS',540,250);
+ x.fillStyle='#cfc4b2';x.font='600 40px Inter,system-ui,sans-serif';x.fillText(TT('NOCHEBUENA · 2025','CHRISTMAS EVE · 2025'),540,330);
+ const imgs=await Promise.all(rows.map(r=>loadImg(r.img)));
+ rows.forEach((r,i)=>{const cx=i%2?770:310,cy=i<2?640:1100,w=400,h=330;x.save();x.translate(cx,cy);x.rotate(([-3,2,-2,3][i])*Math.PI/180);x.fillStyle='#f1ece2';x.shadowColor='#000';x.shadowBlur=40;x.fillRect(-w/2-18,-h/2-18,w+36,h+80);x.shadowBlur=0;
+  const im=imgs[i];if(im){const s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;const px=parseFloat(r.p)/100||.5;const sx=Math.max(0,Math.min(im.width-sw,im.width*px-sw/2)),sy=Math.max(0,Math.min(im.height-sh,im.height*.3-sh/2));x.filter=r.kept?'none':'grayscale(1) blur(6px) brightness(1.5)';x.drawImage(im,sx,sy,sw,sh,-w/2,-h/2,w,h);x.filter='none';if(!r.kept){x.fillStyle='rgba(255,255,255,.45)';x.fillRect(-w/2,-h/2,w,h)}}
+  x.fillStyle='#3b3226';x.font='italic 38px Georgia,serif';x.fillText(r.name+(r.kept?' ✓':' ✕'),0,h/2+46);x.restore()});
+ const words=sentence(rows);x.fillStyle='#f6efe3';x.font='48px Georgia,serif';const lines=[];let line='';words.split(' ').forEach(w=>{if(x.measureText(line+w).width>900){lines.push(line);line=''}line+=w+' '});lines.push(line);lines.forEach((l,i)=>x.fillText(l.trim(),540,1500+i*64));
+ x.fillStyle='#e8c07d';x.font='800 44px Inter,system-ui,sans-serif';if(title)x.fillText(title.toUpperCase(),540,1500+lines.length*64+60);
+ x.fillStyle='#ffffffcc';x.font='600 42px Inter,system-ui,sans-serif';x.fillText(TT('¿Y tú? ¿A quién salvarías?','And you? Who would you save?'),540,1780);
+ x.fillStyle='#ffffff88';x.font='32px Inter,system-ui,sans-serif';x.fillText(location.host||'ECOS',540,1850);
+ return c}
+async function shareCard(rows,title){try{const c=await makeCard(rows,title);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'ECOS-mi-album.png',{type:'image/png'});const text=sentence(rows)+' '+TT('¿Y tú? #ECOS','And you? #ECOS');
+ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'ECOS'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ECOS-mi-album.png';document.body.append(a);a.click();a.remove();toast(TT('Tarjeta descargada','Card downloaded'))}}catch(e){console.warn(e)}}
 /* ===== FINALE: back to 2025, the album before/after ===== */
-function albumFinal(rows){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><button class="c1btn" style="opacity:0;pointer-events:none;transition:opacity .6s">${TT('Ver mi destino','See my destiny')}</button>`);
- const phs=[...o.querySelectorAll('.c1ph')],txt=o.querySelector('#c1afin'),b=o.querySelector('button');
- (async()=>{await wait(900);for(let i=0;i<rows.length;i++){const r=rows[i];if(r.kept){phs[i].classList.remove('fading');SFX.shutter();txt.innerHTML=r.yes}else{SFX.wrong();txt.innerHTML=r.no}await wait(1700)}b.style.opacity=1;b.style.pointerEvents='auto'})();
- b.onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
+function albumFinal(rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><div id="c1abt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s"><button class="c1btn" id="c1share">${TT('📲 Compartir mi álbum','📲 Share my album')}</button><button class="c1btn ghost" id="c1dest">${TT('Ver mi destino','See my destiny')}</button></div>`);
+ const phs=[...o.querySelectorAll('.c1ph')],txt=o.querySelector('#c1afin'),b=o.querySelector('#c1abt');
+ (async()=>{await wait(900);for(let i=0;i<rows.length;i++){const r=rows[i];if(r.kept){phs[i].classList.remove('fading');SFX.shutter();txt.innerHTML=r.yes}else{SFX.wrong();txt.innerHTML=r.no}await wait(1700)}txt.innerHTML='<b style="color:#f6efe3">'+sentence(rows)+'</b>';b.style.opacity=1;b.style.pointerEvents='auto'})();
+ o.querySelector('#c1share').onclick=e=>{e.stopPropagation();SFX.click();shareCard(rows,title)};o.querySelector('#c1dest').onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
 async function act12(){
  const fate=P.f.fate;
  // resolve the fate with the main game's own rules, without its film (we show ours)
@@ -572,11 +618,11 @@ async function act12(){
  else if(f.fate==='wealthy'){await say('Una casa enorme. Cuadros caros. Ninguna foto en las paredes.','A huge house. Expensive paintings. Not a single photo on the walls.');await next()}
  else{await say('La taza de Alba ya no está sobre la mesa. Nadie la ha puesto nunca ahí.','Alba’s cup is no longer on the table. No one ever put it there.');await next()}
  const rows=[
-  {img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:!!f.clara,yes:TT('Clara existe. Te escribe cada Navidad.','Clara exists. She writes to you every Christmas.'),no:TT('Clara se borra. Solo tú recuerdas su nombre.','Clara fades. Only you remember her name.')},
-  {img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
-  {img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
-  {img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
- await albumFinal(rows);
+  {who:{es:'Clara',en:'Clara'},img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:!!f.clara,yes:TT('Clara existe. Te escribe cada Navidad.','Clara exists. She writes to you every Christmas.'),no:TT('Clara se borra. Solo tú recuerdas su nombre.','Clara fades. Only you remember her name.')},
+  {who:{es:'Dani',en:'Dani'},img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
+  {who:{es:'Alba',en:'Alba'},img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
+  {who:{es:'mi familia',en:'my family'},img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
+ await albumFinal(rows,info?TT(info.name[0],info.name[1]):'');
  if(info){await say('<b>'+TT(info.name[0],info.name[1])+'</b><br>'+TT(info.line[0],info.line[1]),'<b>'+info.name[1]+'</b><br>'+info.line[1]);await next()}
  rainOn=0;P.act=13;saveP();return ok}
 
@@ -633,5 +679,5 @@ async function start(){build();initAudio();initLook();drawInv();requestAnimation
  }catch(e){console.error('ECOS ch1',e)}}
 /* automated tests of the main game (Playwright) keep the old flow unless ?ch1 is in the URL */
 if(navigator.webdriver&&!/ch1/.test(location.search))return;
-window.ECOS_CH1={start,reset(){P={act:0,inv:[],f:{}};saveP()},get progress(){return P}};
+window.ECOS_CH1={start,makeCard,reset(){P={act:0,inv:[],f:{}};saveP()},get progress(){return P}};
 })();
