@@ -1,0 +1,22 @@
+# ECOS · Capítulo 1 «El álbum que olvida» — diseño cerrado (Claude, 23-12-2026)
+
+Archivo: `chapter1.js` (de Claude). `index.html` solo carga el archivo y, al pulsar «Vivir otra vida», abre el capítulo 1. Al terminar, el capítulo deja la partida en el estado exacto que espera el juego de ChatGPT (`resolveClara`) y la historia continúa en la Nochevieja de 1989.
+
+Pantalla completa, sin listas: se toca la escena. Arrastrar en horizontal = mirar alrededor. Una línea de instrucción siempre visible; pistas progresivas (40 s brillo, 90 s anillo y texto).
+
+| # | Época | Momento | Puzle (gesto) | Resultado en la partida |
+|---|---|---|---|---|
+| 1 | 2025 · 23:54 | Alba se borra delante de ti y de la foto | — (voz `v17opening`) | El álbum muestra a Alba desvaneciéndose |
+| 2 | 2025 | La cinta VHS que dejó Alba | **Rebobinar** girando el dedo + **ajustar el tracking** del vídeo | Voz `ch1tape`: pista 1989 · 08:12 |
+| 3 | 2025 | Se va la luz | **Linterna**: encontrar el reloj junto al marco | `openingAnchor='photo'`, recuerdo `anchor` |
+| 4 | → 1989 | Viaje | **Girar el reloj** con el dedo (los años bajan) | `check('child')` |
+| 5 | 1989 · 08:12 | Desayuno con mamá | Elegir cómo responderle (prometer / preguntar por el reloj / quedarse en silencio) | `mum`, `mumResponse`, recuerdo `mother` |
+| 6 | 1989 | Suena el teléfono de pared | Contestar (voz `ch1call`) → encontrar la nota junto al teléfono → **marcar en el teléfono de rueda** 4-5-1-2 | Voz `ch1clara` |
+| 7 | 1989 · barrio | Clara | Voz `street`, te da la pulsera → **grabar la cinta**: mantener pulsado REC mientras habla (`ch1record`) | `metClara`, `tape`, recuerdos `clara`, `tape` |
+| 8 | 1989 · mansión | La nota «11:55» | **Arrastrar la aguja** del reloj hasta las 11:55 (si preguntaste a mamá, ella te dejó la pista) | `clockSet` |
+| 9 | 1975 · casa de la abuela | La abuela (voces `past`, `grandma`) | La foto «Nuestra canción · 95.5» → **sintonizar la radio** (voz `ch1radio`) | `secret`, recuerdo `secret` |
+| 10 | 1975 · discoteca | Mamá baila antes de que nacieras | Tocar en la escena: **el vinilo del DJ** o **la foto de mamá** | `disco70Choice` (`vinyl`/`photo`), recuerdo `disco70` |
+| 11 | → 1989 · 11:58 | El autobús de Clara | **45 s con cuenta atrás**: arrastrar la cinta hasta Clara (une los futuros), mantener su mano (se queda), o dejar que se vaya | `resolveClara(true,true)` / `(true,false)` / `(false,true)` |
+| 12 | 2025 | El álbum, antes y después | Foto de la familia restaurada o vacía | Continúa el juego de ChatGPT en 1989 · Nochevieja |
+
+Sonido: música por Web Audio (el volumen funciona también en iPhone), voces reales de ElevenLabs; sin voz robótica.
