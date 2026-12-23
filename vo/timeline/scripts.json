@@ -268,6 +268,36 @@
     "stability": 0.0,
     "style": 0.0
    }
+  },
+  "ch2uvas": {
+   "role": "madre",
+   "es": "¡Que empiezan, que empiezan! ¡Las uvas! Una por campanada, ¿eh? Y el que se ría, pierde.",
+   "tts": "[excited, laughing, family party noise] ¡Que empiezan, que empiezan! [hurried] ¡Las uvas! Una por campanada, ¿eh? [teasing] Y el que se ría, pierde.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch2expo": {
+   "role": "dani",
+   "es": "¡Mira eso! Dicen que dentro de treinta años todo el mundo llevará un teléfono en el bolsillo. ¡Qué tontería! ¿Para qué querría nadie eso?",
+   "tts": "[amazed teenager, laughing] ¡Mira eso! Dicen que dentro de treinta años todo el mundo llevará un teléfono en el bolsillo. [scoffing] ¡Qué tontería! [laughs] ¿Para qué querría nadie eso?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch2partner": {
+   "role": "alba",
+   "es": "No te lo vas a creer… pero acabas de conocer a la persona con la que tendrás una hija. Esa hija soy yo.",
+   "tts": "[whispering through static, emotional, smiling] No te lo vas a creer… [pause] pero acabas de conocer a la persona con la que tendrás una hija. [voice breaking, tender] Esa hija soy yo.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   }
  }
 }
