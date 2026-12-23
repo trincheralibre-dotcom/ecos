@@ -218,6 +218,56 @@
     "stability": 0.0,
     "style": 0.0
    }
+  },
+  "ch1tape": {
+   "role": "alba",
+   "es": "Si estás viendo esto, es que ya ha empezado. Mañana ya no estaré en ninguna foto. Vuelve al verano de 1989, a las ocho y doce. La abuela te estará haciendo el desayuno. Y escucha: no dejes que Clara se lleve el reloj.",
+   "tts": "[whispering, urgent, close to the microphone] Si estás viendo esto, es que ya ha empezado. [voice trembling] Mañana ya no estaré en ninguna foto. [determined] Vuelve al verano de 1989, a las ocho y doce. [softer, a little smile] La abuela te estará haciendo el desayuno. [urgent whisper] Y escucha: no dejes que Clara se lleve el reloj.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1call": {
+   "role": "alba",
+   "es": "¿Me oyes? Soy Alba. Aquí todavía no he nacido. Llama a Clara. Su número está apuntado al lado del teléfono. Corre, que se va a las doce.",
+   "tts": "[on a crackling phone line, breathless and scared] ¿Me oyes? Soy Alba. [pause] Aquí todavía no he nacido. [urgent] Llama a Clara. Su número está apuntado al lado del teléfono. [pleading] Corre, que se va a las doce.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1clara": {
+   "role": "clara",
+   "es": "¿Diga? ¡Ah, eres tú! Baja al barrio, corre, que tengo una cosa para ti y me voy enseguida.",
+   "tts": "[on an old telephone, surprised] ¿Diga? [excited, childlike] ¡Ah, eres tú! [hurried, playful] Baja al barrio, corre, que tengo una cosa para ti y me voy enseguida.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1record": {
+   "role": "clara",
+   "es": "Hola, futuro. Soy Clara, tengo diez años, y esta cinta es la prueba de que existo. No me olvides, ¿vale?",
+   "tts": "[giggling, speaking into a tape recorder] Hola, futuro. [proud] Soy Clara, tengo diez años, y esta cinta es la prueba de que existo. [suddenly serious, whispering] No me olvides, ¿vale?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1radio": {
+   "role": "abuela",
+   "es": "Si estás oyendo esto, cariño, ya sabes lo que hace el reloj. Quien lo lleva, desaparece de todas las fotos. Pero una voz grabada puede sostener dos futuros. Dale a Clara su cinta. Y quédate tú el reloj.",
+   "tts": "[old radio recording, calm and loving] Si estás oyendo esto, cariño, ya sabes lo que hace el reloj. [grave] Quien lo lleva, desaparece de todas las fotos. [hopeful, slow] Pero una voz grabada puede sostener dos futuros. [firm, tender] Dale a Clara su cinta. Y quédate tú el reloj.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   }
  }
 }
