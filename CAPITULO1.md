@@ -41,3 +41,6 @@ Pista entre épocas añadida al capítulo 1: el número de Clara está a medias 
 | 2005 | **Lupa** sobre el contrato para encontrar la cláusula 7 · **deslizar para contestar** la llamada de mamá (o dejarla sonar) → carrera / familia / negociar (solo con las dos cosas) | `contract`, `called`, `family`, `career`, `balance` |
 | 2090 | 3 momentos: el viajero (**giro: la voz del teléfono eras tú**), la carta de Alba, **ordenar los recuerdos** 1989 → 1995 → 2005 para sincronizar la grieta | `origin`, `letter`, `calibrated` |
 | 2090 · final | 6 destinos (unir las líneas solo si descubriste las 3 cosas) | `resolveFuture(...)` → el juego enseña 2025 y el final |
+
+# Final «Nochebuena de 2025»
+Tras elegir el destino en 2090, el capítulo aplica las reglas del juego (`resolveFuture`) sin su película, vuelve a la misma noche del principio y enseña **el álbum antes/después** (Clara, Dani, Alba, familia se restauran o se borran una a una). Si Alba existe, suena su voz `v17home`. Después se abre la pantalla final del juego (2065) con compartir, tarjeta, carta a tu infancia y rebobinar.

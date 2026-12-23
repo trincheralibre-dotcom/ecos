@@ -550,8 +550,38 @@ async function act11(){ // 2090
  const c=await choose([['normal',TT('Volver a la vida que construiste','Return to the life you built'),TT('VOLVER','RETURN')],['merged',TT('Unir las dos líneas temporales','Merge the two timelines'),unlocked?'✦':'✕'],['sacrifice',TT('Destruir el reloj para proteger a tu familia','Destroy the watch to protect your family'),TT('SACRIFICIO','SACRIFICE')],['wanderer',TT('Quedarte el reloj y viajar para siempre','Keep the watch and travel forever'),TT('VIAJERO ETERNO','ETERNAL TRAVELLER')],['wealthy',TT('Aceptar su oferta: fortuna y poder','Accept his offer: fortune and power'),TT('EL PRECIO','THE PRICE')],['alternate',TT('Vivir la vida en la que tuviste otro hijo, Leo','Live the life where you had another child, Leo'),TT('OTRA VIDA','ANOTHER LIFE')]]);
  dust=0;hideMom();P.f.fate=c;P.act=12;saveP();return c}
 
+
+/* ===== FINALE: back to 2025, the album before/after ===== */
+function albumFinal(rows){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><button class="c1btn" style="opacity:0;pointer-events:none;transition:opacity .6s">${TT('Ver mi destino','See my destiny')}</button>`);
+ const phs=[...o.querySelectorAll('.c1ph')],txt=o.querySelector('#c1afin'),b=o.querySelector('button');
+ (async()=>{await wait(900);for(let i=0;i<rows.length;i++){const r=rows[i];if(r.kept){phs[i].classList.remove('fading');SFX.shutter();txt.innerHTML=r.yes}else{SFX.wrong();txt.innerHTML=r.no}await wait(1700)}b.style.opacity=1;b.style.pointerEvents='auto'})();
+ b.onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
+async function act12(){
+ const fate=P.f.fate;
+ // resolve the fate with the main game's own rules, without its film (we show ours)
+ let ok=false;try{const of=window.film;window.film=(fr,after)=>{after&&after()};try{resolveFuture(fate);ok=true}finally{window.film=of}}catch(e){console.warn('fate',e)}
+ try{stopAudio()}catch(e){}
+ const f=(typeof s!=='undefined'&&s.flags)||{};const info=(()=>{try{return fateInfo()}catch(e){return null}})();
+ await travel(2090,2025);music('mus/q/2025.mp3');dust=0;rainOn=1;
+ const img=(()=>{try{return A[futureArt()]}catch(e){return 'img/timeline/empty2025.webp'}})();
+ await scene(img||'img/timeline/empty2025.webp',.7,.45);year(2025,'NOCHEBUENA · 23:54','CHRISTMAS EVE · 11:54 PM');
+ await say('La misma noche. La misma lluvia. El mismo salón… pero no es el mismo.','The same night. The same rain. The same living room… but it isn’t the same.');await next();
+ if(f.fate==='alternate'){await say('Un niño de diez años te tira de la manga. <i>«¿Ya has vuelto?»</i> Se llama Leo. Tiene tus ojos. No recuerdas haberlo visto nacer.','A ten-year-old boy tugs your sleeve. <i>“Are you back already?”</i> His name is Leo. He has your eyes. You don’t remember him being born.');await next()}
+ else if(f.alba){await say('Alguien te coge la mano. <i>«'+PW()+', mírame.»</i> Esta vez, cuando la miras, no se borra.','Someone takes your hand. <i>“'+(PW()==='Mamá'?'Mum':'Dad')+', look at me.”</i> This time, when you look, she doesn’t fade.');await next();
+  await voice('v17home','ALBA','¿Sabes qué? No necesitaba que tuvieras una vida perfecta. Solo quería que volvieras a casa.','You know what? I didn’t need you to have a perfect life. I just wanted you to come home.');await next()}
+ else if(f.fate==='wealthy'){await say('Una casa enorme. Cuadros caros. Ninguna foto en las paredes.','A huge house. Expensive paintings. Not a single photo on the walls.');await next()}
+ else{await say('La taza de Alba ya no está sobre la mesa. Nadie la ha puesto nunca ahí.','Alba’s cup is no longer on the table. No one ever put it there.');await next()}
+ const rows=[
+  {img:'img/timeline/clara.jpg',p:'62% 30%',name:'Clara · 1989',kept:!!f.clara,yes:TT('Clara existe. Te escribe cada Navidad.','Clara exists. She writes to you every Christmas.'),no:TT('Clara se borra. Solo tú recuerdas su nombre.','Clara fades. Only you remember her name.')},
+  {img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
+  {img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
+  {img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
+ await albumFinal(rows);
+ if(info){await say('<b>'+TT(info.name[0],info.name[1])+'</b><br>'+TT(info.line[0],info.line[1]),'<b>'+info.name[1]+'</b><br>'+info.line[1]);await next()}
+ rainOn=0;P.act=13;saveP();return ok}
+
 /* ===== handoff to the main game (after chapter 2, at the 1995 decision) ===== */
-function handoff(mode){
+function syncState(mode){
  try{
   const f=s.flags,F=P.f;f.openingSeen=true;f.openingAnchor='photo';f.streetIntro=true;f.mum=true;
   ['mumResponse','disco70Choice','newyear','expoChoice','phoneChoice','clubMix'].forEach(k=>{if(F[k])f[k]=F[k]});
@@ -569,13 +599,17 @@ function handoff(mode){
   if(F.millenniumChoice){f.millenniumChoice=F.millenniumChoice;if(F.millenniumChoice==='memory'&&!s.memories.includes('millennium'))s.memories.push('millennium')}
   if(F.adult){const am=F.adult;f.family=am!=='career';f.career=am!=='family';f.balance=am==='balance';if(F.contract)f.contract=true;if(F.called)f.called=true;if(f.family&&!s.memories.includes('family'))s.memories.push('family')}
   ['origin','letter','calibrated'].forEach(k=>{if(F[k]){f[k]=true;if(k!=='calibrated'&&!s.memories.includes(k))s.memories.push(k)}});
-  if(F.fate){s.phase='future';s.place='rift';try{check('adult');check('future')}catch(e){}}
+  if(F.fate&&P.act<13){s.phase='future';s.place='rift';try{check('adult');check('future')}catch(e){}}
   save();
- }catch(e){console.warn('ECOS handoff',e)}
+ }catch(e){console.warn('ECOS sync',e)}
+}
+function handoff(mode){
+ if(P.act<13)syncState(mode);
+ try{}catch(e){}
  music('');staticOn(0);rainOn=0;dust=0;
  root.style.transition='opacity .9s';root.style.opacity=0;setTimeout(()=>{if(root){root.remove();root=null}},950);
- const fate=P.f.fate;try{localStorage.removeItem(KEY)}catch(e){}
- try{menu=false;render();if(fate)resolveFuture(fate);else resolveTeen(mode)}catch(e){console.warn(e)}
+ const fate=P.f.fate,P13=P.act>=13;try{localStorage.removeItem(KEY)}catch(e){}
+ try{menu=false;if(fate&&P13){try{stopAudio()}catch(e){}phase('ending','home')}else{render();if(fate)resolveFuture(fate);else resolveTeen(mode)}}catch(e){console.warn(e)}
 }
 
 /* ===== start ===== */
@@ -594,6 +628,7 @@ async function start(){build();initAudio();initLook();drawInv();requestAnimation
   if(P.act<=9)await act9();
   if(P.act<=10)await act10();
   if(P.act<=11)await act11();
+  if(P.act<=12){syncState(mode||'stay');await act12()}
   handoff(mode||'stay');
  }catch(e){console.error('ECOS ch1',e)}}
 /* automated tests of the main game (Playwright) keep the old flow unless ?ch1 is in the URL */
