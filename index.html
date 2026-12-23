@@ -626,5 +626,5 @@ $('timeMachine').onclick=rewindModal;
 $('journal').onclick=showJournal;const world=$('world');world.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=world.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;$('image').style.transform='scale(1.055) translate('+(-x*10)+'px,'+(-y*7)+'px)'});world.addEventListener('pointerleave',()=>{$('image').style.transform='scale(1.04)'});
 render();initPlatform();if(typeof fetch==='function')loadVoiceManifest();
 
-</script><script src="chapter1.js?v=8"></script>
+</script><script src="chapter1.js?v=9"></script>
 </body></html>

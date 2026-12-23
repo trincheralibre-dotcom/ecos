@@ -112,9 +112,11 @@ const SFX={tick:()=>tone(2300,.03,'square',.04),glint:()=>{tone(1760,.45,'sine',
 /* ---------- voice + subtitles ---------- */
 let manifest=null;fetch('vo/timeline/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{manifest=m&&m.clips?m.clips:{}}).catch(()=>{manifest={}});
 const has=id=>!manifest||manifest[id];
+let VAel=null;function VA(){if(!VAel){VAel=new Audio();VAel.preload='auto';VAel.setAttribute('playsinline','')}return VAel}
+document.addEventListener('pointerdown',()=>{const a=VA();if(vEl===a&&!a.paused)return;if(a.dataset.ok)return;a.onended=a.onerror=null;a.muted=true;a.src='vo/silence.mp3';const p=a.play();p&&p.then(()=>{a.pause();a.dataset.ok=1}).catch(()=>{})},true);
 function voice(id,who,es,en){return new Promise(res=>{showLine(who,TT(es,en));const est=1600+es.length*55;
  if(!SND()||!ES()||!has(id)){setTimeout(res,est);return}
- if(vEl){vEl.onended=null;vEl.pause()}const a=new Audio('vo/timeline/es/'+id+'.mp3');vEl=a;a.muted=!SND();duck(true);let done=false;const fin=()=>{if(done)return;done=true;duck(false);if(vEl===a)vEl=null;res()};
+ if(vEl){vEl.onended=null;vEl.pause()}const a=VA();a.onended=a.onerror=null;a.src='vo/timeline/es/'+id+'.mp3';vEl=a;a.muted=!SND();duck(true);let done=false;const fin=()=>{if(done)return;done=true;duck(false);if(vEl===a)vEl=null;res()};
  a.onended=fin;a.onerror=()=>setTimeout(fin,est*.6);a.play().catch(()=>setTimeout(fin,est*.6))})}
 let tok=0;
 const WHO_EN={'MAMÁ':'MUM','LA ABUELA':'GRANDMA','LA ABUELA · GRABACIÓN':'GRANDMA · RECORDING','ALBA · LA CINTA':'ALBA · THE TAPE','ALBA · AL TELÉFONO':'ALBA · ON THE PHONE'};
