@@ -298,6 +298,136 @@
     "stability": 0.0,
     "style": 0.0
    }
+  },
+  "ch1mumwatch": {
+   "role": "madre",
+   "es": "Tu abuelo decía que este reloj obedece a las doce menos cinco. Ni un minuto más.",
+   "tts": "[softly, a little mysterious, smiling] Tu abuelo decía que este reloj obedece a las doce menos cinco. [pause, serious] Ni un minuto más.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1claratape": {
+   "role": "clara",
+   "es": "Para que el futuro sepa que estuve aquí.",
+   "tts": "[excited, childlike, whispering a secret] Para que el futuro sepa que estuve aquí.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1claraleave": {
+   "role": "clara",
+   "es": "Me voy a las doce con el reloj de mi abuelo. Dice que me llevará lejos.",
+   "tts": "[proud, a bit nervous, childlike] Me voy a las doce con el reloj de mi abuelo. [dreamy] Dice que me llevará lejos.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1grandmadisco": {
+   "role": "abuela",
+   "es": "Tu madre está ahí. Todavía no te conoce.",
+   "tts": "[tender, amused, old woman] Tu madre está ahí. [softly, moved] Todavía no te conoce.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch1claragood": {
+   "role": "clara",
+   "es": "Así existiré en los dos futuros.",
+   "tts": "[relieved, emotional, childlike, smiling through tears] Así existiré en los dos futuros.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch2danidance": {
+   "role": "dani",
+   "es": "¡Te voy a echar de menos!",
+   "tts": "[shouting over loud music, laughing, emotional teenager] ¡Te voy a echar de menos!",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch2danitogether": {
+   "role": "dani",
+   "es": "Más te vale cogerlo.",
+   "tts": "[laughing with teary eyes, teenager] Más te vale cogerlo.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch3mumcall": {
+   "role": "madre",
+   "es": "¿Vendrás a cenar esta noche? He hecho croquetas. Solo… me apetecía oírte.",
+   "tts": "[on a mobile phone, tired but warm, older] ¿Vendrás a cenar esta noche? He hecho croquetas. [hesitant, vulnerable] Solo… me apetecía oírte.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch3letter": {
+   "role": "alba",
+   "es": "No arregles mi vida. Vive la tuya. Yo solo quería que volvieras a casa.",
+   "tts": "[adult woman reading her own letter, calm, emotional] No arregles mi vida. Vive la tuya. [voice breaking softly] Yo solo quería que volvieras a casa.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch3offer": {
+   "role": "yo_adulto",
+   "es": "No existe una vida perfecta. ¿Qué estás dispuesto a perder?",
+   "tts": "[old man, slow, grave, echoing in a huge hall] No existe una vida perfecta. [pause] ¿Qué estás dispuesto a perder?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "ch3reveal": {
+   "role": "yo_adulto",
+   "es": "La voz del teléfono no era solo ella. También era yo. Siempre fuiste tú.",
+   "tts": "[old man, whispering close, unsettling] La voz del teléfono no era solo ella. [pause] También era yo. [slow] Siempre fuiste tú.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "finlook": {
+   "role": "alba",
+   "es": "Mírame. Esta vez no me voy.",
+   "tts": "[soft, smiling, relieved, close] Mírame. [tender] Esta vez no me voy.",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
+  },
+  "finsecret": {
+   "role": "clara_adulta",
+   "es": "Treinta y seis años esperando esta puerta. Hola. Soy Clara. ¿Te acuerdas de mí?",
+   "tts": "[adult woman at a door, nervous, emotional, laughing softly] Treinta y seis años esperando esta puerta. [pause] Hola. Soy Clara. [voice breaking] ¿Te acuerdas de mí?",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.0,
+    "style": 0.0
+   }
   }
  }
 }
