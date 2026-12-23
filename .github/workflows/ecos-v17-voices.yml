@@ -1,0 +1,33 @@
+name: ECOS · Voces finales v17
+on:
+  push:
+    branches: [main]
+    paths: ['vo/timeline/scripts-v17.json']
+permissions:
+  contents: write
+concurrency:
+  group: ecos-voices-manual
+  cancel-in-progress: false
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate the six approved clips (maximum 800 characters)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ECOS_VOICE_MAP: ${{ vars.ECOS_VOICE_MAP }}
+        run: python3 scripts/generate_v17_voices.py --generate --scope all --max-chars 800
+      - name: Publish completed recordings only
+        if: always()
+        run: |
+          git add vo/timeline/manifest.json
+          if [ -d vo/timeline/es ]; then git add vo/timeline/es; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ECOS: grabaciones v17 autorizadas"
+          git pull --rebase origin main
+          git push origin HEAD:main

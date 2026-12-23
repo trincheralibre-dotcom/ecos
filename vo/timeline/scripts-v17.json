@@ -1,0 +1,12 @@
+{
+ "language":"es-ES",
+ "roles":{"alba":"Joven española, natural y afectuosa","madre":"Madre cálida y cercana","dani":"Joven español, vulnerable","yo_adulto":"Adulto con emoción contenida"},
+ "clips":{
+  "v17opening":{"role":"alba","es":"Mírame. La foto está cambiando otra vez. Si mañana ya no estoy, por favor, acuérdate de mí.","en":"Look at me. The photograph is changing again. If I’m not here tomorrow, please remember me.","settings":{"stability":0.55,"style":0.12}},
+  "v17phone":{"role":"alba","es":"Soy Alba. Todavía no he nacido. No abandones a Dani, pero no subas al tren. Prométele que volverás a llamarlo.","en":"I'm Alba. I haven't been born yet. Don't abandon Dani, but don't board the train. Promise you'll call him again.","settings":{"stability":0.55,"style":0.12}},
+  "v17newyear":{"role":"madre","es":"Ven, ponte aquí para la foto. Qué deprisa pasa todo, ¿verdad? Prométeme una cosa: cuando seas mayor, llámanos de vez en cuando.","en":"Come, stand here for the photo. Everything goes so fast, doesn't it? Promise me one thing: when you're older, call us sometimes.","settings":{"stability":0.55,"style":0.1}},
+  "v17dani":{"role":"dani","es":"No me importa que te quedes. Lo que me da miedo es que un día dejemos de ser amigos. ¿Me prometes que no desaparecerás?","en":"I don't mind if you stay. I'm scared that one day we’ll stop being friends. Promise you won't disappear?","settings":{"stability":0.55,"style":0.12}},
+  "v17traveller":{"role":"yo_adulto","es":"Mira el reloj. Es el tuyo. Soy lo que queda de una vida que intentó corregirlo todo. No cometas mi error.","en":"Look at the watch. It's yours. I'm what remains of a life that tried to fix everything. Don't make my mistake.","settings":{"stability":0.6,"style":0.1}},
+  "v17home":{"role":"alba","es":"¿Sabes qué? No necesitaba que tuvieras una vida perfecta. Solo quería que volvieras a casa.","en":"You know what? I didn't need you to have a perfect life. I just wanted you to come home.","settings":{"stability":0.55,"style":0.1}}
+ }
+}
