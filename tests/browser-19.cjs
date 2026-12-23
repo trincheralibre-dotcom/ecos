@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
+const root=process.cwd();
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.css':'text/css'};
+const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost'),f=decodeURIComponent(u.pathname.slice(1))||'index.html';if(f.includes('..'))return res.writeHead(400).end();const p=path.join(root,f);if(!fs.existsSync(p)||!fs.statSync(p).isFile())return res.writeHead(404).end();res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(res)});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true});try{
+ for(const view of [{width:360,height:740},{width:390,height:844},{width:768,height:1024},{width:1366,height:900}]){
+  const page=await browser.newPage({viewport:view,deviceScaleFactor:1,reducedMotion:'reduce'});let errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const click=async re=>page.getByRole('button',{name:re}).first().click({timeout:10000});
+  const skip=async()=>{if(await page.locator('#film').isVisible())await click(/Saltar escena/)}
+  const check=async label=>{const dim=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));if(dim.scroll>dim.w+2)throw Error(label+' overflows: '+JSON.stringify(dim));if(errors.length)throw Error(errors.join('\n'))}
+  const chapter=async y=>{const x=await page.locator('#year').textContent();if(x!==String(y))throw Error('Expected '+y+', got '+x);await check(String(y))};
+  await page.goto('http://127.0.0.1:'+server.address().port);await check('menu');await click(/♪ Sonido/);await click(/Vivir otra vida/);await skip();await click(/Salvar nuestra última foto/);await skip();await chapter(1989);
+  await click(/¡Suena el teléfono!/);await click(/Prometer que conservarás/);await click(/Salir al barrio/);await click(/Hablar con Clara/);await click(/Grabar una cinta/);await click(/Por la mañana/);await click(/Mediodía:/);await click(/Después:/);await click(/Ir a la mansión/);await click(/Activar el reloj/);for(let n=0;n<4;n++)await click(/^\+5$/);await click(/Viajar a 1975/);await chapter(1975);await click(/Escuchar y volver a 1989/);
+  await click(/Ir a la decisión de Clara/);await click(/Decisión final de 1989/);await click(/Darle la cinta y unir/);await skip();await skip();await chapter(1989);await click(/Usar las campanadas/);await skip();await chapter(1992);await click(/Hacerte una foto/);await chapter(1995);
+  await click(/Escuchar a Dani/);await click(/Ir a la discoteca/);await click(/Elegir con quién hablar/);await click(/Acercarte a esa persona/);await skip();await click(/Ir a la despedida de Dani/);await click(/Elegir si te marchas/);await click(/Despedirte sin perder/);await skip();await skip();await chapter(2000);await click(/Guardar los recuerdos/);await chapter(2005);
+  await click(/Revisar la oferta/);await click(/Casa de mamá/);await click(/Llamar a mamá/);await click(/Volver a tu casa/);await click(/Tomar una decisión/);await click(/Negociar otro horario/);await skip();await skip();await chapter(2090);
+  await click(/Mirar su reloj/);await skip();await click(/Entrar en el archivo/);await click(/Leer la carta de Alba/);await click(/Cerrar/);await click(/Volver a la grieta/);await click(/Sincronizar recuerdos/);await click(/La pulsera/);await click(/Los dos billetes/);await click(/La llamada/);await click(/Elegir mi destino/);await click(/Unir las dos líneas temporales/);await skip();await chapter(2025);await click(/Ver mi último recuerdo/);await skip();await chapter(2065);
+  const title=await page.locator('#dialogue h1').textContent();if(title!=='El origen de ECOS')throw Error('Unexpected ending: '+title);
+  await page.reload();await click(/Continuar mi vida/);await chapter(2065);await click(/Rebobinar/);await click(/Volver a 1995/);await chapter(1995);await click(/EN/);await check('English');if(!(await page.locator('#goal').textContent()).includes('Chapter'))throw Error('Language failed');
+  console.log('PASS',view.width+'x'+view.height,'full route, puzzles, secret ending, resume, rewind, English, no overflow');await page.close();
+ }
+}finally{await browser.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1});

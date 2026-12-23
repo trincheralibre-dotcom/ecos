@@ -1,0 +1,23 @@
+name: ECOS · Control de calidad
+on:
+  push:
+    paths:
+      - index.html
+      - tests/**
+      - .github/workflows/ecos-quality.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/test-19.cjs && node tests/film-test-19.cjs
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-19.cjs
