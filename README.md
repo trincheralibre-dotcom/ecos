@@ -1,3 +1,16 @@
+# ECOS · La niña que nadie recuerda
+
+**Historia principal (index.html, diciembre 2026):** una sola historia cinematográfica de ~12 minutos.
+2025 (la mansión, Nochebuena) → linterna para encontrar el reloj → rascar la foto de Clara → girar el reloj hasta 1989 →
+mamá y la llamada desde 2025 → Clara y la pulsera → 1975 con la abuela (buscar la cinta) → decisión a las 11:58 → 3 finales.
+Voces reales de ElevenLabs (`vo/timeline/es`), música suave (`mus/q`), anuncios solo con los SDK reales de CrazyGames/Poki en pausas naturales.
+
+Otras historias (menú «Más historias», `mas.html`):
+- `mansion.html` — La casa en cuatro épocas (escape room 1890/1955/2025/2090, minijuegos, modos extra).
+- `vida.html` — La vida que pudiste vivir (aventura de decisiones de ChatGPT, v11).
+
+---
+
 # ECOS · Cambia el pasado. Descubre las consecuencias.
 
 Aventura cinematográfica de viajes en el tiempo para navegador (móvil y ordenador), en español e inglés.
