@@ -20,3 +20,15 @@ Pantalla completa, sin listas: se toca la escena. Arrastrar en horizontal = mira
 | 12 | 2025 | El álbum, antes y después | Foto de la familia restaurada o vacía | Continúa el juego de ChatGPT en 1989 · Nochevieja |
 
 Sonido: música por Web Audio (el volumen funciona también en iPhone), voces reales de ElevenLabs; sin voz robótica.
+
+
+# Capítulo 2 «Lo que dura una canción» (mismo archivo `chapter1.js`)
+| Época | Puzle (gesto) | Flags del juego |
+|---|---|---|
+| 31-12-1989 | **Las 12 uvas**: tocar al ritmo de cada campanada → foto de familia o cargar el reloj | `newyear` |
+| 1992 · Expo | **Frío/caliente**: el reloj pita más rápido cerca de la señal (la esfera) → foto con Dani o grabar la señal | `expoChoice` |
+| 1995 · videoclub | Momentos limitados (`teenTurns`): hablar con Dani, la tele con Alba (confiar/dudar), **grabar un mensaje manteniendo REC** | `daniTrust`, `phoneChoice`, `message` |
+| 1995 · Valencia | **Mesa de DJ con crossfader real** entre techno y eurodance; **luz estroboscópica**: tocar a la persona cuando la luz pasa por ella | `clubMix`, `partner` |
+| 1995 · 20:52 | Irte, quedarte o «escribir tu teléfono en su billete» (solo si cumpliste lo necesario) | `resolveTeen(...)` → el juego sigue en el año 2000 |
+
+Pista entre épocas añadida al capítulo 1: el número de Clara está a medias en la pared de 1989 (4 · 1 ·) y la otra mitad grabada dentro del reloj en 2025 (· 5 · 2).

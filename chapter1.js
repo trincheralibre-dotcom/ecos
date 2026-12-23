@@ -13,7 +13,7 @@ const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 
 /* ---------- styles ---------- */
 const css=`
-#c1{position:fixed;inset:0;z-index:9000;background:#000;color:#f6efe3;font-family:Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#c1{position:fixed;inset:0;z-index:9000;background:#000;color:#f6efe3;font-family:Georgia,'Times New Roman',serif;overflow:hidden;overflow:clip;touch-action:none;user-select:none;-webkit-user-select:none}
 #c1 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #c1 img{-webkit-user-drag:none;pointer-events:none;max-width:none}
 #c1 button{font:inherit;color:inherit;cursor:pointer}
@@ -36,9 +36,10 @@ const css=`
 #c1year{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.05em;font-size:46px;line-height:1;text-shadow:0 2px 18px #000;opacity:0;transition:opacity .8s}
 #c1year small{display:block;font-size:12px;letter-spacing:.22em;font-weight:700;color:#e8c07d;margin-top:6px}
 #c1year.on{opacity:1}
+#c1mom{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:800;letter-spacing:.12em;margin-top:8px;color:#fff;background:#0009;border:1px solid #e8c07d55;border-radius:20px;padding:5px 10px;display:inline-block}
 #c1icons{display:flex;gap:8px;pointer-events:auto}
 .c1ic{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff30;background:#0008;font-family:system-ui;font-size:16px;display:grid;place-items:center}
-#c1inv{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 70px);z-index:21;display:flex;flex-direction:column;gap:8px}
+#c1inv{pointer-events:auto;position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 70px);z-index:21;display:flex;flex-direction:column;gap:8px}
 #c1inv span{width:46px;height:46px;border-radius:12px;background:#000a;border:1px solid #e8c07d66;display:grid;place-items:center;font-size:22px;animation:c1up .5s both;touch-action:none}
 #c1inv span.drag{border-color:#e8c07d;box-shadow:0 0 18px #e8c07d88;animation:c1pulse 1.2s infinite}
 @keyframes c1pulse{50%{transform:scale(1.12)}}
@@ -57,7 +58,7 @@ const css=`
 #c1flash{position:absolute;inset:0;z-index:60;background:#fff4d6;opacity:0;pointer-events:none}
 #c1flash.go{animation:c1fl 1.3s ease-out}@keyframes c1fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 #c1shake.go{animation:c1sh .5s}@keyframes c1sh{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
-#c1toast{position:absolute;left:50%;top:38%;z-index:50;transform:translate(-50%,-50%);font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:.14em;font-size:13px;color:#e8c07d;background:#000c;padding:12px 18px;border-radius:30px;border:1px solid #e8c07d55;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:nowrap}
+#c1toast{position:absolute;left:50%;top:38%;z-index:50;transform:translate(-50%,-50%);font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:.14em;font-size:13px;color:#e8c07d;background:#000c;padding:12px 18px;border-radius:30px;border:1px solid #e8c07d55;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:normal;max-width:86vw}
 #c1toast.on{opacity:1}
 .c1ov{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#1a140fcc,#000e 75%);animation:c1up .4s both;padding:20px}
 .c1ov h3{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.22em;color:#e8c07d;margin:0 0 16px;font-weight:800;text-align:center}
@@ -79,12 +80,12 @@ const css=`
 let root,$=id=>document.getElementById(id);
 function build(){
  if(root)return;const st=document.createElement('style');st.textContent=css;document.head.append(st);
- root=document.createElement('div');root.id='c1';root.innerHTML=`<div id="c1shake" style="position:absolute;inset:0"><div class="c1bg" id="c1A"><img alt=""></div><div class="c1bg" id="c1B"><img alt=""></div><canvas id="c1fx"></canvas><div id="c1tint"></div><canvas id="c1dark"></canvas><div id="c1hot"></div><div id="c1fade"></div></div>
+ root=document.createElement('div');root.id='c1';root.innerHTML=`<div id="c1shake" style="position:absolute;inset:0;overflow:hidden;overflow:clip"><div class="c1bg" id="c1A"><img alt=""></div><div class="c1bg" id="c1B"><img alt=""></div><canvas id="c1fx"></canvas><div id="c1tint"></div><canvas id="c1dark"></canvas><div id="c1hot"></div><div id="c1fade"></div></div>
  <div id="c1top"><div id="c1year"><span id="c1yN"></span><small id="c1yS"></small></div><div id="c1icons"><button class="c1ic" id="c1snd" aria-label="Sonido">🔊</button></div></div>
  <div id="c1inv"></div><div id="c1panel"><div id="c1who"></div><div id="c1txt"></div><div id="c1hint"></div><div id="c1ch"></div></div><div id="c1toast"></div><div id="c1flash"></div>`;
  document.body.append(root);sizeCanv();addEventListener('resize',()=>{root.querySelectorAll('.c1bg img').forEach(layout);sizeCanv()});
  $('c1snd').onclick=e=>{e.stopPropagation();try{sound=!sound;localStorage.setItem('ecos-v12-sound',sound?'on':'off')}catch(x){}upSnd()};upSnd();
- root.addEventListener('dragstart',e=>e.preventDefault());
+ root.addEventListener('dragstart',e=>e.preventDefault());$('c1inv').addEventListener('pointerup',invInfo);
 }
 function upSnd(){$('c1snd').textContent=SND()?'🔊':'🔇';if(mGain)mGain.gain.value=SND()?MV:0;if(vEl)vEl.muted=!SND()}
 function sizeCanv(){['c1fx','c1dark'].forEach(id=>{const c=$(id);if(!c)return;c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px'})}
@@ -115,14 +116,16 @@ function showLine(who,text){$('c1who').textContent=who||'';const t=$('c1txt'),k=
 const say=(es,en,who='')=>showLine(who,TT(es,en));
 function hint(es,en){const h=$('c1hint');if(!es){h.classList.remove('on');return}h.textContent=TT(es,en);h.classList.add('on')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function next(){hint('Toca para continuar','Tap to continue');return new Promise(res=>{const t0=Date.now();const f=e=>{if(e.target.closest('#c1icons,#c1ch'))return;if(Date.now()-t0<350)return;root.removeEventListener('pointerup',f);hint('');ripple(e);res()};root.addEventListener('pointerup',f)})}
-function choose(opts){hint('');return new Promise(res=>{const box=$('c1ch');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='c1c';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.click();box.innerHTML='';res(k)};box.append(b)})})}
-function ripple(e){const d=document.createElement('div');d.className='c1tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';root.append(d);setTimeout(()=>d.remove(),600)}
+function next(){hint('Toca para continuar','Tap to continue');return new Promise(res=>{let armed=false;const d=()=>{armed=true};const f=e=>{if(!armed)return;if(e.target.closest('#c1icons,#c1ch,#c1inv'))return;root.removeEventListener('pointerup',f);root.removeEventListener('pointerdown',d);hint('');ripple(e);res()};root.addEventListener('pointerdown',d);root.addEventListener('pointerup',f)})}
+function choose(opts,keep){if(!keep)hint('');return new Promise(res=>{const box=$('c1ch');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='c1c';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.click();box.innerHTML='';res(k);if(cancelSpots)cancelSpots()};if(sub==='✕'){b.disabled=true;b.style.opacity=.45}box.append(b)})})}
+function ripple(e){if(e.clientX<0||e.clientX>innerWidth)return;const d=document.createElement('div');d.className='c1tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';root.append(d);setTimeout(()=>d.remove(),600)}
 function toast(t,ms=2400){const el=$('c1toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms)}
 function year(y,es,en){$('c1yN').textContent=y;$('c1yS').textContent=es?TT(es,en):'';$('c1year').classList.add('on')}
-const ICON={watch:'⌚',bracelet:'🧶',tape:'📼',note:'📝',vinyl:'💿',photo:'📷'};
+const ICON={watch:'⌚',bracelet:'🧶',tape:'📼',note:'📝',vinyl:'💿',photo:'📷',ticket:'🎫'};
 function give(id,es,en){if(!P.inv.includes(id))P.inv.push(id);saveP();drawInv();SFX.find();toast('+ '+TT(es,en))}
 function drawInv(){const b=$('c1inv');b.innerHTML='';P.inv.forEach(id=>{const s=document.createElement('span');s.dataset.id=id;s.textContent=ICON[id]||'•';b.append(s)})}
+const INFO={watch:['El reloj del abuelo. Dentro de la tapa: «· 5 · 2 — C.»','Grandfather’s watch. Inside the lid: “· 5 · 2 — C.”'],bracelet:['La pulsera de Clara, con nudo doble.','Clara’s bracelet, double-knotted.'],tape:['La cinta: «Hola, futuro. Soy Clara…»','The tape: “Hello, future. I’m Clara…”'],vinyl:['Vinilo de 1975. «Algún día sonará otra vez.»','1975 record. “One day it’ll play again.”'],photo:['Mamá, con veinte años, riéndose a cámara.','Mum, aged twenty, laughing at the camera.'],ticket:['Dos billetes de tren: Valencia 21:00.','Two train tickets: Valencia 9 PM.']};
+function invInfo(e){const sp=e.target.closest('#c1inv span');if(!sp||sp.classList.contains('drag'))return;const i=INFO[sp.dataset.id];if(i){SFX.click();toast(TT(i[0],i[1]),4500)}}
 function flash(){const f=$('c1flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');SFX.whoosh()}
 function shake(){const s=$('c1shake');s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
 function fadeBlack(on){$('c1fade').style.opacity=on?1:0}
@@ -142,18 +145,20 @@ function initLook(){root.addEventListener('pointerdown',e=>{if(!look||e.target.c
  root.addEventListener('pointermove',e=>{if(lx===null||!cur)return;const dx=e.clientX-lx;lx=e.clientX;lmoved+=Math.abs(dx);if(cur._w>innerWidth){cur._fx=Math.min(1,Math.max(0,cur._fx-dx/cur._w));layout(cur)}});
  addEventListener('pointerup',()=>{lx=null})}
 // hotspots in image coordinates, with progressive help
-function spots(list,{help,helpEn,t1=40000,t2=90000,first}={}){return new Promise(res=>{const hot=$('c1hot');hot.innerHTML='';let tm1,tm2,glints=[];const ok=list.find(s=>s.ok);
+let cancelSpots=null;
+function spots(list,{help,helpEn,t1=40000,t2=90000,first}={}){return new Promise(res=>{cancelSpots=()=>{done();res(null)};const hot=$('c1hot');hot.innerHTML='';let tm1,tm2,glints=[];const ok=list.find(s=>s.ok);
  const place=()=>{glints.forEach(([g,s])=>{const [x,y]=scr(s.x,s.y);g.style.left=x+'px';g.style.top=y+'px'});requestAnimationFrame(()=>{if(hot.isConnected&&glints.length)place()})};
  const addGlint=(s,cls)=>{const g=document.createElement('div');g.className=cls;hot.append(g);glints.push([g,s]);place()};
  list.filter(s=>s.sprite).forEach(s=>{const n=document.createElement('div');n.className='c1note';n.innerHTML=s.sprite;hot.append(n);glints.push([n,s])});place();
  if(first)list.filter(s=>s.glint).forEach(s=>addGlint(s,'c1glint'));
  tm1=setTimeout(()=>{if(ok&&!ok.glint)addGlint(ok,'c1glint')},t1);
  tm2=setTimeout(()=>{if(ok)addGlint(ok,'c1ring');if(help)hint(help,helpEn)},t2);
- const up=e=>{if(e.target.closest('#c1icons,#c1ch,.c1ov,#c1inv'))return;if(lmoved>12){lmoved=0;return}ripple(e);
+ let armed=false;const arm=()=>{armed=true};root.addEventListener('pointerdown',arm);
+ const up=e=>{if(!armed)return;armed=false;if(e.target.closest('#c1icons,#c1ch,.c1ov,#c1inv'))return;if(lmoved>12){lmoved=0;return}ripple(e);
   let best=null,bd=1e9;for(const s of list){const [x,y]=scr(s.x,s.y);const d=Math.hypot(e.clientX-x,e.clientY-y);if(d<(s.r||75)&&d<bd){best=s;bd=d}}
   if(!best){SFX.wrong();return}
   if(best.ok){done();SFX.find();res(best)}else{SFX.click();if(best.say)say(...best.say);if(best.fn)best.fn()}};
- const done=()=>{clearTimeout(tm1);clearTimeout(tm2);root.removeEventListener('pointerup',up);glints=[];hot.innerHTML='';lookOn(false)};
+ const done=()=>{cancelSpots=null;clearTimeout(tm1);clearTimeout(tm2);root.removeEventListener('pointerup',up);root.removeEventListener('pointerdown',arm);glints=[];hot.innerHTML='';lookOn(false)};
  lookOn(true);root.addEventListener('pointerup',up)})}
 
 /* ---------- particles ---------- */
@@ -206,7 +211,7 @@ function rotary(code){return new Promise(res=>{const R=130;const STOP=.55;const 
   // spring back with clicks
   const steps=Math.max(4,Math.round(r0*57.3/12));for(let i=steps;i>=0;i--){disc.setAttribute('transform',`rotate(${r0*57.3*i/steps})`);if(ok&&i%2===0)SFX.click();await wait(22)}
   if(!ok)return;typed+=d;num.textContent=(typed+'····').slice(0,4).split('').join(' ');
-  if(typed.length===4){if(typed===code){SFX.find();setTimeout(()=>{o.remove();res()},500)}else{SFX.wrong();toast(TT('No da señal… prueba otra vez','No tone… try again'));typed='';setTimeout(()=>num.textContent='· · · ·',700)}}})})}
+  if(typed.length===4){if(typed===code){SFX.find();clearTimeout(ht);setTimeout(()=>{o.remove();res()},500)}else{SFX.wrong();fails++;toast(fails>=2?TT('Pista: la nota dice 4 · 1 · y la tapa del reloj · 5 · 2','Hint: the note says 4 · 1 · and the watch lid · 5 · 2'):TT('No da señal… prueba otra vez','No tone… try again'),4000);typed='';setTimeout(()=>num.textContent='· · · ·',700)}}});let fails=0;const ht=setTimeout(()=>{const sb=o.querySelector('.sub');if(sb)sb.innerHTML+=TT('<br><b style="color:#e8c07d">Junta lo que dice la nota de la pared con lo que viste grabado en el reloj.</b>','<br><b style="color:#e8c07d">Combine the wall note with what you saw engraved in the watch.</b>')},45000)})}
 // 6. Record the tape: hold REC while Clara speaks
 function record(){return new Promise(res=>{const o=ov(`<h3>${TT('GRABA A CLARA','RECORD CLARA')}</h3><div style="width:min(86vw,380px);border-radius:18px;background:linear-gradient(#2b2b2b,#141414);padding:18px;box-shadow:0 20px 50px #000">
  <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:16px">${[0,1].map(()=>`<div class="r" style="width:60px;height:60px;border-radius:50%;background:radial-gradient(#ddd 0 9px,#3a2a1a 10px 26px,#111 27px)"></div>`).join('')}</div><div style="width:120px;height:56px;background:#0b0b0b;border-radius:6px;position:relative;overflow:hidden"><i id="c1vu" style="position:absolute;left:0;bottom:0;height:100%;width:0;background:linear-gradient(90deg,#3fbf5f,#e8c07d 70%,#d8443a)"></i></div></div>
@@ -270,7 +275,8 @@ async function act0(){ // 2025
  SFX.thunder();shake();await say('Un trueno. Se va la luz.','Thunder. The power goes out.');await wait(600);
  hint('Mueve el dedo por la pantalla para alumbrar con la linterna del móvil','Move your finger to shine your phone’s flashlight');
  await flashlight(1180,480);hint('');give('watch','El reloj del abuelo','Grandfather’s watch');
- await say('El reloj de bolsillo del abuelo. Late como un corazón. Las agujas empiezan a girar hacia atrás.','Grandfather’s pocket watch. It beats like a heart. The hands begin to turn backwards.');await next();
+ await say('El reloj de bolsillo del abuelo. Dentro de la tapa, alguien grabó con una aguja: <i>«· 5 · 2 — C.»</i> Late como un corazón.','Grandfather’s pocket watch. Inside the lid, someone scratched with a needle: <i>“· 5 · 2 — C.”</i> It beats like a heart.');await next();
+ await say('Las agujas empiezan a girar hacia atrás. <i>(Puedes tocar tus objetos, arriba a la derecha, para volver a mirarlos.)</i>','The hands begin to turn backwards. <i>(Tap your items, top right, to look at them again.)</i>');await next();
  P.act=1;saveP()}
 async function act1(){ // 1989 kitchen
  await travel(2025,1989);rainOn=0;dust=1;music('mus/q/1985.mp3');try{check('child')}catch(e){}
@@ -290,8 +296,8 @@ async function act1(){ // 1989 kitchen
  await voice('ch1call','ALBA · '+TT('AL TELÉFONO','ON THE PHONE'),'¿Me oyes? Soy Alba. Aquí todavía no he nacido. Llama a Clara. Su número está apuntado al lado del teléfono. Corre, que se va a las doce.','Can you hear me? It’s Alba. Here I haven’t been born yet. Call Clara. Her number is written next to the phone. Hurry, she leaves at twelve.');
  await say('Se corta. Al lado del teléfono, la pared está llena de números escritos a lápiz.','The line goes dead. Next to the phone, the wall is covered in pencilled numbers.');
  hint('Busca el número de Clara junto al teléfono','Find Clara’s number by the phone');
- await spots([{x:335,y:395,r:70,ok:true,sprite:'Clara ♥ ····<br>Tito P. 2318'},{x:150,y:110,r:80,say:['Un cuadro de la playa. Ese verano fuisteis a Peñíscola.','A beach painting. That summer you went to Peñíscola.']},],{help:'El número está apuntado justo debajo del teléfono',helpEn:'The number is written just below the phone'});
- await say('Con tu letra de niño: <i>«CLARA ♥ 4 5 1 2»</i>.','In your childhood handwriting: <i>“CLARA ♥ 4 5 1 2”</i>.');await wait(900);
+ await spots([{x:335,y:395,r:70,ok:true,sprite:'Clara ♥ 4 · 1 ·<br><s>Tito P. 2318</s>'},{x:150,y:110,r:80,say:['Un cuadro de la playa. Ese verano fuisteis a Peñíscola.','A beach painting. That summer you went to Peñíscola.']},],{help:'El número está apuntado justo debajo del teléfono',helpEn:'The number is written just below the phone'});
+ await say('Con tu letra de niño: <i>«CLARA ♥ 4 · 1 ·»</i>. La humedad ha borrado dos números. ¿Dónde has visto antes esos huecos?','In your childhood handwriting: <i>“CLARA ♥ 4 · 1 ·”</i>. Damp has erased two digits. Where have you seen those gaps before?');await next();
  await rotary('4512');
  await voice('ch1clara','CLARA','¿Diga? ¡Ah, eres tú! Baja al barrio, corre, que tengo una cosa para ti y me voy enseguida.','Hello? Oh, it’s you! Come down to the street, quick, I’ve got something for you and I’m leaving soon.');
  await next();P.act=2;saveP()}
@@ -339,21 +345,147 @@ async function act4(){ // the bus
  else{saved=false;stable=true;txt=TT('Te quedas quieto. El motor arranca y Clara se va con el reloj de su abuelo. La pulsera queda en tu muñeca.','You freeze. The engine starts and Clara leaves with her grandfather’s watch. The bracelet stays on your wrist.')}
  SFX.heart();await say(txt,txt);await next();
  await album({alba:!(saved&&stable),clara:!saved,text:saved&&stable?TT('Las dos fotos recuperan el color. Alba sonríe otra vez desde el álbum. Pero la historia de tu vida no ha terminado…','Both photos regain their colour. Alba smiles again from the album. But your life’s story isn’t over…'):saved?TT('Clara vuelve a la foto, pero la de Alba sigue borrosa. Todavía puedes cambiar lo que viene.','Clara returns to the photo, but Alba’s is still blurred. You can still change what comes next.'):TT('La foto de Clara se queda en blanco. Solo tú la recuerdas. Lo que hagas a partir de ahora decidirá si Alba existe.','Clara’s photo turns white. Only you remember her. What you do from now on will decide whether Alba exists.')},TT('CAPÍTULO 1 · COMPLETADO','CHAPTER 1 · COMPLETE'));
- P.result={saved,stable};P.act=5;saveP();return{saved,stable}}
+ P.result={saved,stable};P.f.clara=saved;P.f.stable=stable;P.act=5;saveP();return{saved,stable}}
 
-/* ===== handoff to the main game ===== */
-function handoff(res){
+
+/* ===== CHAPTER 2 puzzles ===== */
+function bell(when=0){tone(392,2.2,'sine',.14,when);tone(784,1.4,'sine',.05,when);tone(196,2.6,'triangle',.06,when)}
+function uvas(){return new Promise(res=>{const o=ov(`<h3>${TT('LAS DOCE UVAS','THE TWELVE GRAPES')}</h3><div id="c1gr" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;width:min(80vw,330px)">${Array.from({length:12},()=>'<div style="aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8f7b0,#8bbf3a 60%,#4d7a17);box-shadow:0 4px 10px #0008;transition:transform .2s,opacity .3s"></div>').join('')}</div><div id="c1bl" style="margin-top:26px;width:120px;height:120px;border-radius:50%;border:3px solid #e8c07d;display:grid;place-items:center;font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:40px">·</div><div class="sub">${TT('Toca la pantalla justo cuando suene cada campanada para comerte la uva','Tap the screen exactly as each chime rings to eat a grape')}</div>`);
+ const gr=[...o.querySelectorAll('#c1gr div')],bl=o.querySelector('#c1bl');let i=-1,hitT=0,score=0,lastTap=0;const times=[];
+ const tap=e=>{e.stopPropagation();const now=performance.now();if(now-lastTap<250)return;lastTap=now;const t=times[i];if(t&&Math.abs(now-t)<480&&!gr[i]._eaten){gr[i]._eaten=1;gr[i].style.transform='scale(.2)';gr[i].style.opacity=.15;score++;SFX.click()}else SFX.wrong()};
+ o.addEventListener('pointerdown',tap);
+ const chime=()=>{i++;if(i>=12){setTimeout(()=>{o.removeEventListener('pointerdown',tap);o.remove();res(score)},900);return}times[i]=performance.now();bell();bl.textContent=i+1;bl.animate([{transform:'scale(1.25)',background:'#e8c07d55'},{transform:'scale(1)',background:'transparent'}],{duration:500});if(navigator.vibrate)navigator.vibrate(30);setTimeout(chime,1350)};
+ setTimeout(chime,1600)})}
+// audio "hot / cold" search: the watch beeps faster when your finger is close
+function hotcold(px,py){return new Promise(res=>{const hot=$('c1hot');let down=false,mx=0,my=0,beepT=0,held=0,raf,t0=Date.now(),rg=null;
+ const loop=()=>{const [sx,sy]=scr(px,py);const d=down?Math.hypot(mx-sx,my-sy):9999;const now=performance.now();const iv=down?Math.max(70,Math.min(900,d*2.4)):1e9;if(now-beepT>iv){beepT=now;tone(down&&d<90?1760:1046,.05,'square',.05)}
+  if(down&&d<70){held+=16;if(held>700){off();SFX.find();res();return}}else held=0;
+  if(!rg&&Date.now()-t0>45000){rg=document.createElement('div');rg.className='c1ring';hot.append(rg);hint('La señal viene de la gran esfera plateada','The signal comes from the big silver sphere')}if(rg){rg.style.left=sx+'px';rg.style.top=sy+'px'}raf=requestAnimationFrame(loop)};
+ const dn=e=>{if(e.target.closest('#c1icons,#c1inv'))return;down=true;mx=e.clientX;my=e.clientY},mv=e=>{mx=e.clientX;my=e.clientY},up=()=>{down=false};
+ const off=()=>{cancelAnimationFrame(raf);root.removeEventListener('pointerdown',dn);root.removeEventListener('pointermove',mv);root.removeEventListener('pointerup',up);hot.innerHTML=''};
+ root.addEventListener('pointerdown',dn);root.addEventListener('pointermove',mv);root.addEventListener('pointerup',up);raf=requestAnimationFrame(loop)})}
+// DJ crossfader between two real tracks
+function dj(){return new Promise(res=>{music('');const mk=src=>{const a=new Audio(src);a.loop=true;let g=null;try{if(AC){const n=AC.createMediaElementSource(a);g=AC.createGain();g.gain.value=0;n.connect(g).connect(mGain)}}catch(e){}a.play().catch(()=>{});return{a,g}};const A=mk('mus/techno90-v21.mp3'),B=mk('mus/disco90-v21.mp3');
+ const o=ov(`<h3>${TT('LA CABINA DEL DJ · VALENCIA 1995','THE DJ BOOTH · VALENCIA 1995')}</h3><div style="display:flex;gap:26px;margin-bottom:22px">${['TECHNO · 144','EURODANCE · 138'].map((t,i)=>`<div style="text-align:center"><div class="c1deck" style="width:min(32vw,130px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#1c1c1c 3px 5px);border:3px solid #333;position:relative"><i style="position:absolute;inset:38%;border-radius:50%;background:${i?'#e8c07d':'#d8443a'}"></i><i style="position:absolute;left:50%;top:6%;width:3px;height:30%;background:#fff8;margin-left:-1px"></i></div><div style="font-family:Inter,system-ui;font-size:11px;font-weight:800;letter-spacing:.14em;margin-top:8px">${t}</div></div>`).join('')}</div><input type="range" min="0" max="100" value="0" style="width:min(80vw,340px);accent-color:#e8c07d;height:40px"><div style="display:flex;justify-content:space-between;width:min(80vw,340px);font-family:Inter,system-ui;font-size:11px;font-weight:800;letter-spacing:.14em;color:#e8c07d"><span>TECHNO</span><span>DANCE</span></div><div class="sub">${TT('Mueve el crossfader y mezcla las dos canciones. Cuando la pista esté a tope, toca «Listo».','Move the crossfader and mix both songs. When the floor is on fire, tap “Done”.')}</div><button class="c1btn" disabled style="opacity:.4">${TT('Listo','Done')}</button>`);
+ const inp=o.querySelector('input'),decks=o.querySelectorAll('.c1deck'),btn=o.querySelector('button');inp.addEventListener('pointerdown',e=>e.stopPropagation());let rot=0,moved=0,last=0,raf;
+ const loop=()=>{const v=inp.value/100;if(A.g)A.g.gain.value=Math.cos(v*Math.PI/2)*.9;else A.a.volume=.2*(1-v);if(B.g)B.g.gain.value=Math.sin(v*Math.PI/2)*.9;else B.a.volume=.2*v;rot+=4;decks[0].style.transform=`rotate(${rot*(1-v*.6)}deg)`;decks[1].style.transform=`rotate(${rot*(.4+v*.6)}deg)`;moved+=Math.abs(inp.value-last);last=+inp.value;if(moved>160&&btn.disabled){btn.disabled=false;btn.style.opacity=1}raf=requestAnimationFrame(loop)};loop();
+ btn.onclick=e=>{e.stopPropagation();cancelAnimationFrame(raf);const mix=inp.value<50?'techno':'dance';o.remove();res({mix,stop:()=>{[A,B].forEach(x=>{if(x.g&&AC)x.g.gain.setTargetAtTime(0,AC.currentTime,.6);setTimeout(()=>x.a.pause(),2000)})}})}})}
+// strobe: tap the person when the light passes over her
+function strobe(px,py){return new Promise(res=>{const c=$('c1dark'),x=c.getContext('2d'),dp=devicePixelRatio;let t0=performance.now(),raf,lit=false,tries=0;
+ const loop=t=>{const W=c.width,H=c.height;x.clearRect(0,0,W,H);x.fillStyle='rgba(0,0,10,.55)';x.fillRect(0,0,W,H);const bx=(.5+.5*Math.sin((t-t0)/900))*W;x.globalCompositeOperation='destination-out';const g=x.createRadialGradient(bx,H*.62,10,bx,H*.62,150*dp);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(bx,H*.62,150*dp,0,7);x.fill();x.globalCompositeOperation='source-over';
+  const [sx]=scr(px,py);lit=Math.abs(bx/dp-sx)<70;raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ const up=e=>{if(e.target.closest('#c1icons,#c1inv'))return;ripple(e);const [sx,sy]=scr(px,py);const near=Math.hypot(e.clientX-sx,e.clientY-sy)<110;if(near&&lit){off();SFX.find();res(true)}else if(near){tries++;SFX.wrong();toast(TT('Está a oscuras: no te ha visto. Espera a que la luz pase por ella.','It’s dark: she didn’t see you. Wait for the light to hit her.'))}else SFX.click()};
+ const off=()=>{cancelAnimationFrame(raf);x.clearRect(0,0,c.width,c.height);root.removeEventListener('pointerup',up)};root.addEventListener('pointerup',up)})}
+
+/* ===== CHAPTER 2 story ===== */
+function momentos(){const f=P.f;return (f.stable===false?2:3)+(f.newyear==='clock'?1:0)+(f.disco70Choice==='vinyl'?1:0)}
+function showMom(){let el=$('c1mom');if(!el){el=document.createElement('div');el.id='c1mom';$('c1year').append(el)}const left=P.f.turns;el.textContent=TT('MOMENTOS ','MOMENTS ')+'●'.repeat(Math.max(0,left))+'○'.repeat(Math.max(0,P.f.turnsMax-left))}
+function hideMom(){const el=$('c1mom');if(el)el.remove()}
+const canKeep=()=>!!(P.f.daniTrust&&P.f.partner&&(P.f.message||P.f.phoneChoice==='trust'));
+async function act5(){ // NYE 1989
+ flash();music('mus/q/1985.mp3');dust=0;await scene('img/timeline/newyear1989.webp',.46,.45);year(1989,'31 DIC · 23:59','31 DEC · 11:59 PM');
+ await say(P.f.clara?'Nochevieja. Clara te ha mandado una postal desde el pueblo de su abuela: «¿Ves? Sigo aquí».':'Nochevieja. Nadie en la mesa recuerda a Clara. Solo tú sigues llevando su pulsera.',P.f.clara?'New Year’s Eve. Clara sent you a postcard from her grandma’s village: “See? I’m still here.”':'New Year’s Eve. No one at the table remembers Clara. Only you still wear her bracelet.');await next();
+ await voice('v17newyear','MAMÁ','Ven, ponte aquí para la foto. Qué deprisa pasa todo, ¿verdad? Prométeme una cosa: cuando seas mayor, llámanos de vez en cuando.','Come, stand here for the photo. Time flies, doesn’t it? Promise me one thing: when you grow up, call us now and then.');
+ await voice('ch2uvas','MAMÁ','¡Que empiezan, que empiezan! ¡Las uvas! Una por campanada, ¿eh? Y el que se ría, pierde.','They’re starting! The grapes! One per chime, okay? And whoever laughs, loses.');
+ const n=await uvas();
+ await say(n>=10?TT(`¡${n} de 12! Mamá aplaude. En la tele, el reloj de la Puerta del Sol marca 1990… y durante un segundo, la pantalla enseña tu salón de 2025.`,`${n} of 12! Mum claps. On TV, the clock strikes 1990… and for one second the screen shows your 2025 living room.`):TT(`Solo ${n} de 12… te ríes con la boca llena y todos se ríen contigo. En la tele, durante un segundo, aparece tu salón de 2025.`,`Only ${n} of 12… you laugh with your mouth full and everyone laughs with you. For one second the TV shows your 2025 living room.`),'');await next();
+ await say('El reloj del abuelo vibra. Puedes usar las campanadas para cargarlo… o hacer la foto de familia que te pide mamá.','Grandfather’s watch hums. You can use the chimes to charge it… or take the family photo Mum asked for.');
+ const c=await choose([['family',TT('Hacer la foto de familia','Take the family photo'),TT('PROMETER QUE LLAMARÁS','PROMISE TO CALL')],['clock',TT('Acercar el reloj a la tele','Hold the watch to the TV'),TT('+1 MOMENTO EN 1995','+1 MOMENT IN 1995')]]);
+ P.f.newyear=c;P.f.grapes=n;saveP();
+ if(c==='family'){SFX.shutter();flash();await say('Flash. Todos sonríen. Es la última foto en la que salís todos juntos… y ahora existe.','Flash. Everyone smiles. It’s the last photo of all of you together… and now it exists.')}else{await say('El reloj absorbe las doce campanadas. Notas en el bolsillo un tiempo de más, como una moneda caliente.','The watch absorbs the twelve chimes. You feel extra time in your pocket, like a warm coin.')}
+ await next();P.act=6;saveP()}
+async function act6(){ // Expo 92
+ await travel(1990,1992);music('mus/q/1995.mp3');await scene('img/timeline/expo1992.webp',.95,.45);year(1992,'SEVILLA · EXPO','SEVILLE · EXPO');
+ await say('Sevilla, 1992. Tienes trece años, una gorra que te queda grande y a Dani, tu mejor amigo, a tu lado.','Seville, 1992. You’re thirteen, with a cap too big for you and Dani, your best friend, beside you.');await next();
+ await voice('ch2expo','DANI','¡Mira eso! Dicen que dentro de treinta años todo el mundo llevará un teléfono en el bolsillo. ¡Qué tontería! ¿Para qué querría nadie eso?','Look at that! They say in thirty years everyone will carry a phone in their pocket. What nonsense! Who’d want that?');await next();
+ await say('El reloj empieza a pitar. Hay una señal del futuro en algún lugar de la Expo.','The watch starts beeping. There’s a signal from the future somewhere in the Expo.');
+ hint('Mantén el dedo en la pantalla y muévelo: el reloj pita más rápido cuanto más cerca estás','Hold your finger on the screen and move it: the watch beeps faster the closer you get');
+ await hotcold(1300,250);hint('');
+ await say('Dentro de la esfera plateada, una pantalla enseña una fecha: <i>«2025 · 23:54»</i>. La misma hora en que Alba desapareció.','Inside the silver sphere, a screen shows a date: <i>“2025 · 11:54 PM”</i>. The exact time Alba vanished.');
+ const c=await choose([['memory',TT('Hacerte una foto con Dani','Take a photo with Dani'),TT('RECUERDO','MEMORY')],['signal',TT('Grabar la señal en el reloj','Record the signal in the watch'),TT('PISTA PARA EL FUTURO','A CLUE FOR THE FUTURE')]]);
+ P.f.expoChoice=c;saveP();if(c==='memory'){SFX.shutter();flash();await say('Dani pone cara de tonto en la foto. Será tu foto favorita durante veinte años.','Dani pulls a silly face. It’ll be your favourite photo for twenty years.')}else await say('El reloj guarda la señal como un latido nuevo. Algún día sabrás para qué sirve.','The watch keeps the signal like a new heartbeat. One day you’ll know what it’s for.');
+ await next();P.act=7;P.f.turnsMax=momentos();P.f.turns=P.f.turnsMax;P.f.where='video';saveP()}
+async function act7(){ // 1995 hub: videoclub <-> disco
+ await travel(1992,1995);
+ while(true){
+  if(P.f.where==='video'){
+   music('mus/q/1995.mp3');await scene('img/timeline/videoclub.jpg',.6,.45,false);year(1995,'VIDEOCLUB · 17:06','VIDEO SHOP · 5:06 PM');showMom();
+   if(!P.f.vIntro){P.f.vIntro=1;saveP();await voice('ep2video','DANI','¡Anda! ¿Dónde te habías metido? Te he guardado una peli. Mi padre cierra el videoclub mañana. Me voy esta noche… ¿vienes conmigo?','Hey! Where have you been? I saved you a film. My dad closes the video shop tomorrow. I’m leaving tonight… are you coming?');give('ticket','Dos billetes de tren','Two train tickets');await next()}
+   await say(TT('Tienes hasta las nueve. Cada cosa importante gasta un momento.','You have until nine. Each important thing costs a moment.'),'');
+   const list=[{x:1050,y:430,r:120,ok:true,id:'dani',glint:!P.f.daniTrust},{x:370,y:220,r:90,ok:true,id:'tv',glint:!P.f.phoneChoice}];if(P.f.daniTrust&&!P.f.message)list.push({x:780,y:520,r:80,ok:true,id:'rec',glint:true,sprite:'📼 ● REC'});
+   hint(P.f.daniTrust?'Arrastra para mirar · toca a Dani, la tele o la grabadora':'Arrastra para mirar · toca a Dani o la tele del videoclub',P.f.daniTrust?'Drag to look · tap Dani, the TV or the recorder':'Drag to look · tap Dani or the shop TV');
+   const nav=[['disco',TT('Ir a la discoteca','Go to the club'),'VALENCIA'],['farewell',TT('Ir a la despedida de Dani (21:00)','Go to Dani’s farewell (9 PM)'),TT('DECISIÓN','DECISION')]];
+   const r=await Promise.race([spots(list,{first:true}),choose(nav,true)]);hint('');$('c1ch').innerHTML='';
+   if(typeof r==='string'){if(r==='farewell')break;P.f.where='disco';saveP();continue}
+   if(!r)continue;
+   if(r.id==='dani'){if(P.f.daniTrust){await say('Dani te da un puñetazo flojo en el hombro. <i>«Pesado.»</i>','Dani punches your shoulder softly. <i>“Annoying.”</i>','DANI');await next();continue}
+    if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
+    P.f.turns--;P.f.daniTrust=1;saveP();showMom();await voice('ep2secret','DANI','No me da miedo irme. Lo que me da miedo es que todo siga como si yo nunca hubiera estado aquí. No quiero que me olvides, tío.','I’m not scared of leaving. I’m scared everything will carry on as if I’d never been here. I don’t want you to forget me, man.');await next()}
+   if(r.id==='tv'){if(P.f.phoneChoice){toast(TT('La tele solo enseña nieve.','The TV only shows snow.'));continue}
+    SFX.ring();shake();await say('La tele del videoclub se enciende sola. Entre la nieve aparece una cara que conoces…','The shop TV switches itself on. Through the static, a face you know…');await wait(800);
+    await voice('v17phone','ALBA','Soy Alba. Todavía no he nacido. No abandones a Dani, pero no subas al tren. Prométele que volverás a llamarlo.','It’s Alba. I haven’t been born yet. Don’t abandon Dani, but don’t board the train. Promise him you’ll call him again.');
+    const c=await choose([['trust',TT('Prometérselo a Alba','Promise Alba'),TT('CONFIAR','TRUST')],['ignore',TT('Apagar la tele: no puedes fiarte','Switch off the TV: you can’t trust it'),TT('DUDAR','DOUBT')]]);P.f.phoneChoice=c;saveP();await say(c==='trust'?'Alba sonríe entre la nieve y desaparece.':'La pantalla se apaga con un chasquido. Te quedas solo con tu reflejo.',c==='trust'?'Alba smiles through the static and fades.':'The screen dies with a click. You’re left with your reflection.');await next()}
+   if(r.id==='rec'){if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
+    P.f.turns--;showMom();await say('Dani mete una cinta virgen en la grabadora del mostrador. <i>«Para cuando seamos viejos.»</i>','Dani puts a blank tape in the counter recorder. <i>“For when we’re old.”</i>','DANI');await next();
+    await recordLine('v17dani','DANI','No me importa que te quedes. Lo que me da miedo es que un día dejemos de ser amigos. ¿Me prometes que no desaparecerás?','I don’t mind if you stay. What scares me is that one day we stop being friends. Promise you won’t disappear?');P.f.message=1;saveP()}
+  }else{
+   const {mix,stop}=await (async()=>{await scene('img/timeline/valencia1995-v21.webp',.55,.45,false);year(1995,'VALENCIA · 19:30','VALENCIA · 7:30 PM');showMom();
+    if(!P.f.djDone){await say('Una nave junto a la playa. Graves, láseres verdes y mil personas saltando. El DJ te hace un gesto: <i>«¿Te atreves?»</i>','A warehouse by the beach. Bass, green lasers and a thousand people jumping. The DJ waves you over: <i>“Dare you?”</i>');await next();const r=await dj();P.f.djDone=1;P.f.clubMix=r.mix;saveP();return r}
+    music(P.f.clubMix==='techno'?'mus/techno90-v21.mp3':'mus/disco90-v21.mp3',.8);return{mix:P.f.clubMix,stop:()=>{}}})();
+   await say('Al otro lado de la pista, alguien te sonríe entre las luces.','Across the floor, someone smiles at you through the lights.');
+   const opts=[];if(!P.f.partner)opts.push(['meet',TT('Acercarte a esa persona','Walk over to that person'),TT('1 MOMENTO','1 MOMENT')]);if(!P.f.daniTrust)opts.push(['dance',TT('Bailar con Dani','Dance with Dani'),TT('1 MOMENTO','1 MOMENT')]);opts.push(['video',TT('Volver al videoclub','Back to the video shop'),'']);opts.push(['farewell',TT('Ir a la despedida de Dani (21:00)','Go to Dani’s farewell (9 PM)'),TT('DECISIÓN','DECISION')]);
+   const c=await choose(opts);
+   if(c==='farewell'){stop();break}
+   if(c==='video'){stop();P.f.where='video';saveP();continue}
+   if(P.f.turns<=0){toast(TT('No te quedan momentos','No moments left'));continue}
+   if(c==='dance'){P.f.turns--;P.f.daniTrust=1;saveP();showMom();await say('Dani y tú saltáis como idiotas hasta que os duele la tripa de reír. <i>«Te voy a echar de menos»</i>, grita por encima de la música.','You and Dani jump like idiots until your stomachs hurt from laughing. <i>“I’m going to miss you”</i>, he shouts over the music.');await next();continue}
+   if(c==='meet'){hint('Toca a esa persona cuando la luz pase por encima de ella','Tap that person when the light passes over her');await strobe(700,590);hint('');P.f.turns--;P.f.partner=1;saveP();showMom();
+    await say('Os miráis. Os reís de lo mal que bailáis. Te dice su nombre al oído y se te olvida al instante… pero no su cara.','You look at each other. You laugh at how badly you both dance. They tell you their name in your ear and you forget it instantly… but not their face.');await next();
+    await voice('ch2partner','ALBA · '+TT('EN EL RELOJ','IN THE WATCH'),'No te lo vas a creer… pero acabas de conocer a la persona con la que tendrás una hija. Esa hija soy yo.','You won’t believe it… but you just met the person you’ll have a daughter with. That daughter is me.');await next()}
+  }
+ }
+ hideMom();P.act=8;saveP()}
+function recordLine(id,who,es,en){return new Promise(async res=>{const o=ov(`<h3>${TT('GRABA EL MENSAJE','RECORD THE MESSAGE')}</h3><button id="c1rec2" style="width:min(70vw,280px);padding:26px 0;border-radius:14px;border:0;background:#d8443a;font-family:Inter,system-ui;font-weight:900;letter-spacing:.2em;font-size:16px;touch-action:none">● REC</button><div class="c1prog"><i></i></div><div class="sub">${TT('Mantén pulsado mientras habla Dani','Hold while Dani speaks')}</div>`);
+ const b=o.querySelector('#c1rec2'),bar=o.querySelector('.c1prog i');let a=null,t0=0,raf=null,ok=false;
+ const stop=()=>{cancelAnimationFrame(raf);raf=null;if(a){a.onended=null;a.pause();a=null;duck(false)}b.style.background='#d8443a';if(!ok){SFX.wrong();toast(TT('Se ha cortado… otra vez','It cut off… again'));bar.style.width=0}};
+ const win=()=>{ok=true;cancelAnimationFrame(raf);duck(false);SFX.find();setTimeout(()=>{o.remove();res()},400)};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(x){}if(raf||ok)return;b.style.background='#ff6a5c';showLine(who,TT(es,en));t0=performance.now();let mode=SND()&&ES()&&has(id)?'audio':'timer';
+  if(mode==='audio'){a=new Audio('vo/timeline/es/'+id+'.mp3');duck(true);a.onended=win;a.play().catch(()=>{a=null;mode='timer'})}
+  const loop=t=>{const p=mode==='audio'&&a&&a.duration?a.currentTime/a.duration:(t-t0)/7000;bar.style.width=Math.min(100,p*100)+'%';if(mode==='timer'&&t-t0>7000){win();return}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)});
+ ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(!ok&&raf)stop()}))})}
+async function act8(){ // farewell 20:52
+ music('mus/q/1995.mp3');const im=await scene('img/timeline/videoclub.jpg',.6,.45,false);cur.style.filter='brightness(.55) saturate(.8) hue-rotate(-15deg)';year(1995,'20:52 · LA ESTACIÓN','8:52 PM · THE STATION');
+ await voice('ep2decision','DANI','Venga. Se hace tarde. Tengo los billetes aquí. Dime la verdad. ¿Te vienes conmigo o te quedas?','Come on. It’s getting late. I’ve got the tickets here. Tell me the truth. Are you coming with me or staying?');
+ const ok=canKeep();
+ const c=await choose([['leave',TT('Subir al tren con Dani','Get on the train with Dani'),TT('IRTE','LEAVE')],['stay',TT('Devolverle tu billete y quedarte','Give back your ticket and stay'),TT('QUEDARTE','STAY')],['together',TT('Escribir tu teléfono en su billete: «Llámame siempre»','Write your number on his ticket: “Always call me”'),ok?'✦':'✕']]);
+ cur.style.filter='';
+ if(c==='together'&&!ok)return act8();
+ P.f.teen=c;saveP();
+ const alba=c!=='leave'&&!!P.f.partner;
+ await say(c==='leave'?'El tren arranca. Dani grita de alegría. Por la ventanilla ves pasar la discoteca… y a alguien que ya nunca volverás a ver.':c==='together'?'Dani lee el número y se ríe con los ojos húmedos. <i>«Más te vale cogerlo.»</i> El tren se va. La amistad, no.':'Dani mira el billete que le devuelves. Te abraza fuerte. El asiento de al lado se queda vacío.',c==='leave'?'The train pulls out. Dani whoops. Through the window you see the club pass by… and someone you will never see again.':c==='together'?'Dani reads the number and laughs with wet eyes. <i>“You’d better pick up.”</i> The train leaves. The friendship doesn’t.':'Dani looks at the ticket you hand back. He hugs you tight. The seat beside him stays empty.');await next();
+ await album({alba:!alba,clara:!P.f.clara,text:alba?TT('En el álbum, la foto de Alba recupera los colores… casi. Aún falta un último viaje.','In the album, Alba’s photo regains its colours… almost. One last journey remains.'):TT('La foto de Alba sigue borrándose. Pero el reloj todavía tiene cuerda.','Alba’s photo keeps fading. But the watch still has some wind left.')},TT('CAPÍTULO 2 · COMPLETADO','CHAPTER 2 · COMPLETE'));
+ P.act=9;saveP();return c}
+
+/* ===== handoff to the main game (after chapter 2, at the 1995 decision) ===== */
+function handoff(mode){
  try{
-  const f=s.flags;f.openingSeen=true;f.openingAnchor='photo';f.streetIntro=true;f.mum=true;if(P.f.mumResponse)f.mumResponse=P.f.mumResponse;if(P.f.metClara)f.metClara=true;if(P.f.tape)f.tape=true;if(P.f.clockSet)f.clockSet=true;if(P.f.secret)f.secret=true;if(P.f.disco70Choice)f.disco70Choice=P.f.disco70Choice;
-  ['anchor','mother','clara','tape','secret','disco70'].forEach(m=>{if(!s.memories.includes(m))s.memories.push(m)});
-  try{addHistory('Viajaste de 2025 a 1989 siguiendo la cinta de Alba.','You travelled from 2025 to 1989 following Alba’s tape.')}catch(e){}
-  if(!s.checkpoints.child)try{check('child')}catch(e){}
-  s.phase='child';s.place='bus';s.pending=null;s.turns=0;s.max=4;s.used=['meet','tape','mansion','mum'];save();
- }catch(e){console.warn('ECOS ch1 handoff',e)}
+  const f=s.flags,F=P.f;f.openingSeen=true;f.openingAnchor='photo';f.streetIntro=true;f.mum=true;
+  ['mumResponse','disco70Choice','newyear','expoChoice','phoneChoice','clubMix'].forEach(k=>{if(F[k])f[k]=F[k]});
+  ['metClara','tape','clockSet','secret','daniTrust','message','partner'].forEach(k=>{if(F[k])f[k]=true});
+  f.clara=!!F.clara;f.stable=F.stable!==false;
+  const m=['anchor','mother','clara','tape','secret','disco70'];if(F.newyear==='family')m.push('newyear');if(F.expoChoice==='memory')m.push('expo');if(F.daniTrust)m.push('dani');if(F.message)m.push('message');if(F.partner)m.push('dance');if(F.phoneChoice)m.push('phone');
+  m.forEach(x=>{if(!s.memories.includes(x))s.memories.push(x)});
+  const h=(a,b)=>{try{addHistory(a,b)}catch(e){}};
+  h('Viajaste de 2025 a 1989 siguiendo la cinta de Alba.','You travelled from 2025 to 1989 following Alba’s tape.');
+  h(f.clara?(f.stable?'Conservaste a Clara sin romper el futuro.':'Clara sobrevivió, pero el reloj perdió estabilidad.'):'Clara desapareció de aquella línea temporal.',f.clara?(f.stable?'You kept Clara without breaking the future.':'Clara survived, but the watch became unstable.'):'Clara disappeared from that timeline.');
+  h('Llegaste al verano de 1995.','You reached summer 1995.');
+  try{if(!s.checkpoints.child)check('child');check('teen')}catch(e){}
+  s.phase='teen';s.place='video';s.pending=null;s.turns=0;s.max=F.turnsMax||3;s.used=['dani','message','arcade','disco'];save();
+ }catch(e){console.warn('ECOS handoff',e)}
  music('');staticOn(0);rainOn=0;dust=0;
- root.style.transition='opacity .9s';root.style.opacity=0;setTimeout(()=>{root.remove();root=null},950);
- try{menu=false;render();resolveClara(res.saved,res.stable)}catch(e){console.warn(e)}
+ root.style.transition='opacity .9s';root.style.opacity=0;setTimeout(()=>{if(root){root.remove();root=null}},950);
  try{localStorage.removeItem(KEY)}catch(e){}
+ try{menu=false;render();resolveTeen(mode)}catch(e){console.warn(e)}
 }
 
 /* ===== start ===== */
@@ -364,8 +496,12 @@ async function start(){build();initAudio();initLook();drawInv();requestAnimation
   if(P.act<=1)await act1();
   if(P.act<=2)await act2();
   if(P.act<=3)await act3();
-  let r=P.result;if(P.act<=4)r=await act4();
-  handoff(r||{saved:false,stable:true});
+  if(P.act<=4)await act4();
+  if(P.act<=5)await act5();
+  if(P.act<=6)await act6();
+  if(P.act<=7)await act7();
+  let mode=P.f.teen;if(P.act<=8)mode=await act8();
+  handoff(mode||'stay');
  }catch(e){console.error('ECOS ch1',e)}}
 /* automated tests of the main game (Playwright) keep the old flow unless ?ch1 is in the URL */
 if(navigator.webdriver&&!/ch1/.test(location.search))return;
