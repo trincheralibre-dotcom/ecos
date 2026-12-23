@@ -1,390 +1,225 @@
 <!doctype html>
-<html lang="es"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b0a09">
-<title>ECOS · La niña que nadie recuerda</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311"><title>ECOS — La vida que pudiste vivir</title>
 <style>
-:root{--gold:#e8c07d;--ink:#f6efe3;--mut:#c9bfae;color-scheme:dark;font-family:Georgia,"Times New Roman",serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;cursor:pointer}
-[hidden]{display:none!important}
-#stage{position:fixed;inset:0;overflow:hidden;background:#000}
-.bg{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
-.bg.on{opacity:1}
-.bg img{position:absolute;max-width:none;transform-origin:50% 50%;will-change:transform}
-.bg.kb img{animation:kb 26s ease-out forwards}
-@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
-#tint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,0) 60%),radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(0,0,0,.55));z-index:2}
-#grain{position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
-@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}}
-#rain{position:absolute;inset:0;z-index:2;pointer-events:none}
-#fx{position:absolute;inset:0;z-index:4;pointer-events:none}
-#dark{position:absolute;inset:0;z-index:5;pointer-events:none}
-#hot{position:absolute;inset:0;z-index:6}
-.glint{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.95) 0,rgba(255,200,110,.45) 18%,transparent 60%);animation:gl 2.2s ease-in-out infinite;pointer-events:none}
-@keyframes gl{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.15);opacity:1}}
-.ring{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid var(--gold);animation:rg 1.6s ease-out infinite;pointer-events:none}
-@keyframes rg{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
-.tap{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid #fff8;animation:tp .6s ease-out forwards;pointer-events:none;z-index:9}
-@keyframes tp{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
-#top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
-#year{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.06em;font-size:46px;line-height:1;color:#fff;text-shadow:0 2px 18px #000;opacity:0;transition:opacity .8s}
-#year small{display:block;font-size:12px;letter-spacing:.24em;font-weight:700;color:var(--gold);margin-top:6px}
-#year.on{opacity:1}
-.icons{display:flex;gap:8px}
-.ic{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff30;background:#0008;backdrop-filter:blur(6px);font-family:system-ui;font-size:17px;display:grid;place-items:center}
-#panel{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 20px calc(env(safe-area-inset-bottom) + 22px);max-width:760px;margin:0 auto;pointer-events:none}
-#who{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:8px;min-height:14px}
-#txt{font-size:21px;line-height:1.38;text-shadow:0 2px 12px #000;min-height:58px}
-#txt i{color:var(--mut)}
-#hint{margin-top:14px;font-family:Inter,system-ui,sans-serif;font-size:13px;letter-spacing:.06em;color:#fffc;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .6s}
-#hint.on{opacity:1}
-#hint:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:gl 1.6s infinite}
-#choices{display:grid;gap:10px;margin-top:16px;pointer-events:auto}
-.ch{display:block;width:100%;text-align:left;padding:15px 18px;border-radius:12px;border:1px solid #e8c07d70;background:#14100cd9;backdrop-filter:blur(6px);font-size:17px;line-height:1.3;animation:up .5s ease both}
-.ch b{display:block;font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.18em;color:var(--gold);margin-bottom:4px}
-.ch:active{background:#3a2b18}
-@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-#flash{position:fixed;inset:0;z-index:30;background:#fff6dc;opacity:0;pointer-events:none}
-#flash.go{animation:fl 1.3s ease-out}
-@keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
-#shake.go{animation:sh .5s}
-@keyframes sh{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
-/* title */
-#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% 45%,#1d1610 0,#000 70%)}
-#title h1{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:68px;letter-spacing:.32em;margin:0 0 0 .32em;color:#f3dcae;text-shadow:0 0 40px #e8c07d55}
-#title p{max-width:340px;font-size:19px;line-height:1.45;color:var(--mut);margin:18px 0 34px}
-#title .go{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:.2em;font-size:14px;padding:17px 34px;border-radius:40px;border:1px solid var(--gold);background:#e8c07d;color:#1b130a;box-shadow:0 0 40px #e8c07d44}
-#title .sm{margin-top:18px;font-family:Inter,system-ui,sans-serif;font-size:12px;color:#fff8;letter-spacing:.08em}
-#title .row{display:flex;gap:10px;margin-top:22px}
-#title .row button{font-family:Inter,system-ui,sans-serif;font-size:13px;padding:10px 14px;border-radius:20px;border:1px solid #ffffff30;background:#0006}
-/* overlays */
-.ov{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center}
-#photo canvas,#photo img{position:absolute;width:100%;height:100%;left:0;top:0;border-radius:4px}
-#photoBox{position:relative;width:min(78vw,380px);aspect-ratio:4/3;background:#fff;padding:0;box-shadow:0 20px 60px #000c;transform:rotate(-3deg);border:12px solid #f1ece2;border-bottom-width:42px;animation:up .6s both}
-#photoCap{position:absolute;bottom:-34px;left:0;right:0;text-align:center;color:#3b3226;font-family:"Bradley Hand","Segoe Print",cursive;font-size:16px}
-#dial{touch-action:none}
-#dialBox{position:relative;width:min(84vw,420px);aspect-ratio:1}
-#dialBox img{width:100%;height:100%;border-radius:50%;transition:filter .3s}
-#dialYear{position:absolute;left:0;right:0;top:-74px;text-align:center;font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:58px;letter-spacing:-.05em;text-shadow:0 0 30px #e8c07d88}
-#dialGlow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffe6a8cc 0,#e8a84a55 45%,transparent 70%);mix-blend-mode:screen;opacity:0;pointer-events:none}
-#dialHand{position:absolute;left:50%;top:50%;width:6px;height:38%;margin-left:-3px;background:linear-gradient(#ffe5a8,#a77a33);border-radius:3px;transform-origin:50% 0;box-shadow:0 0 12px #ffd58a}
-#phone .card{width:min(82vw,340px);padding:34px 24px;border-radius:28px;background:#0d0c0bf0;border:1px solid #ffffff22;text-align:center;font-family:Inter,system-ui,sans-serif;animation:up .5s both}
-#phone .num{font-size:13px;letter-spacing:.2em;color:var(--gold)}
-#phone .nm{font-size:26px;font-weight:800;margin:10px 0 4px}
-#phone .st{font-size:14px;color:#fff9}
-#phone .btns{display:flex;justify-content:center;gap:50px;margin-top:34px}
-#phone .btns button{width:68px;height:68px;border-radius:50%;border:0;font-size:26px}
-.ans{background:#2fbf5b;animation:pulse 1s infinite}
-.dec{background:#d8443a}
-@keyframes pulse{50%{box-shadow:0 0 0 14px #2fbf5b33}}
-#end{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;justify-content:flex-end;padding:30px 22px calc(env(safe-area-inset-bottom) + 26px);background:linear-gradient(0deg,#000 0,#000c 45%,transparent 75%)}
-#end h2{font-family:Inter,system-ui,sans-serif;font-size:13px;letter-spacing:.26em;color:var(--gold);margin:0}
-#end h3{font-size:34px;line-height:1.1;margin:10px 0 12px;font-weight:400}
-#end p{font-size:17px;line-height:1.45;color:#e9e1d3;margin:0 0 20px;max-width:560px}
-#end .dots{display:flex;gap:8px;margin-bottom:18px}
-#end .dots span{width:34px;height:6px;border-radius:3px;background:#ffffff22}
-#end .dots span.on{background:var(--gold)}
-#end .btn{display:block;width:100%;max-width:560px;margin-bottom:10px;padding:15px;border-radius:12px;border:1px solid #e8c07d70;background:#14100c;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:15px}
-#end .btn.main{background:var(--gold);color:#1b130a}
-#inv{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 66px);z-index:21;display:flex;flex-direction:column;gap:8px}
-#inv span{width:42px;height:42px;border-radius:12px;background:#0009;border:1px solid #e8c07d66;display:grid;place-items:center;font-size:20px;animation:up .5s both}
-#toast{position:fixed;left:50%;top:40%;z-index:32;transform:translate(-50%,-50%);font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:.18em;font-size:13px;color:var(--gold);background:#000c;padding:12px 18px;border-radius:30px;border:1px solid #e8c07d55;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
-#toast.on{opacity:1}
-@media (min-width:900px){#txt{font-size:24px}#year{font-size:64px}}
+:root{color-scheme:dark;--cream:#f6efdb;--gold:#e8bc78;--line:#ead6b334;--base:#171612;--red:#ee9e94;--green:#a6d8b7;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--cream);background:#151412;overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}[hidden]{display:none!important}.app{min-height:100svh;display:flex;flex-direction:column;max-width:1600px;margin:auto}header{display:flex;align-items:center;gap:12px;padding:12px clamp(12px,2.4vw,36px);background:#12110f;position:relative;z-index:3;min-height:60px;border-bottom:1px solid var(--line)}.brand{letter-spacing:.28em;font-size:23px;font-weight:900;color:#f5dcad;margin-right:auto}.ctl{border:1px solid var(--line);border-radius:8px;background:#1f1d19;font-size:12px;font-weight:650;padding:9px 13px}.ctl:hover{border-color:var(--gold)}.intro{flex:1;min-height:calc(100svh - 60px);position:relative;display:grid;align-content:center;justify-items:start;padding:clamp(22px,6vw,92px);isolation:isolate;overflow:hidden}.intro:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0b09ea 4%,#0a090860 68%,#0002),linear-gradient(0deg,#0009,transparent),url(img/timeline/morning.jpg) center/cover;z-index:-1;animation:cinema 22s ease-out both}@keyframes cinema{from{transform:scale(1.05)}to{transform:scale(1)}}.intro h1{font-size:clamp(80px,15vw,190px);line-height:.84;letter-spacing:.075em;margin:0;color:#ffe7b7;text-shadow:0 10px 60px #000}.intro h2{font-size:clamp(26px,4vw,60px);margin:18px 0 0;letter-spacing:-.04em}.intro p{font-size:clamp(17px,2vw,22px);max-width:590px;line-height:1.55}.intro .btn{min-width:min(360px,100%);margin-top:5px}.intro small{margin-top:22px;color:#d4c7b1}.btn{background:#24211b;border:1px solid #e8bc7860;border-radius:10px;padding:13px 15px;text-align:left;font-weight:700;line-height:1.2;min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:9px}.btn:hover:not(:disabled){background:#403322;border-color:var(--gold)}.btn.primary{background:var(--gold);color:#241a0f;border-color:var(--gold)}.btn.primary:hover:not(:disabled){background:#ffe0a6}.btn small{color:inherit;opacity:.72;font-weight:500;white-space:nowrap;font-size:11px}.game{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 286px;grid-template-rows:auto minmax(0,1fr) auto;gap:0;min-height:calc(100svh - 61px)}.status{grid-column:1/-1;display:flex;gap:13px;align-items:center;padding:12px clamp(12px,2vw,28px);background:#1b1916;border-bottom:1px solid var(--line)}.date{font-size:clamp(27px,4vw,43px);letter-spacing:-.06em;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}.status .goal{margin-left:7px;flex:1;font-size:14px;color:#e3d6c1;font-weight:600;line-height:1.35}.clock{font-size:12px;color:#edd09d;white-space:nowrap;text-align:right}.ticks{display:flex;justify-content:flex-end;gap:4px;margin-top:5px}.tick{height:6px;width:19px;border-radius:4px;background:#ffffff20}.tick.on{background:var(--gold)}.world{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(440px,65svh,780px);display:flex;flex-direction:column;justify-content:flex-end;background:#201b17}.world .back{position:absolute;inset:0;overflow:hidden;z-index:-2}.back img{height:100%;width:100%;object-fit:cover;object-position:center;filter:brightness(.91) saturate(.95);transform:scale(1.04);transition:transform .35s ease-out;animation:drift 18s ease-out both}.world[data-year="1975"] img{filter:sepia(.14) brightness(.88)}.world[data-year="1989"] img{filter:saturate(1.1) brightness(.91)}.world[data-year="1995"] img{filter:saturate(.94) contrast(1.02)}.world[data-year="2025"] img,.world[data-year="2065"] img{filter:saturate(.76) brightness(.76)}@keyframes drift{from{scale:1.035}to{scale:1}}.world:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(0deg,#0c0a08f2 0%,#0c0a0899 29%,#0001 68%),linear-gradient(90deg,#0003,transparent 70%)}.world:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 3px,#00000008 4px);opacity:.5}.location{position:absolute;top:15px;left:15px;padding:7px 10px;border-radius:7px;background:#15120fba;border:1px solid var(--line);font-size:12px;font-weight:600;z-index:2}.hotspots{position:absolute;inset:0 0 29%;z-index:2;pointer-events:none}.spot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#18150fcc;border:1px solid #ffdc92aa;box-shadow:0 4px 20px #0007;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:700;max-width:160px;min-width:80px;text-align:center;backdrop-filter:blur(4px)}.spot:before{content:"";position:absolute;width:9px;height:9px;background:#ffe0a4;box-shadow:0 0 0 5px #ffe0a444;border-radius:50%;top:-5px;left:calc(50% - 4.5px);animation:pulse 2.5s infinite}.spot:hover{background:#4b3720;border-color:white}.spot.done{border-color:#9fc6a9;color:#b8d7b6}.spot.done:before{background:#a6d8b7;box-shadow:none}.spot:disabled:before{animation:none}.spot small{display:block;color:#ecd5ae;font-size:10px;margin-top:4px;font-weight:400}@keyframes pulse{50%{box-shadow:0 0 0 9px transparent}}.dialogue{z-index:3;position:relative;margin:0;padding:16px clamp(15px,3vw,34px) 25px;max-width:850px;display:grid;gap:8px;pointer-events:auto;animation:fade .25s ease-out}.who{font-size:11px;letter-spacing:.15em;font-weight:800;color:#f3c980;text-transform:uppercase}.dialogue h1{font-size:clamp(24px,3.8vw,50px);line-height:1.04;margin:0;letter-spacing:-.045em;text-wrap:balance}.dialogue p{font-size:clamp(14px,1.5vw,18px);line-height:1.43;margin:0;color:#ede4d6;max-width:680px}.dialogue .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.feedback{color:#f3cf96!important;font-weight:600}.dialogue .btn{background:#1f1b15e8}.dialogue .btn.primary{background:var(--gold)}.sidebar{background:#171612;border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}.section-title{font-size:12px;color:#c7b89e;font-weight:750;letter-spacing:.07em;margin:0 0 8px;text-transform:uppercase}.locations{display:grid;gap:6px}.nav-card{display:flex;align-items:center;text-align:left;gap:9px;padding:6px;background:#211e18;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:12px;width:100%;min-height:52px}.nav-card img{width:53px;height:42px;border-radius:5px;object-fit:cover}.nav-card.active{border-color:#dfbb7a;background:#3a2c1b}.nav-card:hover{border-color:var(--gold)}.nav-card span{line-height:1.25}.nav-card small{display:block;color:#dcc39a;font-weight:500;font-size:10px;margin-top:3px}.future{border-top:1px solid var(--line);padding-top:12px}.photo{height:100px;border-radius:7px;overflow:hidden;position:relative;background:#32291e;border:1px solid var(--line)}.photo img{width:100%;height:100%;object-fit:cover;object-position:70% 40%}.photo.glitch img{filter:grayscale(1);opacity:.38}.photo.glitch:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6px,#fff2 7px 8px)}.person{display:flex;justify-content:space-between;padding:6px 1px;border-bottom:1px solid #ffffff10;font-size:12px}.person b{font-size:11px;color:#dad2c5}.person .portrait{width:26px;height:26px;object-fit:cover;border-radius:4px;flex-shrink:0}.person span{flex:1;margin-left:5px}.person .portrait.bad{filter:grayscale(1);opacity:.28}.person .portrait.unknown{filter:grayscale(.7);opacity:.62}.final-grid img{width:100%;height:72px;object-fit:cover;object-position:70% 40%;border-radius:5px}.final-grid img.lost{filter:grayscale(1);opacity:.25}@media(max-width:850px){.person .portrait{width:17px;height:17px}.final-grid img{height:45px}}.person .good{color:var(--green)}.person .bad{color:var(--red)}.album{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}.album button{width:100%;text-align:left}.timeline{display:flex;grid-column:1/-1;gap:5px;padding:10px 18px;font-size:11px;background:#151310;border-top:1px solid var(--line);overflow:auto}.era{flex:1;border-top:2px solid #fff3;padding-top:5px;color:#b8ab99;min-width:42px}.era.on{border-color:#f1c582;color:#f9d99d;font-weight:800}.era.seen{border-color:#9d896b}.overlay{position:fixed;inset:0;z-index:20;background:#080706d9;display:grid;place-items:center;padding:16px;backdrop-filter:blur(6px)}.modal{width:min(600px,100%);max-height:90svh;overflow:auto;background:#201d18;border:1px solid #dab67d66;border-radius:15px;padding:clamp(16px,4vw,30px);display:grid;gap:10px;box-shadow:0 24px 70px #0009}.modal h2{font-size:clamp(23px,4vw,32px);line-height:1.1;margin:0;letter-spacing:-.04em}.modal p{margin:0;line-height:1.4;color:#e1d5c0}.modal .heroimg{height:160px;width:100%;object-fit:cover;border-radius:8px}.modal .buttons{display:grid;gap:8px}.modal .subtle{font-size:12px;color:#bfb29f}.flash{position:fixed;inset:0;pointer-events:none;background:#d9b36b;z-index:30;opacity:0}.flash.on{animation:flash .48s ease-out}@keyframes flash{0%{opacity:0}20%{opacity:.7}100%{opacity:0}}@keyframes fade{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}.toast{position:fixed;z-index:40;bottom:15px;left:50%;transform:translateX(-50%);padding:12px;border:1px solid var(--gold);border-radius:8px;background:#211b14;font-size:13px;max-width:92vw;box-shadow:0 4px 30px #0009}.clockface{width:190px;height:190px;border:8px double #cda86f;border-radius:50%;margin:12px auto;position:relative;background:#372d20;box-shadow:inset 0 0 20px #0e0a07;touch-action:none}.clockface i{position:absolute;left:50%;top:50%;height:50%;transform-origin:top;display:block;width:4px;background:#fedb96;border-radius:4px}.clockface:after{content:"12";position:absolute;top:5px;left:calc(50% - 9px);font-size:14px}.clockface .short{height:33%;width:7px;background:#e8c38b}.clockread{text-align:center;font-size:35px;font-weight:800;font-variant-numeric:tabular-nums}.clockcontrols{display:flex;justify-content:center;gap:12px}.clockcontrols button{font-size:23px;padding:8px 18px;text-align:center}.tape-segments{display:grid;gap:8px}.tape-segments button{background:#32271b}.arcadebox{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at center,#203355,#0b1021);border:3px solid #8a63e4;border-radius:12px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 30px #000a}.arcadebox canvas{width:100%;height:100%;display:block}.arcadehud{display:flex;justify-content:space-between;font-size:13px;color:#f9d79c}.arrows{display:flex;gap:8px;justify-content:center}.arrows button{font-size:20px;min-width:60px;justify-content:center}.albumgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.memorycard{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#15130f;display:grid}.memorycard img{width:100%;aspect-ratio:16/10;object-fit:cover}.memorycard p{font-size:12px;padding:9px}.final-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;max-width:600px}.final-grid div{background:#201c16de;border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:3px}.final-grid b{font-size:13px;color:#f1d29f}.final-grid span{font-size:12px}.lost{color:var(--red)}.kept{color:var(--green)}.hide-desktop{display:none}
+@media(max-width:850px){.game{grid-template-columns:1fr;grid-template-rows:auto auto auto auto}.sidebar{border-left:0;border-top:1px solid var(--line);padding:11px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sidebar .map{grid-column:1/-1}.locations{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.nav-card{display:grid;padding:4px;gap:4px;text-align:center;justify-content:stretch;min-height:0}.nav-card img{width:100%;height:36px}.nav-card span{font-size:10px}.nav-card small{font-size:9px}.future{grid-column:1;display:grid;grid-template-columns:75px 1fr;gap:3px}.future .section-title{grid-column:1/-1;font-size:10px;margin:0}.photo{grid-row:2/6;height:70px}.person{font-size:10px;display:flex;padding:2px;gap:4px}.person b{font-size:10px}.album{grid-column:2;margin:0;align-content:center;display:grid;padding:10px}.album .section-title{font-size:11px}.world{min-height:clamp(360px,56svh,600px)}.status{padding:9px 12px;gap:8px}.status .goal{font-size:11px}.clock{font-size:10px}.tick{width:13px}.date{font-size:31px}.dialogue{padding:12px 14px 16px}.dialogue h1{font-size:clamp(23px,5vw,35px)}.dialogue p{font-size:14px}.dialogue .btn{font-size:12px;padding:8px 11px;min-height:38px}.spot{font-size:10px;max-width:112px;min-width:60px;padding:8px}.spot small{font-size:9px}.hotspots{inset:0 0 38%}.location{font-size:10px;top:8px;left:8px}.timeline{padding:8px 12px}.brand{font-size:18px}.ctl{padding:8px;font-size:11px}header{padding:8px 12px;min-height:50px}.intro{min-height:calc(100svh - 50px)}.intro h1{font-size:clamp(70px,20vw,130px)}.world .back img{object-position:center}.final-grid{gap:4px}.final-grid div{padding:7px}.final-grid b,.final-grid span{font-size:11px}.hide-desktop{display:block}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* V13: film sequences, animated CRT and temporal consequences */
+.film{position:fixed;inset:0;z-index:60;background:#060606;color:#fff4db;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;--film-hue:#efc480}
+.film-shot{position:absolute;inset:0;z-index:-3;background:#0b0a09;overflow:hidden}
+.film-shot img{width:100%;height:100%;object-fit:cover;object-position:50% 43%;animation:filmPush 9s cubic-bezier(.15,.55,.3,1) both;filter:brightness(.85)}
+.film-shot.out img{animation:filmPull 8s ease-out both}
+.film-shot.lost img{filter:grayscale(.95) brightness(.42);animation:filmLost 5s ease both}
+.film-shot.warm img{filter:sepia(.13) brightness(.92)}
+.film-shot:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000 0%,#000b 20%,transparent 65%),linear-gradient(90deg,#0003,transparent 58%,#0004)}
+.film-cut{animation:filmCut .45s ease-out both}.film-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 4px 5px);opacity:.28;animation:grainFilm .9s steps(3) infinite}
+.film-dust{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.film-dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffdfa7;box-shadow:0 0 8px #fbcf86;animation:floatFilm 9s linear infinite;opacity:.5}
+.film-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,3vw,34px);background:linear-gradient(#000c,transparent)}
+.film-year{font-size:clamp(30px,6vw,66px);font-weight:300;letter-spacing:-.05em;color:var(--film-hue);text-shadow:0 2px 10px #000}
+.film-skip{border:1px solid #fff4;color:#fff;background:#0008;padding:10px 15px;border-radius:5px;font-size:13px}
+.film-caption{width:min(920px,100%);padding:clamp(18px,5vw,58px);text-align:left;animation:filmWords .6s ease both}
+.film-caption .eyebrow{font-size:11px;letter-spacing:.2em;color:var(--film-hue);font-weight:800;text-transform:uppercase}
+.film-caption h2{font-size:clamp(31px,5.6vw,72px);line-height:1.04;letter-spacing:-.045em;margin:10px 0 12px;text-wrap:balance;font-weight:650;text-shadow:0 3px 20px #000}
+.film-caption p{font-size:clamp(15px,2.1vw,22px);max-width:730px;line-height:1.45;color:#e9dfcf;margin:0 0 24px;text-shadow:0 2px 5px #000}
+.film-controls{display:flex;align-items:center;gap:14px}.film-next{background:#e8bc78;color:#1b130a;font-weight:750;border:0;border-radius:5px;padding:12px 24px;min-height:44px}.film-progress{display:flex;gap:5px}.film-progress i{width:22px;height:3px;background:#fff3}.film-progress i.on{background:#e8bc78}
+@keyframes filmPush{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-1%,1%)}}@keyframes filmPull{from{transform:scale(1.14)}to{transform:scale(1.01)}}@keyframes filmLost{0%{opacity:1;transform:scale(1.05);filter:saturate(.6) brightness(.9)}24%{transform:scale(1.07) translateX(.7%)}40%{opacity:.5;transform:scale(1.03) translateX(-.8%)}45%{opacity:.9}100%{opacity:.36;filter:grayscale(1) brightness(.4)}}@keyframes filmCut{from{opacity:.15}to{opacity:1}}@keyframes filmWords{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes grainFilm{50%{transform:translateY(2px)}}@keyframes floatFilm{from{transform:translate(0,30px);opacity:0}25%{opacity:.7}to{transform:translate(65px,-200px);opacity:0}}
+.crt{position:relative;overflow:hidden;isolation:isolate;min-height:220px;aspect-ratio:4/3;background:#090e13;border:9px solid #362e24;border-radius:25px;box-shadow:inset 0 0 32px #000;display:grid;place-items:center;text-align:center;padding:12px;max-height:300px}
+.crt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.8) brightness(.65);animation:filmPush 14s linear infinite alternate}.crt:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(transparent 0 3px,#0005 4px 5px);animation:grainFilm .6s steps(3) infinite;box-shadow:inset 0 0 35px #000}
+.crt strong{font-size:clamp(20px,4vw,36px);line-height:1.1;text-shadow:2px 3px #201000}.crt small{position:absolute;top:12px;right:12px;color:#a6f6b6;font-size:12px}.crt .lower{position:absolute;bottom:15px;left:10px;right:10px;background:#1a2039df;padding:8px;font-size:12px;letter-spacing:.06em}
+.radio-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.radio-read{font-size:32px;font-variant-numeric:tabular-nums;color:#f5d992}.radio-controls button{min-width:52px;justify-content:center}.film-caption .film-next:hover{background:#ffe0a6}
+@media(max-width:600px){.film-shot img{object-position:50% 38%}.film-caption{padding:20px 20px max(26px,env(safe-area-inset-bottom))}.film-top{padding:16px}.film-caption p{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.film *{animation:none!important}}
 </style></head>
-<body>
-<div id="stage"><div id="shake" style="position:absolute;inset:0">
-  <div class="bg" id="bgA"><img alt=""></div><div class="bg" id="bgB"><img alt=""></div>
-  <canvas id="rain"></canvas><div id="tint"></div><canvas id="fx"></canvas><canvas id="dark"></canvas><div id="hot"></div>
-</div><div id="grain"></div></div>
-
-<div id="top"><div id="year"><span id="yNum">2025</span><small id="ySub"></small></div>
-<div class="icons"><button class="ic" id="bSnd" aria-label="Sonido">🔊</button><button class="ic" id="bLang" aria-label="Idioma">EN</button></div></div>
-<div id="inv"></div>
-<div id="panel"><div id="who"></div><div id="txt"></div><div id="hint"></div><div id="choices"></div></div>
-<div id="toast"></div>
-
-<div id="photo" class="ov" hidden><div id="photoBox"><img src="img/memories/family1975.jpg" alt=""><canvas></canvas><div id="photoCap">Verano · 1989</div></div></div>
-<div id="dial" class="ov" hidden><div id="dialBox"><div id="dialYear">2025</div><img src="img/mansion/watch.jpg" alt=""><div id="dialGlow"></div><div id="dialHand"></div></div></div>
-<div id="phone" class="ov" hidden><div class="card"><div class="num" id="phNum">LLAMADA ENTRANTE</div><div class="nm" id="phName">Número desconocido</div><div class="st" id="phSt">+34 · 2025</div><div class="btns"><button class="dec" id="phDec">✕</button><button class="ans" id="phAns">✆</button></div></div></div>
-<div id="end" hidden></div>
-<div id="flash"></div>
-
-<div id="title">
-  <h1>ECOS</h1>
-  <p id="tTag">Hay una niña en tus fotos.<br>Nadie recuerda quién es.<br><i>Excepto tú.</i></p>
-  <button class="go" id="bStart">EMPEZAR</button>
-  <div class="sm" id="tHead">🎧 Mejor con auriculares · 12 minutos</div>
-  <div class="row"><button id="bMore">✨ Más historias</button><button id="bLang2">English</button></div>
-</div>
-
+<body><main class="app"><header><div class="brand">ECOS</div><button id="sound" class="ctl">♪</button><button id="lang" class="ctl">EN</button><button id="home" class="ctl" hidden>Menú</button></header><section id="intro" class="intro"></section><section id="game" class="game" hidden><div class="status"><div id="year" class="date"></div><div id="goal" class="goal"></div><div id="time" class="clock"></div></div><div id="world" class="world"><div class="back"><img id="image" alt=""></div><div id="location" class="location"></div><div id="hotspots" class="hotspots"></div><article id="dialogue" class="dialogue" aria-live="polite"></article></div><aside class="sidebar"><div class="map"><h2 id="maptitle" class="section-title"></h2><div id="map" class="locations"></div></div><div id="future" class="future"></div><div class="album"><h2 class="section-title" id="albumTitle"></h2><button class="ctl" id="albumBtn"></button></div></aside><nav id="timeline" class="timeline" aria-label="Timeline"></nav></section></main><div id="flash" class="flash"></div><div id="overlay" class="overlay" hidden><div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalHeading"></div></div><div id="toast" class="toast" role="status" hidden></div><section id="film" class="film" role="dialog" aria-modal="true" aria-label="Secuencia cinematográfica" hidden></section>
 <script>
 'use strict';
-const $=id=>document.getElementById(id);
-let LANG=(()=>{try{return localStorage.getItem('ecos-lang')||((navigator.language||'es').startsWith('es')?'es':'en')}catch(e){return 'es'}})();
-const tr=(es,en)=>LANG==='es'?es:en;
-let SOUND=true,ST={},busy=false;
-try{ST=JSON.parse(localStorage.getItem('ecos-story')||'{}')}catch(e){}
-ST.endings=ST.endings||[];
-const save=()=>{try{localStorage.setItem('ecos-story',JSON.stringify(ST))}catch(e){}};
-
-/* ---------- ADS (real SDKs only, natural pauses) ---------- */
-const ADS={sdk:null,
- init(){const h=location.hostname;const s=document.createElement('script');
-  if(/crazygames/.test(h)){s.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';s.onload=()=>{try{window.CrazyGames.SDK.init().then(()=>{this.sdk='cg'})}catch(e){}};document.head.append(s)}
-  else if(/poki/.test(h)){s.src='https://game-cdn.poki.com/scripts/v2/poki-sdk.js';s.onload=()=>{try{PokiSDK.init().then(()=>{this.sdk='poki';PokiSDK.gameLoadingFinished()})}catch(e){}};document.head.append(s)}},
- start(){try{if(this.sdk==='cg')CrazyGames.SDK.game.gameplayStart();if(this.sdk==='poki')PokiSDK.gameplayStart()}catch(e){}},
- stop(){try{if(this.sdk==='cg')CrazyGames.SDK.game.gameplayStop();if(this.sdk==='poki')PokiSDK.gameplayStop()}catch(e){}},
- mid(cb){const done=()=>{muteAll(false);cb&&cb()};this.stop();
-  if(this.sdk==='cg'){muteAll(true);try{CrazyGames.SDK.ad.requestAd('midgame',{adFinished:done,adError:done})}catch(e){done()}}
-  else if(this.sdk==='poki'){muteAll(true);try{PokiSDK.commercialBreak().then(done)}catch(e){done()}}
-  else done()}};
-ADS.init();
-
-/* ---------- AUDIO ---------- */
-let AC,master,musicEl,musicSrc,musicGain,voiceEl,rainGain,rainNode;
-function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1;master.connect(AC.destination);
- // rain bed
- const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.2}
- rainNode=AC.createBufferSource();rainNode.buffer=b;rainNode.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;rainGain=AC.createGain();rainGain.gain.value=0;rainNode.connect(f).connect(rainGain).connect(master);rainNode.start();
- musicGain=AC.createGain();musicGain.gain.value=.9;musicGain.connect(master)}catch(e){}}
-function muteAll(m){if(master)master.gain.setTargetAtTime(m||!SOUND?0:1,AC.currentTime,.05);if(voiceEl)voiceEl.muted=m||!SOUND;if(musicEl)musicEl.muted=m||!SOUND}
-function rain(v){if(rainGain)rainGain.gain.setTargetAtTime(v,AC.currentTime,1.2)}
-let curMus='';
-function music(name){if(name===curMus)return;curMus=name;const old=musicEl;
- if(old){let v=1;const t=setInterval(()=>{v-=.08;if(v<=0){clearInterval(t);old.pause()}else old.volume=Math.max(0,v)},60)}
- if(!name){musicEl=null;return}
- const a=new Audio('mus/q/'+name+'.mp3');a.loop=true;a.muted=!SOUND;musicEl=a;
- try{if(AC){const s=AC.createMediaElementSource(a);const g=AC.createGain();g.gain.value=0;s.connect(g).connect(musicGain);g.gain.setTargetAtTime(1,AC.currentTime,1.5);a._g=g}}catch(e){}
- a.play().catch(()=>{})}
-function duck(on){if(musicGain&&AC)musicGain.gain.setTargetAtTime(on?.25:.9,AC.currentTime,.25)}
-function tone(f,d,type='sine',v=.15,when=0,slide){if(!AC||!SOUND)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}
-function noise(d,v=.4,freq=800,when=0){if(!AC||!SOUND)return;const t=AC.currentTime+when,len=AC.sampleRate*d,b=AC.createBuffer(1,len,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=v;s.connect(f).connect(g).connect(master);s.start(t)}
-const SFX={
- thunder(){noise(3.2,.9,260);noise(1.2,.5,900,.05)},
- tick(){tone(2400,.03,'square',.05)},
- glint(){tone(1760,.5,'sine',.06);tone(2637,.7,'sine',.04,.08)},
- find(){[660,880,1320].forEach((f,i)=>tone(f,.5,'triangle',.09,i*.09))},
- wrong(){tone(180,.18,'sawtooth',.05)},
- whoosh(){noise(1.6,.55,2400);tone(80,1.5,'sine',.25,0,30)},
- ring(){for(let i=0;i<2;i++){tone(440,.4,'sine',.1,i*.5);tone(480,.4,'sine',.1,i*.5)}},
- gate(){tone(120,1.1,'sawtooth',.06,0,70);noise(.8,.3,500,.1)},
- scratch(){noise(.06,.12,3000)},
- heart(){tone(60,.18,'sine',.5);tone(55,.2,'sine',.4,.22)}};
-const VO_T={
- morning:['MAMÁ','¡Venga, cariño, que se enfría! He hecho tostadas. ¿Qué te pasa? Ven aquí, anda.','Come on, love, it’s getting cold! I made toast. What’s wrong? Come here.'],
- photo:['MAMÁ','¿Clara? No sé quién es, cielo. ¿De dónde has sacado esa foto?','Clara? I don’t know who that is, sweetheart. Where did you get that photo?'],
- call:['TÚ · 2025','Escúchame. No dejes que Clara suba al autobús de las doce. Pero no cambies nada sin saber la verdad. Busca a tu abuela, en 1975. Por favor. Confía en mí.','Listen to me. Don’t let Clara get on the twelve o’clock bus. But don’t change anything without knowing the truth. Find your grandmother, in 1975. Please. Trust me.'],
- street:['CLARA','¡Por fin! Mira, te he hecho una pulsera. Si algún día te olvidas de mí, nadie sabrá que existí. ¿Me acompañas al autobús?','Finally! Look, I made you a bracelet. If you ever forget me, no one will know I existed. Will you walk me to the bus?'],
- past:['LA ABUELA','Ya sabía que vendrías. El reloj de tu abuelo no arregla el pasado, cariño. Lo divide. Cuando Clara lo lleve, el mundo entero olvidará que existió.','I knew you would come. Your grandfather’s watch doesn’t fix the past, love. It splits it. When Clara carries it, the whole world will forget she existed.'],
- grandma:['LA ABUELA','Mira. Dos caminos. Si Clara se queda, todo cambia. Pero si lleva una prueba de ambos futuros, quizá no tengáis que elegir. Busca la cinta. La cinta recuerda.','Look. Two paths. If Clara stays, everything changes. But if she carries proof of both futures, maybe you won’t have to choose. Find the tape. The tape remembers.'],
- crossroads:['CLARA','Me da miedo. Si me marcho, ¿qué será de ti? Y si me quedo… ¿qué pasa con las personas que aún no conoces? Dime qué hacemos.','I’m scared. If I leave, what happens to you? And if I stay… what about the people you haven’t met yet? Tell me what we do.'],
- bothEnding:['CLARA · 2025','¿Te acuerdas de la pulsera? Han pasado treinta y seis años. Y aun así, cumpliste tu promesa. Gracias. De verdad.','Do you remember the bracelet? Thirty-six years have passed. And still, you kept your promise. Thank you. Truly.'],
- unchanged:['CLARA · 2025','Aunque nadie más se acuerde… gracias por acordarte tú.','Even if no one else remembers… thank you for remembering.'],
- fractured:['TÚ','No me recuerdan. Ni siquiera conocen mi nombre. Hay algo que aún no hemos hecho. Tenemos que regresar.','They don’t remember me. They don’t even know my name. There’s something we haven’t done yet. We have to go back.']};
-function voice(k){return new Promise(res=>{const v=VO_T[k];showLine(v[0],LANG==='es'?v[1]:v[2],true);
- if(!SOUND||LANG!=='es'){setTimeout(res,1200+v[1].length*45);return}
- if(voiceEl){voiceEl.pause();voiceEl.onended=null}
- const a=new Audio('vo/timeline/es/'+k+'.mp3');voiceEl=a;duck(true);let done=false;const fin=()=>{if(done)return;done=true;duck(false);res()};
- a.onended=fin;a.onerror=()=>setTimeout(fin,1500+v[1].length*40);a.play().catch(()=>setTimeout(fin,1500+v[1].length*40))})}
-
-/* ---------- SCENE / IMAGE ---------- */
-let front='A';const IMG={};
-function scene(src,fx=.5,fy=.5,kb=true){return new Promise(res=>{const nb=front==='A'?'B':'A',el=$('bg'+nb),im=el.querySelector('img');
- const go=()=>{im._fx=fx;im._fy=fy;layout(im);el.classList.toggle('kb',kb);void el.offsetWidth;el.classList.add('on');$('bg'+front).classList.remove('on');front=nb;curImg=im;setTimeout(res,600)};
- if(im.getAttribute('src')===src&&im.complete)go();else{im.onload=go;im.onerror=go;im.src=src}})}
-let curImg=null;
-function layout(im){if(!im||!im.naturalWidth)return;const W=innerWidth,H=innerHeight,iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih);const w=iw*s,h=ih*s;const x=Math.min(0,Math.max(W-w,W/2-im._fx*w)),y=Math.min(0,Math.max(H-h,H/2-im._fy*h));Object.assign(im.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});im._s=s;im._x=x;im._y=y}
-const toScreen=(px,py)=>{const im=curImg;return[im._x+px*im._s,im._y+py*im._s]};
-addEventListener('resize',()=>{document.querySelectorAll('.bg img').forEach(layout);sizeCanv();});
-function sizeCanv(){['rain','fx','dark'].forEach(id=>{const c=$(id);c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px'})}
-sizeCanv();
-
-/* ---------- RAIN / PARTICLES ---------- */
-let rainOn=0,dust=0;const drops=[],motes=[];
-function particles(){const c=$('rain'),x=c.getContext('2d'),W=c.width,H=c.height,dp=devicePixelRatio;x.clearRect(0,0,W,H);
- if(rainOn){while(drops.length<220)drops.push({x:Math.random()*W,y:Math.random()*H,v:(14+Math.random()*10)*dp,l:(10+Math.random()*16)*dp});x.strokeStyle='rgba(190,210,255,.28)';x.lineWidth=1*dp;x.beginPath();for(const d of drops){x.moveTo(d.x,d.y);x.lineTo(d.x-2*dp,d.y+d.l);d.y+=d.v;d.x-=1.2;if(d.y>H){d.y=-20;d.x=Math.random()*W*1.1}}x.stroke()}
- if(dust){while(motes.length<60)motes.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*2+.5)*dp,vx:(Math.random()-.5)*.3,vy:-Math.random()*.25,a:Math.random()});for(const m of motes){m.x+=m.vx;m.y+=m.vy;m.a+=.01;if(m.y<0)m.y=H;x.fillStyle=`rgba(255,230,180,${.25+.25*Math.sin(m.a)})`;x.beginPath();x.arc(m.x,m.y,m.r,0,7);x.fill()}}
- requestAnimationFrame(particles)}
-requestAnimationFrame(particles);
-
-/* ---------- TEXT ---------- */
-let typeTok=0;
-function showLine(who,text,instant){$('who').textContent=who||'';const t=$('txt'),tok=++typeTok;t.innerHTML='';$('choices').innerHTML='';
- return new Promise(res=>{let i=0;const step=()=>{if(tok!==typeTok)return res();i+=2;t.innerHTML=text.slice(0,i);if(i<text.length)setTimeout(step,22);else res()};step()})}
-const say=(text,who='')=>showLine(who,text);
-function hint(t){const h=$('hint');if(!t){h.classList.remove('on');return}h.textContent=t;h.classList.add('on')}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function tapNext(label){hint(label||tr('Toca para continuar','Tap to continue'));return new Promise(res=>{const f=e=>{if(e.target.closest('.icons'))return;removeEventListener('pointerdown',f,true);hint('');tapFx(e);res()};setTimeout(()=>addEventListener('pointerdown',f,true),250)})}
-function choose(opts){hint('');return new Promise(res=>{const box=$('choices');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='ch';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.tick();box.innerHTML='';res(k)};box.append(b)})})}
-function tapFx(e){const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.append(d);setTimeout(()=>d.remove(),700)}
-function toast(t,ms=2200){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),ms)}
-function year(y,sub){$('yNum').textContent=y;$('ySub').textContent=sub||'';$('year').classList.add('on')}
-function item(icon,label){const s=document.createElement('span');s.textContent=icon;s.title=label;$('inv').append(s);SFX.find();toast('+ '+label)}
-function flash(){$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');SFX.whoosh()}
-function shake(){$('shake').classList.remove('go');void $('shake').offsetWidth;$('shake').classList.add('go')}
-
-/* ---------- INTERACTIONS ---------- */
-// Flashlight search: find hotspot (image px) in the dark
-function flashlight(px,py,{radius=90,wrong}={}){return new Promise(res=>{const c=$('dark'),x=c.getContext('2d'),dp=devicePixelRatio;let mx=innerWidth*.5,my=innerHeight*.45,found=false,t0=Date.now(),last=0;
- const hot=$('hot');const g=document.createElement('div');g.className='glint';hot.append(g);
- const draw=()=>{if(found)return;const [sx,sy]=toScreen(px,py);g.style.left=sx+'px';g.style.top=sy+'px';
-  x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(0,0,0,.93)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-out';const r=radius*1.9*dp,gr=x.createRadialGradient(mx*dp,my*dp,r*.4,mx*dp,my*dp,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(mx*dp,my*dp,r,0,7);x.fill();
-  const near=Math.hypot(mx-sx,my-sy);g.style.opacity=near<radius*1.4?1:0;
-  if(Date.now()-t0>25000&&!hot.querySelector('.ring')){const rg=document.createElement('div');rg.className='ring';hot.append(rg);rg.style.left=sx+'px';rg.style.top=sy+'px';hint(tr('Mira cerca de la lámpara…','Look near the lamp…'))}
-  requestAnimationFrame(draw)};draw();
- const mv=e=>{mx=e.clientX;my=e.clientY;if(Date.now()-last>420){const [sx,sy]=toScreen(px,py);if(Math.hypot(mx-sx,my-sy)<radius*1.4){SFX.glint();last=Date.now()+900}else last=Date.now()}};
- const dn=e=>{mv(e);const [sx,sy]=toScreen(px,py);if(Math.hypot(e.clientX-sx,e.clientY-sy)<radius*.75){found=true;cleanup();SFX.find();let a=1;const fade=()=>{a-=.05;x.globalCompositeOperation='source-over';x.clearRect(0,0,c.width,c.height);if(a>0){x.fillStyle=`rgba(0,0,0,${.93*a})`;x.fillRect(0,0,c.width,c.height);requestAnimationFrame(fade)}};fade();res()}else if(wrong&&e.type==='pointerdown'){SFX.wrong()}};
- const cleanup=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerdown',dn);hot.innerHTML=''};
- addEventListener('pointermove',mv);addEventListener('pointerdown',dn)})}
-// Tap a hotspot in a lit scene
-function findSpot(spots,{hintAfter=18000,hintText}={}){return new Promise(res=>{const hot=$('hot');let t0=Date.now(),tm;
- const dn=e=>{if(e.target.closest('#top,#panel button,#choices'))return;tapFx(e);for(const s of spots){const [sx,sy]=toScreen(s.x,s.y);if(Math.hypot(e.clientX-sx,e.clientY-sy)<(s.r||70)){if(s.ok){removeEventListener('pointerdown',dn);clearTimeout(tm);hot.innerHTML='';SFX.find();res(s)}else{SFX.tick();s.say&&say(s.say)}return}}SFX.wrong()};
- addEventListener('pointerdown',dn);
- tm=setTimeout(()=>{const ok=spots.find(s=>s.ok);const [sx,sy]=toScreen(ok.x,ok.y);const rg=document.createElement('div');rg.className='ring';rg.style.left=sx+'px';rg.style.top=sy+'px';hot.append(rg);hintText&&hint(hintText)},hintAfter)})}
-// Swipe up gesture
-function swipeUp(){return new Promise(res=>{let y0=null;const t0=Date.now();const d=e=>{y0=e.clientY},u=e=>{if(y0!==null&&(y0-e.clientY>50||Date.now()-t0>7000)){removeEventListener('pointerdown',d);removeEventListener('pointerup',u);res()}y0=null};addEventListener('pointerdown',d);addEventListener('pointerup',u)})}
-// Scratch photo
-function scratch(){return new Promise(res=>{const ov=$('photo');ov.hidden=false;const c=ov.querySelector('canvas'),box=$('photoBox'),r=box.getBoundingClientRect();const w=c.width=Math.round(r.width-24),h=c.height=Math.round(r.height-54);const x=c.getContext('2d');
- x.fillStyle='#6e6253';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){x.fillStyle=`rgba(${90+Math.random()*60|0},${80+Math.random()*50|0},${60+Math.random()*40|0},.6)`;x.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,1+Math.random()*3)}
- x.fillStyle='#d8cdbb';x.font='italic 15px Georgia';x.textAlign='center';x.fillText(tr('(rasca el polvo)','(rub the dust away)'),w/2,h/2);
- let down=false,cnt=0;const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*w/b.width,(e.clientY-b.top)*h/b.height]};
- const mv=e=>{if(!down)return;const [px,py]=pt(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,26,0,7);x.fill();if(++cnt%4===0)SFX.scratch();if(cnt%15===0){const d=x.getImageData(0,0,w,h).data;let cl=0;for(let i=3;i<d.length;i+=64)if(d[i]<20)cl++;if(cl/(d.length/64)>.55){end()}}};
- const end=()=>{c.removeEventListener('pointermove',mv);c.style.transition='opacity .8s';c.style.opacity=0;SFX.find();setTimeout(res,900)};
- c.addEventListener('pointerdown',e=>{down=true;mv(e)});c.addEventListener('pointermove',mv);addEventListener('pointerup',()=>down=false)})}
-// Turn the watch: circular drag changes the year
-function dial(from,to){return new Promise(res=>{const ov=$('dial');ov.hidden=false;const box=$('dialBox'),hand=$('dialHand'),img=box.querySelector('img'),yEl=$('dialYear'),glow=$('dialGlow');glow.style.opacity=0;let ang=0,last=null,yr=from,done=false;yEl.textContent=from;
- const need=Math.abs(from-to)*16; // degrees
- const ctr=()=>{const b=box.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
- const mv=e=>{if(done||last===null)return;const [cx,cy]=ctr();const a=Math.atan2(e.clientY-cy,e.clientX-cx);let da=a-last;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;last=a;ang+=Math.min(40,Math.abs(da)*180/Math.PI);
-  hand.style.transform=`rotate(${(to<from?-ang:ang)+180}deg)`;const p=Math.min(1,ang/need);const ny=Math.round(from+(to-from)*p);if(ny!==yr){yr=ny;yEl.textContent=yr;SFX.tick();if(navigator.vibrate)navigator.vibrate(4)}
-  glow.style.opacity=p;box.style.transform=`scale(${1+p*.06}) rotate(${p*-4}deg)`;
-  if(p>=1){done=true;finish()}};
- const dn=e=>{const [cx,cy]=ctr();last=Math.atan2(e.clientY-cy,e.clientX-cx)};const up=()=>{last=null};
- const finish=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerdown',dn);removeEventListener('pointerup',up);flash();setTimeout(()=>{ov.hidden=true;glow.style.opacity=0;box.style.transform='';res()},500)};
- hand.style.transform='rotate(180deg)';addEventListener('pointerdown',dn);addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
-function phone(name,num){return new Promise(res=>{const ov=$('phone');$('phName').textContent=name;$('phSt').textContent=num;$('phNum').textContent=tr('LLAMADA ENTRANTE','INCOMING CALL');ov.hidden=false;let iv=setInterval(()=>{SFX.ring();shake();if(navigator.vibrate)navigator.vibrate([200,100,200])},1300);SFX.ring();
- const end=v=>{clearInterval(iv);ov.hidden=true;res(v)};$('phAns').onclick=e=>{e.stopPropagation();end(true)};$('phDec').onclick=e=>{e.stopPropagation();SFX.wrong();toast(tr('Vuelve a sonar…','It rings again…'));}})}
-
-/* ---------- STORY ---------- */
-async function story(){
- ADS.start();
- // ACT 1 · 2025
- music('2025');rain(.12);rainOn=1;
- await scene('img/mansion/exterior.jpg',.55,.5);year(2025,tr('NOCHEBUENA','CHRISTMAS EVE'));
- await say(tr('Hace veinte años que no vuelves a la casa de tu abuela. Hoy el notario te ha dado una llave… y una nota con tu letra que no recuerdas haber escrito.','You haven’t been back to your grandmother’s house in twenty years. Today the lawyer gave you a key… and a note in your handwriting that you don’t remember writing.'));
- await tapNext();
- await say(tr('<i>«No te fíes de las fotos. Busca el reloj.»</i>','<i>“Don’t trust the photos. Find the watch.”</i>'));
- SFX.thunder();shake();
- hint(tr('Desliza hacia arriba para empujar la verja','Swipe up to push the gate'));await swipeUp();hint('');SFX.gate();
- await wait(400);
- await scene('img/h2025.jpg',.84,.55);rain(.05);rainOn=0;dust=1;
- await say(tr('Polvo. Silencio. El reloj de pie está parado a las 23:55. Y aun así… algo hace tic-tac en la oscuridad.','Dust. Silence. The grandfather clock stopped at 11:55. And yet… something is ticking in the dark.'));
- let tk=setInterval(()=>SFX.tick(),1000);
- hint(tr('Mueve el dedo para alumbrar con la linterna','Move your finger to shine the flashlight'));
- await flashlight(1480,570);clearInterval(tk);hint('');
- item('⌚',tr('Reloj del abuelo','Grandfather’s watch'));
- await say(tr('Un reloj de bolsillo, todavía caliente. Debajo hay una foto vieja, cubierta de polvo.','A pocket watch, still warm. Underneath there’s an old photo, covered in dust.'));
- await tapNext();
- $('photoCap').textContent=tr('Verano · 1989','Summer · 1989');hint(tr('Rasca la foto con el dedo','Rub the photo with your finger'));
- await scratch();hint('');SFX.heart();
- await say(tr('Tus padres, jóvenes, en el verano de 1989. Y entre los dos, abrazada a ellos, una niña con un vestido rojo. No sabes quién es. Detrás alguien escribió con tu letra: <i>«Clara. No la olvides.»</i>','Your parents, young, in the summer of 1989. And between them, hugging them, a girl in a red dress. You don’t know who she is. On the back, someone wrote in your handwriting: <i>“Clara. Don’t forget her.”</i>'));
- await tapNext();$('photo').hidden=true;
- await say(tr('El reloj empieza a vibrar en tu mano. La corona gira sola hacia atrás.','The watch starts to tremble in your hand. The crown turns backwards by itself.'));
- hint(tr('Gira el reloj con el dedo, en círculos','Turn the watch with your finger, in circles'));
- await dial(2025,1989);hint('');
- // ACT 2 · 1989
- dust=0;music('1985');
- await scene('img/timeline/morning.jpg',.78,.4);year(1989,tr('JULIO · 08:12','JULY · 08:12'));
- await say(tr('Huele a café y a tostadas. Tienes diez años otra vez. Y tu madre está viva.','It smells of coffee and toast. You are ten again. And your mother is alive.'));
- await tapNext();
- await voice('morning');await tapNext();
- const c1=await choose([['hug',tr('Abrazarla sin decir nada','Hug her without saying a word'),tr('SENTIR','FEEL')],['ask',tr('Enseñarle la foto de Clara','Show her the photo of Clara'),tr('PREGUNTAR','ASK')]]);
- if(c1==='hug'){ST.hug=1;await say(tr('Te aferras a ella como si se fuera a escapar. Ella se ríe, sorprendida, y te besa la frente. Luego ve la foto que asoma de tu bolsillo.','You cling to her as if she might slip away. She laughs, surprised, and kisses your forehead. Then she sees the photo sticking out of your pocket.'));await tapNext()}
- await voice('photo');await tapNext();
- await say(tr('Nadie se acuerda de ella. Ni siquiera tu madre. Y en la foto, la niña empieza a desvanecerse…','No one remembers her. Not even your mother. And in the photo, the girl begins to fade…'));
- await wait(900);
- const ans=await phone(tr('Número desconocido','Unknown number'),'+34 · 2025');
- await voice('call');await tapNext();
- await scene('img/timeline/clara.jpg',.63,.35);year(1989,tr('PLAZA · 11:40','SQUARE · 11:40'));
- await say(tr('La plaza del pueblo. El autobús de las doce ya espera con el motor encendido. Y ella está ahí.','The village square. The twelve o’clock bus is already waiting, engine running. And she is there.'));
- await tapNext();
- await voice('street');item('🧶',tr('Pulsera de Clara','Clara’s bracelet'));await tapNext();
- const c2=await choose([['promise',tr('«Te prometo que nunca te olvidaré»','“I promise I’ll never forget you”'),tr('PROMETER','PROMISE')],['truth',tr('«Clara… vengo del futuro»','“Clara… I come from the future”'),tr('CONTAR LA VERDAD','TELL THE TRUTH')]]);
- if(c2==='promise'){ST.promise=1;await say(tr('Clara sonríe y te ata la pulsera a la muñeca, con un nudo doble. <i>«Así no se escapa.»</i>','Clara smiles and ties the bracelet around your wrist with a double knot. <i>“So it can’t get away.”</i>'))}
- else{ST.truth=1;await say(tr('Clara se te queda mirando. No se ríe. <i>«Ya lo sé»</i>, susurra. <i>«Tu reloj hace el mismo ruido que el de mi abuela.»</i>','Clara stares at you. She doesn’t laugh. <i>“I know”</i>, she whispers. <i>“Your watch makes the same noise as my grandma’s.”</i>'))}
- await tapNext();
- await say(tr('El reloj quema. Las agujas se mueven hacia atrás otra vez. Tienes que encontrar a tu abuela antes de que Clara suba a ese autobús.','The watch burns. The hands move backwards again. You have to find your grandmother before Clara gets on that bus.'));
- hint(tr('Gira el reloj hasta 1975','Turn the watch to 1975'));
- await dial(1989,1975);hint('');
- // ACT 3 · 1975
- music('1975');dust=1;
- await scene('img/s1975.jpg',.76,.5);year(1975,tr('CASA DE LA ABUELA','GRANDMA’S HOUSE'));
- await say(tr('El salón de tu abuela, tal y como lo recordabas. La radio, el teléfono rojo, las cortinas de ganchillo… y ella, esperándote.','Your grandmother’s living room, just as you remembered it. The radio, the red phone, the crochet curtains… and her, waiting for you.'));
- await tapNext();
- await voice('past');await tapNext();
- await voice('grandma');await tapNext();
- await say(tr('Una cinta. Pero ¿dónde la guardaría tu abuela?','A tape. But where would your grandmother keep it?'));
- hint(tr('Busca la cinta en el salón','Find the tape in the living room'));
- await findSpot([
-  {x:1395,y:370,r:80,ok:true},
-  {x:530,y:380,r:90,say:tr('La tele. Solo dos canales, y los dos en blanco y negro.','The TV. Only two channels, both black and white.')},
-  {x:1135,y:605,r:80,say:tr('El teléfono rojo. Todavía no ha sonado… todavía.','The red phone. It hasn’t rung… yet.')},
-  {x:480,y:120,r:70,say:tr('Fotos de familia. En una hay un hueco, como si alguien hubiera recortado a una persona.','Family photos. One has a gap, as if someone had cut a person out.')},
-  {x:1060,y:520,r:70,say:tr('Un cuenco de caramelos de los que nadie se come.','A bowl of sweets nobody ever eats.')}],
-  {hintText:tr('Las cintas suenan en algún sitio…','Tapes play somewhere…')});
- hint('');item('📼',tr('Cinta de 1975','1975 tape'));
- await say(tr('Dentro de la radio hay una cinta con una etiqueta escrita a mano: <i>«Para Clara. Los dos futuros.»</i> Tu abuela asiente en silencio.','Inside the radio there’s a tape with a handwritten label: <i>“For Clara. Both futures.”</i> Your grandmother nods silently.'));
- await tapNext();
- hint(tr('Vuelve a 1989. Gira el reloj.','Back to 1989. Turn the watch.'));
- await dial(1975,1989);hint('');
- // ACT 4 · 1989, decision
- music('1985');dust=0;
- await scene('img/timeline/clara.jpg',.63,.3,false);year(1989,'11:58');
- let tk2=setInterval(()=>SFX.tick(),1000);
- await voice('crossroads');clearInterval(tk2);
- const fin=await choose([
-  ['fractured',tr('Dejar que suba al autobús','Let her get on the bus'),tr('DEJARLA IR','LET HER GO')],
-  ['unchanged',tr('Retenerla aquí, contigo','Keep her here, with you'),tr('RETENERLA','KEEP HER')],
-  ['both',tr('Darle la cinta y la pulsera','Give her the tape and the bracelet'),tr('LOS DOS FUTUROS','BOTH FUTURES')]]);
- SFX.heart();
- await ending(fin);
+const $=id=>document.getElementById(id), K='ecos-v12-life';
+const A={alba:'img/timeline/alba.jpg',kitchen:'img/timeline/morning.jpg',street:'img/memories/street.jpg',clara:'img/timeline/clara.jpg',mansion:'img/mansion/exterior.jpg',watch:'img/mansion/watch.jpg',grandma:'img/memories/family1975.jpg',tape:'img/memories/tape.jpg',videoclub:'img/timeline/videoclub.jpg',arcade:'img/arcade.jpg',tv:'img/s1995.jpg',room:'img/s1985.jpg',empty:'img/h2025.jpg',reunion:'img/timeline/reunion.jpg',memory:'img/memories/return.jpg',adult:'img/timeline/home2005.webp',last:'img/timeline/last2065.webp'};
+const years={opening:2025,child:1989,grandma:1975,teen:1995,adult:2005,return:2025,ending:2065};
+const tracks={1975:'1975',1989:'tv80_neon',1995:'1995',2005:'2025',2025:'2025',2065:'2025'};
+const phases=['opening','child','grandma','teen','adult','return','ending'];
+let lang='es',sound=true;
+try{lang=localStorage.getItem('ecos-v12-lang')||'es';sound=localStorage.getItem('ecos-v12-sound')!=='off'}catch(e){}
+const T=(es,en)=>lang==='en'?en:es, pair=(a,b)=>[a,b], L=a=>T(...a), deep=x=>JSON.parse(JSON.stringify(x));
+function fresh(saved=[]){return {phase:'opening',place:'home',turns:0,max:0,flags:{},used:[],memories:[],history:[],checkpoints:{},endings:saved,run:1}}
+let s=fresh(), menu=true, feedback=null, modalClose=null, voice=null,music=null,musicTrack='',adBusy=false,toastTimer,focusBack,arcadeCleanup=null;
+try{let x=JSON.parse(localStorage.getItem(K));if(x&&phases.includes(x.phase)&&x.flags&&Array.isArray(x.memories)&&Array.isArray(x.history)&&Array.isArray(x.endings)&&x.checkpoints)s=x}catch(e){}
+const locations={
+ opening:{home:{name:pair('Casa · 2025','Home · 2025'),art:'alba'}},
+ child:{kitchen:{name:pair('Casa de mamá','Mum’s house'),art:'kitchen'},street:{name:pair('El barrio','The neighbourhood'),art:'street'},mansion:{name:pair('La mansión','The mansion'),art:'mansion'},bus:{name:pair('La parada','The bus stop'),art:'clara'}},
+ grandma:{room:{name:pair('Casa de la abuela','Grandma’s house'),art:'grandma'}},
+ teen:{video:{name:pair('Videoclub','Video shop'),art:'videoclub'},arcade:{name:pair('Recreativos','Arcade'),art:'arcade'},living:{name:pair('Salón','Living room'),art:'tv'},station:{name:pair('La despedida','The goodbye'),art:'street'}},
+ adult:{study:{name:pair('Tu nueva casa','Your new home'),art:'adult'},family:{name:pair('Casa de mamá','Mum’s house'),art:'kitchen'}},
+ return:{home:{name:pair('Casa · 2025','Home · 2025'),art:'alba'}},
+ ending:{home:{name:pair('El último recuerdo','The last memory'),art:'last'}}
+};
+const mem={
+ mother:{year:1989,art:'kitchen',title:pair('El desayuno de mamá','Mum’s breakfast'),line:pair('El sonido de los platos, la luz por la ventana. El recuerdo de un día cualquiera.','Plates clinking, light through the window. An ordinary day remembered.')},
+ clara:{year:1989,art:'clara',title:pair('La pulsera de Clara','Clara’s bracelet'),line:pair('Un hilo que sobrevive a los años.','A thread that survives the years.')},
+ tape:{year:1989,art:'tape',title:pair('La cinta que recuerda','The tape that remembers'),line:pair('Tres recuerdos grabados antes de que el tiempo se rompiera.','Three memories recorded before time broke.')},
+ secret:{year:1975,art:'grandma',title:pair('El secreto de la abuela','Grandma’s secret'),line:pair('Una fotografía y una nota: el tiempo puede dividirse, no borrarse.','A photo and a note: time can split, not disappear.')},
+ radio:{year:1989,art:'room',title:pair('La radio del verano','Summer radio'),line:pair('Una melodía de aquel verano.','A melody from that summer.')},
+ dani:{year:1995,art:'videoclub',title:pair('El último VHS','The last VHS'),line:pair('Dani quiere conservar la vida que conocía.','Dani wants to preserve the life he knew.')},
+ arcade:{year:1995,art:'arcade',title:pair('Los recreativos','The arcade'),line:pair('Un encuentro entre luces y máquinas.','A meeting among lights and machines.')},
+ message:{year:1995,art:'tape',title:pair('Dos caminos','Two paths'),line:pair('Una despedida no tiene por qué ser el final.','A goodbye need not be the end.')},
+ tv:{year:1995,art:'tv',title:pair('La televisión del futuro','Future television'),line:pair('La pantalla revela a la persona que puede desaparecer.','The screen reveals who may disappear.')},
+ family:{year:2005,art:'memory',title:pair('La mesa familiar','The family table'),line:pair('No todos los triunfos se pueden medir en dinero.','Not every success can be measured in money.')}
+};
+function save(){try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}
+function node(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function btn(label,fn,o={}){let e=node('button','btn'+(o.primary?' primary':''));e.type='button';e.append(node('span','',label));if(o.sub)e.append(node('small','',o.sub));e.disabled=!!o.disabled;e.onclick=()=>{if(!adBusy)fn()};return e}
+function notice(v){$('toast').textContent=v;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
+function stopVoice(){if(voice){voice.pause();voice.onended=null;voice.onerror=null;voice=null}if(music)music.volume=.27}
+function playVoice(id){stopVoice();if(!id||!sound||lang!=='es'||document.hidden)return;let a=new Audio('vo/timeline/es/'+id+'.mp3');voice=a;if(music)music.volume=.075;a.onended=a.onerror=()=>{if(voice===a)stopVoice()};a.play().catch(()=>{if(voice===a)stopVoice()})}
+function playMusic(){if(!sound||menu||document.hidden)return;let k=tracks[years[s.phase]];if(!k)return;if(music&&musicTrack===k){music.play().catch(()=>{});return}if(music)music.pause();musicTrack=k;music=new Audio('mus/'+k+'.mp3');music.loop=true;music.volume=.27;music.play().catch(()=>{})}
+function stopAudio(){stopVoice();if(music){music.pause();music=null;musicTrack=''}}
+let ac;function chime(freq=440){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(freq,ac.currentTime);o.frequency.exponentialRampToValueAtTime(freq*.72,ac.currentTime+.19);g.gain.setValueAtTime(.055,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.28);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function sdkStart(){try{window.CrazyGames?.SDK?.game?.gameplayStart?.();window.PokiSDK?.gameplayStart?.()}catch(e){}}
+function sdkStop(){try{window.CrazyGames?.SDK?.game?.gameplayStop?.();window.PokiSDK?.gameplayStop?.()}catch(e){}}
+function ad(next){const cg=window.CrazyGames?.SDK,pk=window.PokiSDK;if(!cg?.ad?.requestAd&&!pk?.commercialBreak){next();return}if(adBusy)return;adBusy=true;sdkStop();stopAudio();let settled=false;const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);adBusy=false;next();sdkStart()};const timer=setTimeout(finish,60000);try{if(cg?.ad?.requestAd)cg.ad.requestAd('midgame',{adFinished:finish,adError:finish});else Promise.resolve(pk.commercialBreak()).then(finish,finish)}catch(e){finish()}}
+function flash(){const e=$('flash');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function addHistory(es,en){s.history.push(pair(es,en));if(s.history.length>50)s.history.shift()}
+function collect(id){if(!s.memories.includes(id)){s.memories.push(id);chime(680);notice(T('Recuerdo conservado: ','Memory saved: ')+L(mem[id].title))}save()}
+function check(name){s.checkpoints[name]={flags:deep(s.flags),memories:deep(s.memories),history:deep(s.history)}}
+function phase(name,place,turns=0,keep=false){stopVoice();s.phase=name;s.place=place;if(!keep){s.turns=turns;s.max=turns;s.used=[]}feedback=null;save();flash();render()}
+function startChild(){check('child');addHistory('Volviste a 1989.','You returned to 1989.');phase('child','kitchen',4)}
+function startTeen(){check('teen');addHistory('Llegaste al verano de 1995.','You reached summer 1995.');phase('teen','video',s.flags.stable===false?2:3)}
+function startAdult(){check('adult');addHistory('Diez años después, tu vida cambia de nuevo.','Ten years later, your life changes again.');phase('adult','study',2)}
+function restore(name){if(!s.checkpoints[name])return;let p=deep(s.checkpoints[name]),endings=deep(s.endings),c=deep(s.checkpoints),run=s.run+1;s=fresh(endings);s.flags=p.flags;s.memories=p.memories;s.history=p.history;s.checkpoints=c;s.run=run;const order=['child','teen','adult'];for(let k of order.slice(order.indexOf(name)+1))delete s.checkpoints[k];menu=false;sdkStart();phase(name,name==='child'?'kitchen':name==='teen'?'video':'study',name==='child'?4:name==='teen'?(s.flags.stable===false?2:3):2)}
+function restart(){const endings=deep(s.endings),run=s.run+1;s=fresh(endings);s.run=run;menu=false;sdkStart();save();render();openingFilm()}
+function travel(p){if(!locations[s.phase]?.[p])return;if(s.place===p)return;stopVoice();s.place=p;feedback=null;save();render();chime(270)}
+function spend(id,flag,m,es,en){if(s.turns<=0||s.used.includes(id))return false;s.turns--;s.used.push(id);if(flag)s.flags[flag]=true;if(m)collect(m);feedback=pair(es,en);addHistory(es,en);save();render();return true}
+function free(id,m,es,en){if(s.used.includes(id))return;s.used.push(id);if(m)collect(m);feedback=pair(es,en);save();render()}
+function modal(title,body,options=[]){stopVoice();if(arcadeCleanup){arcadeCleanup();arcadeCleanup=null}focusBack=document.activeElement;const root=$('modal');root.replaceChildren();let h=node('h2','',title);h.id='modalHeading';root.append(h);if(body)root.append(node('p','',body));const box=node('div','buttons');options.forEach(o=>box.append(o));root.append(box);$('overlay').hidden=false;modalClose=()=>{if(arcadeCleanup){arcadeCleanup();arcadeCleanup=null}$('overlay').hidden=true;stopVoice();focusBack?.focus();modalClose=null};root.querySelector('button')?.focus();return root}
+function close(){modalClose?.()}
+function confirm(title,body,yes,fn){modal(title,body,[btn(yes,()=>{close();fn()},{primary:true}),btn(T('Volver','Back'),close)])}
+function memoryDialog(id){const m=mem[id];if(!m)return;const root=modal(L(m.title),L(m.line),[btn(T('Cerrar','Close'),close,{primary:true})]);let img=node('img','heroimg');img.src=A[m.art];img.alt=L(m.title);root.insertBefore(img,root.children[1])}
+function showAlbum(){const root=modal(T('Tu álbum de recuerdos','Your memory album'),T('Los recuerdos permanecen en esta vida. Rebobinar puede cambiar cuáles conservas.','Memories stay in this life. Rewinding may change which you keep.'),[btn(T('Cerrar álbum','Close album'),close)]);const g=node('div','albumgrid');for(let id of s.memories){const m=mem[id];if(!m)continue;const card=node('div','memorycard');let im=node('img');im.src=A[m.art];im.alt=L(m.title);card.append(im,node('p','',m.year+' · '+L(m.title)));g.append(card)}if(!s.memories.length)g.append(node('p','',T('Aún no tienes recuerdos.','You have no memories yet.')));root.insertBefore(g,root.lastChild)}
+function clockPuzzle(){const root=modal(T('El reloj de la mansión','The mansion watch'),T('Una nota de la abuela: «Vuelve a las 11:55». Ajusta la hora del reloj.','A note from Grandma: “Return to 11:55.” Set the time.'),[btn(T('Volver sin cambiarlo','Leave it as it is'),close)]);let minute=35,hour=11;const face=node('div','clockface'),hand=node('i',''),short=node('i','short'),read=node('div','clockread'),ctl=node('div','clockcontrols');face.append(hand,short);const upd=()=>{read.textContent=String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0');hand.style.transform='rotate('+(minute*6+180)+'deg)';short.style.transform='rotate('+(hour*30+minute*.5+180)+'deg)';ok.disabled=minute!==55};const ok=btn(T('Viajar a 1975','Travel to 1975'),()=>{close();if(spend('mansion','clockSet',null,'El reloj abre una memoria de 1975.','The watch opens a memory of 1975.'))phase('grandma','room',0,true)},{primary:true});ctl.append(btn('−5',()=>{minute=(minute+55)%60;upd();chime(220)}),btn('+5',()=>{minute=(minute+5)%60;upd();chime(330)}));face.addEventListener('pointerdown',e=>{let r=face.getBoundingClientRect();let angle=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2));minute=(Math.round(angle/(Math.PI*2)*12)+12)%12*5;upd()});root.insertBefore(face,root.lastChild);root.insertBefore(read,root.lastChild);root.insertBefore(ctl,root.lastChild);root.insertBefore(ok,root.lastChild);upd()}
+function tapePuzzle(){const root=modal(T('La cinta que recuerda','The tape that remembers'),T('Clara ha grabado tres fragmentos. Ordénalos reconstruyendo lo que todavía no ha sucedido.','Clara recorded three fragments. Put them in the order of the day that has not happened yet.'),[btn(T('Volver','Back'),close)]);const seg=[{id:2,t:pair('Después: el reloj se detuvo','After: the watch stopped')},{id:0,t:pair('Por la mañana: salimos de casa','Morning: we left home')},{id:1,t:pair('Mediodía: Clara subió al autobús','Noon: Clara boarded the bus')}];let chosen=[],box=node('div','tape-segments'),msg=node('p','subtle');const draw=()=>{box.replaceChildren();msg.textContent=chosen.length+'/3';for(let k of seg){box.append(btn(L(k.t),()=>{if(k.id!==chosen.length){chosen=[];msg.textContent=T('La cinta se desordena. Inténtalo otra vez.','The tape scrambled. Try again.');chime(120);setTimeout(draw,600);return}chosen.push(k.id);chime(450+k.id*100);if(chosen.length===3){close();spend('tape','tape','tape','Grabasteis una prueba que puede sobrevivir a dos futuros.','You recorded proof that can survive two futures.')}else draw()},{disabled:chosen.includes(k.id),sub:chosen.includes(k.id)?'✓':''}))}};root.insertBefore(msg,root.lastChild);root.insertBefore(box,root.lastChild);draw()}
+function arcade(){const root=modal(T('Una partida con alguien especial','A game with someone special'),T('Mueve la nave y recoge estrellas durante 12 segundos. Jugar basta para conocer a tu futuro amor; tu puntuación es un pequeño recuerdo.','Move your ship and catch stars for 12 seconds. Playing is enough to meet your future love; your score is a keepsake.'),[]);const hud=node('div','arcadehud'),score=node('span','','0'),time=node('span','','12 s'),cab=node('div','arcadebox'),canvas=node('canvas'),ar=node('div','arrows'),end=node('p','subtle');canvas.width=640;canvas.height=360;cab.append(canvas);hud.append(score,time);root.append(hud,cab,ar,end);let ctx=canvas.getContext('2d'),x=320,stars=[],points=0,started=false,t0=0,last=0,spawn=0,frame=0,finished=false;let arrows=new Set();const move=d=>{x=Math.max(24,Math.min(616,x+d))};const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);begin.remove();end.textContent=T('Puntuación: ','Score: ')+points;let b=btn(T('Quedarte a hablar con esa persona','Stay and talk to that person'),()=>{close();s.flags.arcadeScore=points;spend('arcade','partner','arcade','Conociste a la persona con la que algún día tendrás a Alba.','You met the person you will one day have Alba with.')},{primary:true});root.append(b);b.focus()};function draw(ts){if(finished)return;if(!t0)t0=ts;let elapsed=(ts-t0)/1000,dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(arrows.has('ArrowLeft'))move(-300*dt);if(arrows.has('ArrowRight'))move(300*dt);if(elapsed-spawn>.48){spawn=elapsed;stars.push({x:35+Math.random()*570,y:-10,v:115+Math.random()*100})}ctx.fillStyle='#0c142b';ctx.fillRect(0,0,640,360);ctx.strokeStyle='#253760';for(let i=0;i<640;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,360);ctx.stroke()}for(let st of stars){st.y+=st.v*dt;if(st.y>308&&st.y<345&&Math.abs(st.x-x)<32){points+=10;st.y=500;chime(730)}ctx.fillStyle='#ffe2a1';ctx.beginPath();ctx.arc(st.x,st.y,6,0,Math.PI*2);ctx.fill()}stars=stars.filter(st=>st.y<370);ctx.fillStyle='#7edce8';ctx.beginPath();ctx.moveTo(x,306);ctx.lineTo(x-25,344);ctx.lineTo(x+25,344);ctx.closePath();ctx.fill();ctx.fillStyle='#e2f6ff';ctx.fillRect(x-4,344,8,7);score.textContent=T('Puntos: ','Score: ')+points;time.textContent=Math.max(0,Math.ceil(12-elapsed))+' s';if(elapsed>=12){finish();return}frame=requestAnimationFrame(draw)}
+ const kd=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();arrows.add(e.key)}},ku=e=>arrows.delete(e.key);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);arcadeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};cab.addEventListener('pointerdown',e=>{let r=cab.getBoundingClientRect();x=(e.clientX-r.left)/r.width*640;cab.setPointerCapture?.(e.pointerId)});cab.addEventListener('pointermove',e=>{if(e.buttons){let r=cab.getBoundingClientRect();x=(e.clientX-r.left)/r.width*640}});ar.append(btn('←',()=>move(-65)),btn('→',()=>move(65)));const begin=btn(T('Jugar','Play'),()=>{if(started)return;started=true;begin.remove();frame=requestAnimationFrame(draw)},{primary:true});root.append(begin,btn(T('Jugar sin límite de tiempo / continuar','Skip timed play / continue'),finish));ctx.fillStyle='#0c142b';ctx.fillRect(0,0,640,360);ctx.fillStyle='#7edce8';ctx.fillRect(290,318,60,8)}
+function busDecision(){const f=s.flags;modal(T('11:58. Clara tiene que elegir.','11:58. Clara has to choose.'),T('El reloj empieza a vibrar. Si Clara cruza la fisura, todos la olvidarán.','The watch starts vibrating. If Clara crosses the rift, everyone will forget her.'),[btn(T('Pedirle que se quede','Ask her to stay'),()=>resolveClara(true,false),{sub:T('Detener el autobús','Stop the bus')}),btn(T('Dejar que siga su camino','Let her go'),()=>resolveClara(false,true),{sub:T('Respetar su decisión','Respect her decision')}),btn(T('Darle la cinta y unir los futuros','Give her the tape to join both timelines'),()=>resolveClara(true,true),{primary:!!f.tape&&!!f.secret,disabled:!f.tape||!f.secret,sub:!f.tape||!f.secret?T('Necesitas cinta y secreto','Need tape and secret'):'✦'}),btn(T('Volver al barrio','Return to neighbourhood'),close)]);playVoice('crossroads')}
+function resolveClara(saved,stable){close();s.flags.clara=saved;s.flags.stable=stable;addHistory(saved?stable?'Conservaste a Clara sin romper el futuro.':'Clara sobrevivió, pero el reloj perdió estabilidad.':'Clara desapareció de aquella línea temporal.',saved?stable?'You kept Clara without breaking the future.':'Clara survived, but the watch became unstable.':'Clara disappeared from that timeline.');save();feedback=pair(saved?'Clara te aprieta la mano.':'La pulsera queda en tu mano.',saved?'Clara squeezes your hand.':'The bracelet stays in your hand.');claraFilm(saved,stable,()=>ad(startTeen))}
+function stationDecision(){const f=s.flags;modal(T('Dos billetes. Una vida.','Two tickets. One life.'),T('Si te marchas con Dani, no comenzarás la vida de Alba. Si te quedas, tu amigo seguirá su camino.','If you leave with Dani, Alba’s life will never begin. If you stay, your friend will go his own way.'),[btn(T('Irte con Dani','Leave with Dani'),()=>resolveTeen('leave'),{sub:T('El tren sale esta noche','The train leaves tonight')}),btn(T('Quedarte en el pueblo','Stay in town'),()=>resolveTeen('stay')),btn(T('Despedirte sin perder su amistad','Say goodbye without losing your friendship'),()=>resolveTeen('together'),{primary:!!f.daniTrust&&!!f.message&&!!f.partner,disabled:!f.daniTrust||!f.message||!f.partner,sub:!f.daniTrust||!f.message||!f.partner?T('Faltan recuerdos de 1995','Missing 1995 memories'):'✦'}),btn(T('Volver','Back'),close)]);playVoice('ep2decision')}
+function resolveTeen(mode){close();const f=s.flags;f.alba=mode!=='leave'&&!!f.partner;f.dani=mode==='leave'||mode==='together'&&!!f.daniTrust&&!!f.message;addHistory(mode==='leave'?'Te marchaste con Dani.':'Elegiste quedarte en tu pueblo.',mode==='leave'?'You left with Dani.':'You chose to stay in your town.');save();teenFilm(mode,()=>ad(startAdult))}
+function adultDecision(){const f=s.flags;modal(T('2005. La llamada que cambia tu vida.','2005. The call that changes your life.'),T('Te ofrecen un trabajo lejos. Mamá quiere que estés en la cena de esta noche. Puedes construir tu carrera, pero el tiempo con ella no vuelve.','You are offered a job far away. Mum wants you at dinner tonight. You can build a career, but time with her never returns.'),[btn(T('Aceptar el trabajo y marcharte','Take the job and leave'),()=>finishAdult('career'),{sub:T('La oferta vence hoy','The offer expires today')}),btn(T('Quedarte cerca de tu familia','Stay close to your family'),()=>finishAdult('family')),btn(T('Negociar otro horario para estar presente','Negotiate a different schedule so you can be there'),()=>finishAdult('balance'),{primary:!!f.called&&!!f.contract,disabled:!f.called||!f.contract,sub:!f.called||!f.contract?T('Habla con mamá y revisa la oferta','Call Mum and review the offer'):'✦'}),btn(T('Volver','Back'),close)])}
+function finishAdult(mode){close();s.flags.family=mode!=='career';s.flags.career=mode!=='family';s.flags.balance=mode==='balance';if(s.flags.family)collect('family');addHistory(mode==='career'?'Elegiste avanzar en tu carrera lejos de casa.':mode==='balance'?'Encontraste tiempo para la familia y tu carrera.':'Elegiste estar cerca de tu familia.',mode==='career'?'You chose a career far from home.':mode==='balance'?'You found time for family and career.':'You chose to stay close to family.');const id=endID();if(!s.endings.includes(id))s.endings.push(id);phase('return','home');if(s.flags.alba)playVoice(s.flags.dani?'ep2reconciled':'ep2home')}
+function endID(){return ['clara','dani','alba','family'].map(k=>s.flags[k]?'1':'0').join('')}
+function resultRows(){let f=s.flags;let a=(value,yes,no)=>value===true?[yes,'good']:value===false?[no,'bad']:[T('Por descubrir','Unknown'),''];return [
+ ['Clara',...a(f.clara,T('Existe','Exists'),T('Borrada','Erased'))],
+ ['Dani',...a(f.dani,T('Sigue contigo','Still with you'),T('Se alejó','Drifted away'))],
+ ['Alba',...a(f.alba,T('Ha nacido','Was born'),T('Nunca nació','Never born'))],
+ [T('Familia','Family'),...a(f.family,T('Cerca de ti','Close to you'),T('Distante','Distant'))]]
 }
-const ENDS={
- both:{img:'img/timeline/reunion.jpg',fy:.4,vo:'bothEnding',t:['Las dos vidas','Both lives'],p:['Clara subió al autobús con la cinta y la pulsera. Treinta y seis años después, llama a tu puerta. Nadie la había olvidado: tú te encargaste de eso.','Clara got on the bus with the tape and the bracelet. Thirty-six years later, she knocks on your door. Nobody forgot her: you made sure of that.']},
- unchanged:{img:'img/memories/family1975.jpg',fy:.4,vo:'unchanged',t:['El recuerdo que solo es tuyo','The memory that is only yours'],p:['Clara se quedó. Pero el mundo siguió borrándola, foto a foto. Solo tú sigues recordando su nombre.','Clara stayed. But the world kept erasing her, photo by photo. Only you still remember her name.']},
- fractured:{img:'img/s1995.jpg',fy:.5,vo:'fractured',t:['El futuro roto','The broken future'],p:['El autobús se fue. Al volver a 2025, tu familia te mira como a un desconocido. Algo se ha roto en el tiempo… y aún puedes arreglarlo.','The bus left. Back in 2025, your family looks at you like a stranger. Something broke in time… and you can still fix it.']}};
-async function ending(k){const E=ENDS[k];flash();music(k==='fractured'?'2025':'1995');
- await scene(E.img,.5,E.fy);year(2025,tr('FINAL','ENDING'));
- if(!ST.endings.includes(k)){ST.endings.push(k);save()}
- await voice(E.vo);await wait(600);ADS.stop();
- const el=$('end');el.hidden=false;const n=ST.endings.length;
- el.innerHTML=`<h2>${tr('FINAL','ENDING')} ${n}/3</h2><h3>${tr(...E.t)}</h3><p>${tr(...E.p)}</p><div class="dots">${['both','unchanged','fractured'].map(x=>`<span class="${ST.endings.includes(x)?'on':''}"></span>`).join('')}</div>`;
- const btn=(l,f,main)=>{const b=document.createElement('button');b.className='btn'+(main?' main':'');b.textContent=l;b.onclick=f;el.append(b)};
- if(n<3)btn(tr('Volver a 11:58 y elegir otro final','Go back to 11:58 and choose another ending'),()=>ADS.mid(()=>{el.hidden=true;replayEnd()}),true);
- else btn(tr('★ Has descubierto los 3 finales','★ You found all 3 endings'),()=>{},true);
- btn(tr('Compartir mi final','Share my ending'),()=>share(E));
- btn(tr('✨ Más historias de ECOS','✨ More ECOS stories'),()=>{location.href='mas.html'});
- btn(tr('Empezar de nuevo','Start over'),()=>ADS.mid(()=>location.reload()));}
-async function replayEnd(){flash();music('1985');await scene('img/timeline/clara.jpg',.63,.3,false);year(1989,'11:58');await say(tr('El reloj te devuelve a la plaza. El motor del autobús. Clara, mirándote.','The watch takes you back to the square. The bus engine. Clara, looking at you.'));ADS.start();
- const fin=await choose([['fractured',tr('Dejar que suba al autobús','Let her get on the bus'),tr('DEJARLA IR','LET HER GO')],['unchanged',tr('Retenerla aquí, contigo','Keep her here, with you'),tr('RETENERLA','KEEP HER')],['both',tr('Darle la cinta y la pulsera','Give her the tape and the bracelet'),tr('LOS DOS FUTUROS','BOTH FUTURES')]]);SFX.heart();ending(fin)}
-function share(E){const text=tr(`He jugado a ECOS y mi final ha sido «${E.t[0]}» (${ST.endings.length}/3). ¿Tú salvarías a Clara?`,`I played ECOS and got “${E.t[1]}” (${ST.endings.length}/3). Would you save Clara?`);const url=location.href.split('#')[0];
- if(navigator.share)navigator.share({title:'ECOS',text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+' '+url);toast(tr('Copiado','Copied'))}catch(e){}}}
+function futureArt(){const f=s.flags;return f.alba===false?'empty':f.clara&&f.dani&&f.alba?'reunion':'alba'}
+function share(){const f=s.flags,n=['clara','dani','alba','family'].filter(k=>f[k]).length;let text=T('Mi destino en ECOS: ','My destiny in ECOS: ')+n+'/4 · '+resultRows().map(r=>(r[2]==='good'?'✓ ':'✕ ')+r[0]).join(' · ')+'\n'+T('¿Qué cambiarías tú?','What would you change?')+'\nhttps://trincheralibre-dotcom.github.io/ecos/';if(navigator.share){navigator.share({title:'ECOS',text}).catch(()=>{})}else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>notice(T('Resultado copiado','Result copied')),()=>notice(text));else notice(text)}
+function shareCard(){const c=document.createElement('canvas');c.width=1080;c.height=1080;let ctx=c.getContext('2d'),img=new Image();const paint=()=>{ctx.fillStyle='#201910';ctx.fillRect(0,0,1080,1080);if(img.complete&&img.naturalWidth){let scale=Math.max(1080/img.naturalWidth,1080/img.naturalHeight);ctx.drawImage(img,(1080-img.naturalWidth*scale)/2,(1080-img.naturalHeight*scale)/2,img.naturalWidth*scale,img.naturalHeight*scale)}ctx.fillStyle='#100c08c4';ctx.fillRect(0,0,1080,1080);ctx.fillStyle='#f9dca2';ctx.font='bold 105px sans-serif';ctx.fillText('ECOS',72,145);ctx.fillStyle='#fff5de';ctx.font='bold 46px sans-serif';ctx.fillText(T('Mi futuro','My future'),75,225);ctx.font='38px sans-serif';resultRows().forEach((r,i)=>{ctx.fillStyle=r[2]==='good'?'#b3edc6':'#f9aaa6';ctx.fillText((r[2]==='good'?'✓ ':'× ')+r[0]+': '+r[1],78,360+i*105)});ctx.fillStyle='#f9dca2';ctx.font='bold 38px sans-serif';ctx.fillText(T('¿Qué cambiarías tú?','What would you change?'),75,895);ctx.font='24px sans-serif';ctx.fillText('trincheralibre-dotcom.github.io/ecos',75,950);c.toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ECOS-mi-destino.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},'image/png')};img.onload=paint;img.onerror=paint;img.src=A[futureArt()]}
 
-/* ---------- UI ---------- */
-function applyLang(){document.documentElement.lang=LANG;$('bLang').textContent=LANG==='es'?'EN':'ES';$('bLang2').textContent=LANG==='es'?'English':'Español';$('tTag').innerHTML=tr('Hay una niña en tus fotos.<br>Nadie recuerda quién es.<br><i>Excepto tú.</i>','There’s a girl in your photos.<br>No one remembers who she is.<br><i>Except you.</i>');$('bStart').textContent=tr('EMPEZAR','START');$('tHead').textContent=tr('🎧 Mejor con auriculares · 12 minutos','🎧 Best with headphones · 12 minutes');$('bMore').textContent=tr('✨ Más historias','✨ More stories')}
-const swapLang=()=>{LANG=LANG==='es'?'en':'es';try{localStorage.setItem('ecos-lang',LANG)}catch(e){}applyLang()};
-$('bLang').onclick=e=>{e.stopPropagation();swapLang()};$('bLang2').onclick=swapLang;
-$('bSnd').onclick=e=>{e.stopPropagation();SOUND=!SOUND;$('bSnd').textContent=SOUND?'🔊':'🔇';muteAll(false)};
-$('bMore').onclick=()=>{location.href='mas.html'};
-$('bStart').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();const t=$('title');t.style.transition='opacity 1.2s';t.style.opacity=0;SFX.thunder();setTimeout(()=>{t.remove();story()},1100)};
-document.addEventListener('dragstart',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend();musicEl&&musicEl.pause();voiceEl&&voiceEl.pause()}else{AC.resume();musicEl&&musicEl.play().catch(()=>{})}});
-applyLang();
-window.__ecos={ST,ENDS};
-</script>
-</body></html>
+/* Short, skippable interactive cinematics. All frames are original game art. */
+let filmToken=0, filmEnd=null, filmNotes=[];
+function filmScore(mood){
+ if(!sound||document.hidden)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const notes=mood==='lost'?[220,261.63,293.66,196]:mood==='warm'?[261.63,329.63,392,523.25]:[146.83,220,261.63,293.66];
+ const at=ac.currentTime;
+ notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,at+i*.19);g.gain.linearRampToValueAtTime(.055,at+i*.19+.16);g.gain.exponentialRampToValueAtTime(.0001,at+i*.19+2.5);o.connect(g);g.connect(ac.destination);o.start(at+i*.19);o.stop(at+i*.19+2.6);filmNotes.push(o);o.onended=()=>{filmNotes=filmNotes.filter(x=>x!==o)}});
+ }catch(e){}
+}
+function stopFilmNotes(){for(const o of filmNotes){try{o.stop()}catch(e){}}filmNotes=[]}
+function film(frames,after){
+ const root=$('film');if(!root.hidden)return;let i=0,done=false,token=++filmToken;stopVoice();if(music)music.volume=.10;root.hidden=false;document.body.style.overflow='hidden';const lastFocus=document.activeElement;
+ function finish(){if(done)return;done=true;++filmToken;stopFilmNotes();stopVoice();root.hidden=true;root.replaceChildren();document.body.style.overflow='';filmEnd=null;if(music)music.volume=.27;lastFocus?.focus();after?.()}
+ filmEnd=finish;
+ function frame(){
+  if(done||token!==filmToken)return;if(i>=frames.length){finish();return}const f=frames[i];stopFilmNotes();stopVoice();root.replaceChildren();const shot=node('div','film-shot film-cut '+(f.mood||'')), im=node('img');im.src=A[f.art];im.alt='';shot.append(im);const dust=node('div','film-dust');for(let k=0;k<16;k++){const p=node('i');p.style.left=(k*43%100)+'%';p.style.top=(35+k*31%65)+'%';p.style.animationDelay=(-k*.57)+'s';dust.append(p)}
+  const top=node('div','film-top'),year=node('span','film-year',String(f.year||'')),skip=node('button','film-skip',T('Saltar escena','Skip scene'));skip.onclick=finish;top.append(year,skip);
+  const caption=node('div','film-caption'),tag=node('div','eyebrow',L(f.tag||pair('Un recuerdo','A memory'))),title=node('h2','',L(f.title)),p=node('p','',L(f.body)),ctrl=node('div','film-controls'),next=node('button','film-next',i===frames.length-1?T('Continuar','Continue'):T('Siguiente','Next')),prog=node('div','film-progress');frames.forEach((_,n)=>prog.append(node('i',n<=i?'on':'')));next.onclick=()=>{i++;frame()};ctrl.append(next,prog);caption.append(tag,title,p,ctrl);root.append(shot,dust,node('div','film-grain'),top,caption);filmScore(f.mood);if(f.voice)playVoice(f.voice);next.focus();
+ }
+ frame()
+}
+function F(art,year,tag,title,body,mood='',voice){return {art,year,tag,title,body,mood,voice}}
+function openingFilm(){
+ film([
+ F('alba',2025,pair('23:54 · Tu casa','11:54 PM · Home'),pair('Papá, mírame.','Dad, look at me.'),pair('Alba te sujeta la mano. Sobre la mesa, una fotografía empieza a perder su rostro.','Alba holds your hand. On the table, a photograph begins to lose her face.'),'','ep2start'),
+ F('empty',2025,pair('Un segundo después','One second later'),pair('La habitación ya no es la misma.','The room has changed.'),pair('Su taza sigue caliente. Pero su nombre está desapareciendo del mundo. Solo tú puedes recordarla.','Her cup is still warm. But her name is disappearing from the world. Only you can remember her.'),'lost'),
+ F('watch',1989,pair('Un verano cualquiera','An ordinary summer'),pair('Todo empezó el día que Clara desapareció.','It began the day Clara disappeared.'),pair('El reloj de tu abuelo conserva ese día. Puedes volver, pero cada decisión cambiará la vida que conoces.','Grandfather’s watch holds that day. You can go back, but every decision will change the life you know.'),'warm')
+ ],()=>{s.flags.openingSeen=true;save();render()})
+}
+function claraFilm(saved,stable,next){
+ film([
+ F('clara',1989,pair('11:59 · La parada','11:59 AM · Bus stop'),saved?pair('Clara te aprieta la mano.','Clara squeezes your hand.'):pair('Clara se despide.','Clara says goodbye.'),saved?pair('«¿Me recordarás cuando seas mayor?» La pulsera queda entre los dos.','“Will you remember me when you grow up?” The bracelet stays between you.'):pair('El motor arranca. Ella sonríe desde la ventana, sin saber que mañana nadie dirá su nombre.','The engine starts. She smiles from the window, not knowing that tomorrow no one will say her name.'),saved?'warm':'lost'),
+ F(saved?'reunion':'empty',2025,pair('Una onda en el tiempo','A ripple in time'),saved?pair('Su nombre vuelve al álbum.','Her name returns to the album.'):pair('Una fotografía cambia.','A photograph changes.'),saved?stable?pair('La cinta ha unido los recuerdos. Por primera vez, el futuro no tiembla.','The tape joined the memories. For the first time, the future is steady.'):pair('El reloj se agrieta: conservar a Clara ha tenido un precio.','The watch cracks: keeping Clara came at a price.'):pair('Han desaparecido sus fiestas, su risa, su cumpleaños. Pero tú sigues recordando.','Her parties, laughter and birthday are gone. But you still remember.'),saved?'warm':'lost')
+ ],next)
+}
+function teenFilm(mode,next){
+ let f=s.flags;
+ film([
+ F('videoclub',1995,pair('21:00 · El último billete','9 PM · The last ticket'),mode==='leave'?pair('Subes con Dani.','You leave with Dani.'):mode==='together'?pair('Los amigos también saben despedirse.','Friends know how to say goodbye.'):pair('El asiento de al lado queda vacío.','The seat beside him stays empty.'),mode==='leave'?pair('Nunca sabréis qué habría pasado si te hubieras quedado.','You will never know what would have happened if you stayed.'):mode==='together'?pair('Grabáis un último mensaje. No prometéis quedaros; prometéis no perderos.','You record one last message. You do not promise to stay; you promise not to lose each other.'):pair('Dani guarda el billete. No se atreve a mirar atrás.','Dani puts away the ticket. He cannot look back.'),mode==='stay'?'lost':'warm'),
+ F(f.alba?'alba':'empty',2025,pair('Treinta años después','Thirty years later'),f.alba?pair('Alba vuelve a aparecer.','Alba reappears.'):pair('Nunca hubo una habitación para Alba.','There was never a bedroom for Alba.'),f.alba?pair('La cinta recupera su voz. Aquella tarde en los recreativos cambió tu vida.','The tape recovers her voice. That afternoon at the arcade changed your life.'):pair('Ni sus dibujos, ni sus primeros pasos, ni sus llamadas. El futuro ha cambiado para siempre.','No drawings, first steps or calls. The future has changed forever.'),f.alba?'warm':'lost')
+ ],next)
+}
+function finalFilm(next){
+ const f=s.flags,a=[];
+ a.push(F('kitchen',1989,pair('Tu infancia','Your childhood'),f.mum?pair('Aquel desayuno sí se quedó contigo.','That breakfast stayed with you.'):pair('Hubo días que pasaron sin que miraras atrás.','Some days went by without you looking back.'),f.mum?pair('Mamá no sabía que abrazabas a alguien que habías perdido hacía años.','Mum did not know you were hugging someone you lost years ago.'):pair('Aquella mañana parecía que había tiempo para todo.','That morning, it seemed there was time for everything.'),'warm'));
+ a.push(F('clara',1989,pair('Clara','Clara'),f.clara?pair('Existe una vida más.','One more life exists.'):pair('Una sonrisa que solo tú recuerdas.','A smile only you remember.'),f.clara?pair('No era una niña de una foto. Era una persona con toda una vida por delante.','She was not a girl in a photograph. She was a person with a whole life ahead.'):pair('El reloj conservó su nombre. El mundo no.','The watch kept her name. The world did not.'),f.clara?'warm':'lost'));
+ a.push(F('videoclub',1995,pair('Dani','Dani'),f.dani?pair('La amistad sobrevivió a los años.','Friendship survived the years.'):pair('A veces, una despedida es para siempre.','Sometimes goodbye is forever.'),f.dani?pair('Aún guardáis la cinta que grabasteis aquel verano.','You still keep the tape from that summer.'):pair('El número que prometiste llamar ya no funciona.','The number you promised to call no longer works.'),f.dani?'warm':'lost'));
+ a.push(F(f.alba?'alba':'empty',2025,pair('Alba','Alba'),f.alba?pair('«¿Papá?»','“Dad?”'):pair('Silencio al otro lado de la puerta.','Silence on the other side of the door.'),f.alba?pair('La voz que te trajo hasta aquí sigue existiendo.','The voice that brought you here still exists.'):pair('Nadie llama. No existe una hija que te espere. Tú eres el único que recuerda.','Nobody calls. No daughter waits for you. You alone remember.'),f.alba?'warm':'lost'));
+ a.push(F('last',2065,pair('86 años','Age 86'),pair('Toda una vida en tus manos.','A whole life in your hands.'),f.family?pair('Alguien se sienta a tu lado. Abres el álbum. No todo salió bien, pero no estás solo.','Someone sits beside you. You open the album. Not everything went well, but you are not alone.'):pair('La casa se queda en silencio. Abres el álbum y piensas en las llamadas que no hiciste.','The house falls silent. You open the album and think about the calls you never made.'),f.family?'warm':'lost'));
+ film(a,next)
+}
+/* Period-style, original fictional TV channels. No licensed broadcast clips. */
+function retroTV(){
+ free('radio','radio','La radio vuelve a sonar como aquel verano.','The radio sounds just like that summer.');
+ const root=modal(T('La televisión del verano','Summer television'),T('Gira el dial. Cada canal es una recreación original de aquella época.','Turn the dial. Each channel is an original period recreation.'),[btn(T('Volver a la habitación','Return to the room'),close,{primary:true})]);
+ const channels=[
+ {freq:'88.4',art:'room',tag:pair('CANAL 1 · VERANO 89','CHANNEL 1 · SUMMER 89'),title:pair('La tarde de los dibujos','Cartoon afternoon'),lower:pair('A continuación: la merienda','Up next: snack time')},
+ {freq:'95.5',art:'street',tag:pair('RADIO VERANO · FM','SUMMER RADIO · FM'),title:pair('La canción de tu verano','The song of your summer'),lower:pair('En directo desde el paseo','Live from the promenade')},
+ {freq:'103.1',art:'clara',tag:pair('SEÑAL DESCONOCIDA','UNKNOWN SIGNAL'),title:pair('«No me olvides.»','“Don’t forget me.”'),lower:pair('Interferencia temporal · 1989','Temporal interference · 1989')}
+ ];let n=0;const screen=node('div','crt'),controls=node('div','radio-controls'),read=node('div','radio-read');function draw(){const c=channels[n],im=node('img'),t=node('strong','',L(c.title)),tag=node('small','',L(c.tag)),lo=node('div','lower',L(c.lower));im.src=A[c.art];im.alt='';screen.replaceChildren(im,tag,t,lo);read.textContent=c.freq+' FM';filmScore(n===2?'lost':'warm')}controls.append(btn('−',()=>{n=(n+2)%3;draw()}),read,btn('+',()=>{n=(n+1)%3;draw()}));root.insertBefore(screen,root.lastChild);root.insertBefore(controls,root.lastChild);draw()
+}
+
+function costLabel(id,lock){return s.used.includes(id)?T('Hecho','Done'):lock?T('Falta algo','Locked'):s.turns<=0?T('Sin tiempo','No time'):T('1 acción','1 action')}
+function spot(label,x,y,fn,o={}){const b=node('button','spot'+(o.done?' done':''));b.style.left=x+'%';b.style.top=y+'%';b.textContent=label;b.type='button';if(o.sub)b.append(node('small','',o.sub));b.disabled=!!o.disabled;b.onclick=()=>{if(!adBusy)fn()};$('hotspots').append(b)}
+function actionSpot(id,label,x,y,fn,lock=false){spot(label,x,y,fn,{done:s.used.includes(id),disabled:s.used.includes(id)||s.turns<=0||lock,sub:costLabel(id,lock)})}
+function optionalSpot(id,label,x,y,fn){spot(label,x,y,fn,{done:s.used.includes(id),sub:s.used.includes(id)?T('Recuerdo guardado','Memory saved'):T('Recuerdo · libre','Memory · free')})}
+function scene(title,body,tag,buttons=[]){const d=$('dialogue');d.replaceChildren(node('div','who',tag),node('h1','',title),node('p','',body));if(feedback)d.append(node('p','feedback',L(feedback)));if(buttons.length){let b=node('div','buttons');buttons.forEach(x=>b.append(x));d.append(b)}}
+function renderScene(){const f=s.flags,p=s.phase,l=s.place;const h=$('hotspots');h.replaceChildren();let loc=locations[p][l]||Object.values(locations[p])[0];let art=p==='return'?futureArt():loc.art;const img=$('image');if(img.getAttribute('src')!==A[art]){const next=img.cloneNode(false);next.src=A[art];next.alt=L(loc.name);img.replaceWith(next)}$('world').dataset.year=years[p];$('location').textContent=L(loc.name);
+ switch(p){
+ case 'opening':scene(T('Tu hija desaparece delante de ti.','Your daughter is disappearing before you.'),T('Alba te ha dejado una cinta del futuro. Si el verano de 1989 cambia, tal vez ella nunca nazca.','Alba left you a tape from the future. If summer 1989 changes, she may never be born.'),T('2025 · 46 años','2025 · Age 46'),[btn(T('Volver al verano de 1989','Return to summer 1989'),startChild,{primary:true})]);spot(T('Escuchar a Alba','Listen to Alba'),76,53,()=>playVoice('ep2start'));break;
+ case 'child':
+ if(l==='kitchen'){scene(T('Mamá todavía es joven.','Mum is young again.'),T('Acabas de despertar con diez años. Antes de las doce, debes encontrar a Clara y descubrir por qué el mundo la olvidó.','You have just awoken aged ten. Before noon, find Clara and discover why the world forgot her.'),T('1989 · 08:12','1989 · 08:12'),[btn(T('Salir al barrio','Go outside'),()=>travel('street'),{primary:true})]);actionSpot('mum',T('Desayunar con mamá','Have breakfast with Mum'),68,47,()=>spend('mum','mum','mother','Guardas el recuerdo de un desayuno con mamá.','You keep a memory of breakfast with Mum.'));optionalSpot('radio',T('Sintonizar la tele y radio','Tune the TV and radio'),31,38,retroTV)}
+ if(l==='street'){scene(T('El último verano de Clara.','Clara’s last summer.'),T('La encuentras jugando en el barrio. A mediodía tiene que subir al autobús con el reloj de su abuelo.','You find her playing in the neighbourhood. At noon she must board the bus with her grandfather’s watch.'),T('1989 · El barrio','1989 · The neighbourhood'),[btn(T('Ir a la mansión','Go to the mansion'),()=>travel('mansion')),btn(T('Ir a la parada','Go to the bus stop'),()=>travel('bus'))]);actionSpot('meet',T('Hablar con Clara','Talk to Clara'),68,42,()=>{if(spend('meet','metClara','clara','Clara te reconoce y te da su pulsera.','Clara recognizes you and gives you her bracelet.'))playVoice('street')});actionSpot('tape',T('Grabar una cinta','Record a tape'),29,50,tapePuzzle,!f.metClara)}
+ if(l==='mansion'){scene(T('Algo se mueve dentro del reloj.','Something moves inside the watch.'),T('La mansión conserva el reloj de tu abuelo. Una nota hace referencia a un momento anterior a tu nacimiento.','The mansion holds your grandfather’s watch. A note refers to a time before you were born.'),T('1989 · La mansión','1989 · The mansion'),[btn(T('Volver al barrio','Return to the neighbourhood'),()=>travel('street'))]);actionSpot('mansion',T('Activar el reloj','Activate the watch'),54,42,clockPuzzle)}
+ if(l==='bus'){scene(T('Clara te espera.','Clara is waiting.'),T('El autobús parte a las doce. Mira el estado del futuro antes de elegir.','The bus leaves at noon. Look at the future before deciding.'),T('1989 · 11:58','1989 · 11:58'),[btn(T('Decisión final de 1989','Final decision of 1989'),busDecision,{primary:true})]);spot(T('Acercarte a Clara','Approach Clara'),71,46,busDecision)}
+ break;
+ case 'grandma':scene(T('1975. Tu abuela te reconoce.','1975. Grandma recognizes you.'),T('Ella conoció el secreto del reloj antes de que nacieras. Escucha lo que sabe.','She knew the watch’s secret before you were born. Listen to what she knows.'),T('1975 · Una memoria','1975 · A memory'),[btn(T('Escuchar y volver a 1989','Listen and return to 1989'),()=>{s.flags.secret=true;collect('secret');addHistory('Descubriste que una grabación puede unir los futuros.','You learned a recording can join timelines.');phase('child','mansion',0,true)},{primary:true})]);spot(T('Escuchar a la abuela','Listen to Grandma'),62,44,()=>playVoice('grandma'));break;
+ case 'teen':
+ if(l==='video'){scene(T('Dani se marcha esta noche.','Dani leaves tonight.'),T('Tienes dieciséis años. Tu mejor amigo quiere que viajes con él. Pero otra decisión de esta misma tarde puede determinar si Alba nace.','You are sixteen. Your best friend wants you to leave with him. But another decision this afternoon may determine whether Alba is born.'),T('1995 · 17:06','1995 · 17:06'),[btn(T('Ir a los recreativos','Go to the arcade'),()=>travel('arcade'),{primary:true})]);actionSpot('dani',T('Escuchar a Dani','Listen to Dani'),72,38,()=>{if(spend('dani','daniTrust','dani','Dani ya no siente que está solo.','Dani no longer feels alone.'))playVoice('ep2secret')});actionSpot('message',T('Grabar un mensaje juntos','Record a message together'),24,53,()=>spend('message','message','message','La cinta conserva vuestra amistad.','The tape preserves your friendship.'),!f.daniTrust)}
+ if(l==='arcade'){scene(T('Una partida puede cambiar tu vida.','One game can change your life.'),T('Reconoces a la persona que un día será parte de tu familia. Las máquinas están encendidas.','You recognize the person who will one day be part of your family. The machines are on.'),T('1995 · Recreativos','1995 · Arcade'),[btn(T('Volver al videoclub','Return to the video shop'),()=>travel('video'))]);actionSpot('arcade',T('Jugar una partida','Play a game'),55,43,arcade)}
+ if(l==='living'){scene(T('El televisor muestra tu futuro.','The television shows your future.'),T('Una grabación de 2025 aparece en mitad de la imagen. Puedes escuchar a Alba sin gastar tiempo.','A recording from 2025 appears on the screen. You can listen to Alba without spending time.'),T('1995 · Salón','1995 · Living room'),[btn(T('Buscar a Dani','Find Dani'),()=>travel('video'))]);optionalSpot('tv',T('Ver la grabación','Watch the recording'),43,49,()=>{free('tv','tv','Alba te pide que no abandones a Dani por ella.','Alba asks you not to abandon Dani for her.');playVoice('ep2tape')})}
+ if(l==='station'){scene(T('Hay dos billetes.','There are two tickets.'),T('Dani te espera. Las decisiones de esta tarde ya han cambiado lo que te espera en 2025.','Dani is waiting. The choices this afternoon have already changed what awaits you in 2025.'),T('1995 · 20:52','1995 · 20:52'),[btn(T('Elegir si te marchas','Choose whether to leave'),stationDecision,{primary:true})]);spot(T('Hablar con Dani','Talk to Dani'),63,43,stationDecision)}
+ break;
+ case 'adult':
+ if(l==='study'){scene(T('2005. Una oportunidad inesperada.','2005. An unexpected opportunity.'),T('Tienes 26 años. Una oferta de trabajo puede llevarte lejos de casa. '+(f.alba?'Alba acaba de llegar a tu vida.':'Tu casa es muy distinta de la que recordabas.'), 'You are 26. A job offer could take you far from your home. '+(f.alba?'Alba has just arrived in your life.':'Your home is very different from what you remember.')),T('2005 · Tu nueva vida','2005 · Your new life'),[btn(T('Tomar una decisión','Make a decision'),adultDecision,{primary:true})]);actionSpot('contract',T('Revisar la oferta','Review the offer'),42,48,()=>spend('contract','contract',null,'Descubres que el horario se puede negociar.','You learn that the hours can be negotiated.'))}
+ if(l==='family'){scene(T('¿Cuándo fue la última vez que llamaste?','When did you last call?'),T('Mamá prepara una cena familiar. '+(f.mum?'El desayuno de 1989 vuelve a tu memoria.':'Apenas recuerdas la última vez que os sentasteis juntos.')+'','Mum is preparing a family dinner. '+(f.mum?'Breakfast in 1989 comes back to you.':'You can barely remember the last time you sat together.')+''),T('2005 · Casa familiar','2005 · Family home'),[btn(T('Volver a tu casa','Return home'),()=>travel('study'))]);actionSpot('called',T('Llamar a mamá','Call Mum'),64,43,()=>spend('called','called',null,'Mamá te dice que siempre hay sitio para ti.','Mum tells you there is always room for you.'))}
+ break;
+ case 'return':{const title=f.alba?f.clara&&f.dani?T('Todos han vuelto.','Everyone has returned.'):T('Alba te espera en casa.','Alba is waiting at home.'):T('Alba nunca nació.','Alba was never born.');scene(title,T('Esta es la vida que has cambiado. El álbum conserva a unas personas y ha perdido a otras.','This is the life you changed. The album has kept some people and lost others.'),T('2025 · 46 años','2025 · Age 46'),[btn(T('Ver mi último recuerdo','See my last memory'),()=>{sdkStop();finalFilm(()=>phase('ending','home'))},{primary:true}),btn(T('Cambiar mi destino','Change my fate'),rewindModal)]);spot(T('Abrir el álbum','Open the album'),75,47,showAlbum);break}
+ case 'ending':scene(T('¿Qué cambiarías si pudieras volver?','What would you change if you could return?'),T('El reloj se detiene. No existe una vida perfecta: las personas, los recuerdos y las decisiones son lo que queda.','The watch stops. No life is perfect: people, memories and decisions are what remain.'),T('2065 · 86 años','2065 · Age 86'),[btn(T('Compartir mi destino','Share my destiny'),share,{primary:true}),btn(T('Descargar tarjeta','Download card'),shareCard),btn(T('Rebobinar','Rewind'),rewindModal)]);const g=node('div','final-grid');for(let [i,r] of resultRows().entries()){let d=node('div'),p=node('img',r[2]==='good'?'kept':'lost');p.src=A[['clara','videoclub','alba','kitchen'][i]];p.alt='';d.append(p,node('b','',r[0]),node('span',r[2]==='good'?'kept':'lost',r[1]));g.append(d)}$('dialogue').append(g,node('p','feedback',T('Destinos descubiertos: ','Destinies discovered: ')+s.endings.length+'/16'));break;
+ }}
+function rewindModal(){const opts=[];for(let [k,y] of [['child',1989],['teen',1995],['adult',2005]])if(s.checkpoints[k])opts.push(btn(T('Volver a ','Return to ')+y,()=>{close();restore(k)}));opts.push(btn(T('Empezar una vida nueva','Start a new life'),()=>{close();restart()}),btn(T('Cerrar','Close'),close));modal(T('¿Qué decisión quieres cambiar?','Which decision do you want to change?'),T('Conservarás los destinos ya descubiertos.','You will keep the destinies you have discovered.'),opts)}
+function goal(){switch(s.phase){case 'opening':return T('Descubre qué le está pasando a Alba','Find out what is happening to Alba');case 'child':return T('Salva a Clara antes de las doce','Save Clara before noon');case 'grandma':return T('Descubre el secreto del reloj','Discover the watch’s secret');case 'teen':return T('Decide si te marchas con Dani','Decide whether to leave with Dani');case 'adult':return T('Elige qué hacer con tu futuro laboral','Choose your career path');case 'return':return T('Contempla las consecuencias','See the consequences');case 'ending':return T('Tu vida, tus decisiones','Your life, your decisions')}}
+function render(){stopVoice();document.documentElement.lang=lang;$('sound').textContent=sound?T('♪ Sonido','♪ Sound'):T('♪ Silencio','♪ Muted');$('lang').textContent=lang==='es'?'EN':'ES';$('home').textContent=T('Menú','Menu');$('home').hidden=menu;$('game').hidden=menu;$('intro').hidden=!menu;
+ if(menu){stopAudio();let r=$('intro');r.replaceChildren(node('h1','','ECOS'),node('h2','',T('La vida que pudiste vivir','The life you could have lived')),node('p','',T('Una niña desaparece de tus fotos. Es tu hija. Para traerla de vuelta debes volver a tu infancia, pero cada decisión cambiará el futuro.','A girl disappears from your photographs. She is your daughter. To bring her back you must return to childhood, but each decision changes the future.')));r.append(btn(s.phase==='opening'?T('Empezar mi vida','Begin my life'):T('Continuar mi vida','Continue my life'),()=>{menu=false;sdkStart();render();if(s.phase==='opening'&&!s.flags.openingSeen)openingFilm()},{primary:true}));if(s.phase!=='opening')r.append(btn(T('Empezar otra vida','Start another life'),()=>confirm(T('¿Volver al principio?','Return to the beginning?'),T('Conservarás los destinos descubiertos.','Keep your discovered endings.'),T('Empezar','Start'),restart)));r.append(node('small','',T('1975 · 1989 · 1995 · 2005 · 2025 · 2065','1975 · 1989 · 1995 · 2005 · 2025 · 2065')));return}
+ let y=years[s.phase];$('year').textContent=y;$('goal').textContent=goal();const time=$('time');time.replaceChildren();if(s.max&&s.phase!=='grandma'){time.append(node('div','',T('Acciones restantes: ','Actions remaining: ')+s.turns+'/'+s.max));const ticks=node('div','ticks');for(let i=0;i<s.max;i++)ticks.append(node('span','tick'+(i<s.turns?' on':'')));time.append(ticks);if(s.phase==='teen'&&s.max===2)time.append(node('div','',T('Reloj inestable','Unstable watch')))}else time.append(node('div','',T('Línea temporal','Timeline')));
+ const map=$('map');$('maptitle').textContent=T('Explorar','Explore');map.replaceChildren();Object.entries(locations[s.phase]).forEach(([id,l])=>{let b=node('button','nav-card'+(s.place===id?' active':'')),im=node('img'),tx=node('span','',L(l.name));im.src=A[l.art];im.alt='';if(s.place===id)tx.append(node('small','',T('Estás aquí','You are here')));b.append(im,tx);b.onclick=()=>travel(id);map.append(b)});
+ let fp=$('future');fp.replaceChildren(node('h2','section-title',T('Tu futuro · 2025','Your future · 2025')));let phot=node('div','photo'+(s.flags.alba===false||s.phase==='opening'?' glitch':'')),im=node('img');im.src=A[futureArt()];im.alt=T('Recuerdo de tu futuro','A memory of your future');phot.append(im);fp.append(phot);for(let [i,r] of resultRows().entries()){let row=node('div','person'),p=node('img','portrait '+(r[2]||'unknown'));p.src=A[['clara','videoclub','alba','kitchen'][i]];p.alt='';row.append(p,node('span','',r[0]),node('b',r[2],r[1]));fp.append(row)}$('albumTitle').textContent=T('Recuerdos','Memories');$('albumBtn').textContent=T('Álbum · ','Album · ')+s.memories.length+'/'+Object.keys(mem).length;
+ $('timeline').replaceChildren();for(let n of [1975,1989,1995,2005,2025,2065])$('timeline').append(node('span','era'+(n===y?' on':n===1975&&s.flags.secret||n===1989&&s.checkpoints.child||n===1995&&s.checkpoints.teen||n===2005&&s.checkpoints.adult?' seen':''),String(n)));renderScene();playMusic();save()
+}
+$('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('ecos-v12-sound',sound?'on':'off')}catch(e){}if(!sound)stopAudio();render()};$('lang').onclick=()=>{lang=lang==='es'?'en':'es';try{localStorage.setItem('ecos-v12-lang',lang)}catch(e){}render()};$('home').onclick=()=>{if(!adBusy){menu=true;sdkStop();render()}};$('albumBtn').onclick=showAlbum;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('film').hidden)filmEnd?.();else if(!$('overlay').hidden)close()}});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();stopFilmNotes();sdkStop()}else if(!menu&&!adBusy){playMusic();if(s.phase!=='ending')sdkStart()}});window.addEventListener('pagehide',save);
+const world=$('world');world.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=world.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;$('image').style.transform='scale(1.055) translate('+(-x*10)+'px,'+(-y*7)+'px)'});world.addEventListener('pointerleave',()=>{$('image').style.transform='scale(1.04)'});
+render();
+</script></body></html>
