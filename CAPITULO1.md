@@ -32,3 +32,12 @@ Sonido: música por Web Audio (el volumen funciona también en iPhone), voces re
 | 1995 · 20:52 | Irte, quedarte o «escribir tu teléfono en su billete» (solo si cumpliste lo necesario) | `resolveTeen(...)` → el juego sigue en el año 2000 |
 
 Pista entre épocas añadida al capítulo 1: el número de Clara está a medias en la pared de 1989 (4 · 1 ·) y la otra mitad grabada dentro del reloj en 2025 (· 5 · 2).
+
+
+# Capítulo 3 «El museo de las vidas perdidas»
+| Época | Puzle (gesto) | Flags |
+|---|---|---|
+| 31-12-1999 | **Módem de 56k** (conectar) + **arrastrar UN archivo al disquete** antes de que el reloj salte (12 s) | `millenniumChoice` |
+| 2005 | **Lupa** sobre el contrato para encontrar la cláusula 7 · **deslizar para contestar** la llamada de mamá (o dejarla sonar) → carrera / familia / negociar (solo con las dos cosas) | `contract`, `called`, `family`, `career`, `balance` |
+| 2090 | 3 momentos: el viajero (**giro: la voz del teléfono eras tú**), la carta de Alba, **ordenar los recuerdos** 1989 → 1995 → 2005 para sincronizar la grieta | `origin`, `letter`, `calibrated` |
+| 2090 · final | 6 destinos (unir las líneas solo si descubriste las 3 cosas) | `resolveFuture(...)` → el juego enseña 2025 y el final |
