@@ -112,9 +112,10 @@ function voice(id,who,es,en){return new Promise(res=>{showLine(who,TT(es,en));co
  if(vEl){vEl.onended=null;vEl.pause()}const a=new Audio('vo/timeline/es/'+id+'.mp3');vEl=a;a.muted=!SND();duck(true);let done=false;const fin=()=>{if(done)return;done=true;duck(false);if(vEl===a)vEl=null;res()};
  a.onended=fin;a.onerror=()=>setTimeout(fin,est*.6);a.play().catch(()=>setTimeout(fin,est*.6))})}
 let tok=0;
-function showLine(who,text){$('c1who').textContent=who||'';const t=$('c1txt'),k=++tok;t.innerHTML='';$('c1ch').innerHTML='';return new Promise(res=>{let i=0;const step=()=>{if(k!==tok)return res();i+=2;t.innerHTML=text.slice(0,i);if(i<text.length)setTimeout(step,20);else res()};step()})}
-const say=(es,en,who='')=>showLine(who,TT(es,en));
-function hint(es,en){const h=$('c1hint');if(!es){h.classList.remove('on');return}h.textContent=TT(es,en);h.classList.add('on')}
+const WHO_EN={'MAMÁ':'MUM','LA ABUELA':'GRANDMA','LA ABUELA · GRABACIÓN':'GRANDMA · RECORDING','ALBA · LA CINTA':'ALBA · THE TAPE','ALBA · AL TELÉFONO':'ALBA · ON THE PHONE'};
+function showLine(who,text){$('c1who').textContent=(!ES()&&WHO_EN[who])||who||'';const t=$('c1txt'),k=++tok;t.innerHTML='';$('c1ch').innerHTML='';return new Promise(res=>{let i=0;const step=()=>{if(k!==tok)return res();i+=2;t.innerHTML=text.slice(0,i);if(i<text.length)setTimeout(step,20);else res()};step()})}
+const say=(es,en,who='')=>showLine(who,TT(es,en||es));
+function hint(es,en){const h=$('c1hint');if(!es){h.classList.remove('on');return}h.textContent=TT(es,en||es);h.classList.add('on')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function next(){hint('Toca para continuar','Tap to continue');return new Promise(res=>{let armed=false;const d=()=>{armed=true};const f=e=>{if(!armed)return;if(e.target.closest('#c1icons,#c1ch,#c1inv'))return;root.removeEventListener('pointerup',f);root.removeEventListener('pointerdown',d);hint('');ripple(e);res()};root.addEventListener('pointerdown',d);root.addEventListener('pointerup',f)})}
 function choose(opts,keep){if(!keep)hint('');return new Promise(res=>{const box=$('c1ch');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='c1c';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.click();box.innerHTML='';res(k);if(cancelSpots)cancelSpots()};if(sub==='✕'){b.disabled=true;b.style.opacity=.45}box.append(b)})})}
