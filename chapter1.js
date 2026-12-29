@@ -14,7 +14,14 @@ const EN_N=['zero','one','two','three','four','five','six','seven','eight','nine
 const nES=n=>NUMS[n]||String(n),nEN=n=>EN_N[n]||String(n);
 const KEY='ecos-ch1';
 let P={act:0,inv:[],f:{}};try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x.act==='number')P=x}catch(e){}
-const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+/* stats: anonymous, stored only on this device; optional aggregate beacon if window.ECOS_ANALYTICS_URL is set */
+const ST=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('ecos-stats')||'{}')}catch(e){}return Object.assign({plays:0,acts:{},choices:{},hints:{},ends:{},shares:0,ads:{},quick:0,secs:0},o)})();let stLast=-1,stT0=Date.now();
+function stSave(){try{localStorage.setItem('ecos-stats',JSON.stringify(ST))}catch(e){}}
+function track(ev,a,b){try{if(ev==='act'){ST.acts[a]=(ST.acts[a]||0)+1}else if(ev==='choice'){const c=ST.choices[a]=ST.choices[a]||{};c[b]=(c[b]||0)+1}else if(ev==='hint'){ST.hints[a]=(ST.hints[a]||0)+1}else if(ev==='end'){ST.ends[a]=(ST.ends[a]||0)+1}else if(ev==='share'){ST.shares++}else if(ev==='ad'){ST.ads[a]=(ST.ads[a]||0)+1}else if(ev==='play'){ST.plays++}stSave();
+ const u=window.ECOS_ANALYTICS_URL;if(u&&navigator.sendBeacon)navigator.sendBeacon(u,JSON.stringify({ev,a,b:typeof b==='string'?b:undefined,v:'ch1'}))}catch(e){}}
+addEventListener('pagehide',()=>{const d=Math.round((Date.now()-stT0)/1000);ST.secs+=d;if(d<60&&(!P||P.act<=0))ST.quick++;stSave()});
+window.ECOS_STATS=()=>JSON.parse(JSON.stringify(ST));
+const saveP=()=>{try{if(P&&P.act!==stLast){stLast=P.act;track('act',P.act)}localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 
 /* ---------- styles ---------- */
 const css=`
@@ -133,7 +140,7 @@ const say=(es,en,who='')=>showLine(who,TT(es,en||es));
 function hint(es,en){const h=$('c1hint');if(!es){h.classList.remove('on');return}h.textContent=TT(es,en||es);h.classList.add('on')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function next(){hint('Toca para continuar','Tap to continue');return new Promise(res=>{let armed=false;const d=()=>{armed=true};const f=e=>{if(!armed)return;if(e.target.closest('#c1icons,#c1ch,#c1inv'))return;root.removeEventListener('pointerup',f);root.removeEventListener('pointerdown',d);hint('');ripple(e);res()};root.addEventListener('pointerdown',d);root.addEventListener('pointerup',f)})}
-function choose(opts,keep){if(!keep)hint('');return new Promise(res=>{const box=$('c1ch');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='c1c';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.click();box.innerHTML='';res(k);if(cancelSpots)cancelSpots()};if(sub==='✕'){b.disabled=true;b.style.opacity=.45}box.append(b)})})}
+function choose(opts,keep){if(!keep)hint('');const cid='a'+(P?P.act:0)+':'+opts.map(o=>o[0]).join('|');return new Promise(res=>{const box=$('c1ch');box.innerHTML='';opts.forEach(([k,lab,sub])=>{const b=document.createElement('button');b.className='c1c';b.innerHTML=(sub?'<b>'+sub+'</b>':'')+lab;b.onclick=e=>{e.stopPropagation();SFX.click();box.innerHTML='';track('choice',cid,k);res(k);if(cancelSpots)cancelSpots()};if(sub==='✕'){b.disabled=true;b.style.opacity=.45}box.append(b)})})}
 function ripple(e){if(e.clientX<0||e.clientX>innerWidth)return;const d=document.createElement('div');d.className='c1tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';root.append(d);setTimeout(()=>d.remove(),600)}
 function toast(t,ms=2400){const el=$('c1toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms)}
 function year(y,es,en){$('c1yN').textContent=y;$('c1yS').textContent=es?TT(es,en):'';$('c1year').classList.add('on')}
@@ -296,11 +303,11 @@ async function vanish(){const im=cur;const sh=$('c1shake');let stop=false;
  big.style.transition='opacity 1s';big.style.opacity=0;w.style.transition='opacity 1.4s';w.style.opacity=0;setTimeout(()=>{big.remove();w.remove()},1500)}
 
 /* ===== ads (real SDKs via the main game's runAd), hints, scares, ambience ===== */
-function adBreak(kind,label){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(master&&AC)master.gain.setTargetAtTime(1,AC.currentTime,.3);setTimeout(()=>{try{stopAudio()}catch(e){}},0);res(!!ok)};
+function adBreak(kind,label){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;track('ad',kind+(ok?':ok':':no'));if(master&&AC)master.gain.setTargetAtTime(1,AC.currentTime,.3);setTimeout(()=>{try{stopAudio()}catch(e){}},0);res(!!ok)};
  try{if(typeof runAd!=='function'){fin(false);return}if(master&&AC)master.gain.setTargetAtTime(0,AC.currentTime,.05);runAd(kind,label,fin)}catch(e){fin(false)}})}
 const canAd=()=>{try{return typeof adAvailable==='function'&&adAvailable()}catch(e){return false}};
 let curHelp=null;function setHelp(es,en){curHelp=es?[es,en||es]:null;const b=$('c1hintBtn');if(b)b.style.display=curHelp?'grid':'none'}
-async function askHint(){if(!curHelp)return;const h=curHelp;SFX.click();
+async function askHint(){if(!curHelp)return;const h=curHelp;SFX.click();track('hint','a'+P.act);
  if(canAd()){const o=ov(`<h3>💡 ${TT('¿NECESITAS UNA PISTA?','NEED A HINT?')}</h3><div class="sub">${TT('Mira un anuncio voluntario y el reloj te dirá exactamente qué hacer.','Watch an optional ad and the watch will tell you exactly what to do.')}</div><div style="display:flex;gap:10px"><button class="c1btn" id="c1hy">${TT('Ver anuncio','Watch ad')}</button><button class="c1btn ghost" id="c1hn">${TT('Seguir buscando','Keep looking')}</button></div>`);
   const r=await new Promise(res=>{o.querySelector('#c1hy').onclick=e=>{e.stopPropagation();res(1)};o.querySelector('#c1hn').onclick=e=>{e.stopPropagation();res(0)}});o.remove();if(!r)return;
   const ok=await adBreak('reward','chapter-hint');if(!ok){toast(TT('El anuncio no se completó. Prueba otra vez más tarde.','The ad didn’t complete. Try again later.'));return}}
@@ -661,7 +668,7 @@ async function makeCard(rows,title){const c=document.createElement('canvas');c.w
  x.fillStyle='#ffffffcc';x.font='600 42px Inter,system-ui,sans-serif';x.fillText(TT('¿Y tú? ¿A quién salvarías?','And you? Who would you save?'),540,1780);
  x.fillStyle='#ffffff88';x.font='32px Inter,system-ui,sans-serif';x.fillText(location.host||'ECOS',540,1850);
  return c}
-async function shareCard(rows,title){logro('share');try{const c=await makeCard(rows,title);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'ECOS-mi-album.png',{type:'image/png'});const text=sentence(rows)+' '+TT('¿Y tú? #ECOS','And you? #ECOS');
+async function shareCard(rows,title){logro('share');track('share');try{const c=await makeCard(rows,title);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'ECOS-mi-album.png',{type:'image/png'});const text=sentence(rows)+' '+TT('¿Y tú? #ECOS','And you? #ECOS');
  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'ECOS'})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ECOS-mi-album.png';document.body.append(a);a.click();a.remove();toast(TT('Tarjeta descargada','Card downloaded'))}}catch(e){console.warn(e)}}
 
 /* end of a chapter: shareable mini-ending, continue or save & quit, then (optional) a natural-pause ad */
@@ -669,10 +676,49 @@ function chapterEnd(n,rows,title){return new Promise(res=>{const o=ov(`<h3>${TT(
  SFX.shutter();o.querySelector('#c1sh').onclick=e=>{e.stopPropagation();shareCard(rows,title)};o.querySelector('#c1q').onclick=e=>{e.stopPropagation();saveP();location.reload()};
  o.querySelector('#c1go').onclick=async e=>{e.stopPropagation();SFX.click();o.remove();if(canAd())await adBreak('midgame','chapter-'+n);res()}})}
 /* ===== FINALE: back to 2025, the album before/after ===== */
-function albumFinal(rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><div id="c1abt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s"><button class="c1btn" id="c1share">${TT('📲 Compartir mi álbum','📲 Share my album')}</button><button class="c1btn ghost" id="c1dest">${TT('Ver mi destino','See my destiny')}</button></div>${destinies()}${logrosHTML()}`);
+function albumFinal(rows,title){return new Promise(res=>{const o=ov(`<h3>${TT('EL ÁLBUM · NOCHEBUENA 2025','THE ALBUM · CHRISTMAS EVE 2025')}</h3><div class="c1album" style="max-width:440px">${rows.map((r,i)=>`<div class="c1ph fading" data-i="${i}" style="--r:${[-3,2,-2,3][i]}deg;--p:${r.p};width:min(40vw,190px)"><div style="background-image:url(${r.img})"></div><span>${r.name}</span></div>`).join('')}</div><div id="c1afin" class="sub" style="min-height:40px"></div><div id="c1abt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s"><button class="c1btn" id="c1share">${TT('📲 Compartir mi álbum','📲 Share my album')}</button><button class="c1btn ghost" id="c1dest">${TT('Ver mi destino','See my destiny')}</button></div>${endsHTML(P.f.ending)}<button class="c1btn ghost" id="c1st" style="margin-top:12px;font-size:12px;padding:9px 16px">${TT('📊 Mis estadísticas','📊 My stats')}</button>${logrosHTML()}`);
+ o.querySelector('#c1st').onclick=e=>{e.stopPropagation();SFX.click();const m=Math.round((ST.secs+(Date.now()-stT0)/1000)/60),g=endsGot().length,h=Object.values(ST.hints).reduce((a,b)=>a+b,0);toast(TT(`Partidas: ${ST.plays} · Finales: ${g}/12 · Tiempo jugado: ${m} min · Pistas pedidas: ${h} · Álbumes compartidos: ${ST.shares}`,`Plays: ${ST.plays} · Endings: ${g}/12 · Time played: ${m} min · Hints used: ${h} · Albums shared: ${ST.shares}`),7000)};
  const phs=[...o.querySelectorAll('.c1ph')],txt=o.querySelector('#c1afin'),b=o.querySelector('#c1abt');
  (async()=>{await wait(900);for(let i=0;i<rows.length;i++){const r=rows[i];if(r.kept){phs[i].classList.remove('fading');SFX.shutter();txt.innerHTML=r.yes}else{SFX.wrong();txt.innerHTML=r.no}await wait(1700)}txt.innerHTML='<b style="color:#f6efe3">'+sentence(rows)+'</b>';b.style.opacity=1;b.style.pointerEvents='auto'})();
  o.querySelector('#c1share').onclick=e=>{e.stopPropagation();SFX.click();shareCard(rows,title)};o.querySelector('#c1dest').onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
+
+/* ===== 12 FINALES + árbol + efecto mariposa ===== */
+const ENDS={
+ perfect:['El eco perfecto','The perfect echo','Salvaste a todos sin huir de nada. El tiempo, por una vez, te dio las gracias.','You saved everyone without running from anything. Time, for once, thanked you.','Salva a todos, cómete las uvas y no huyas','Save everyone, eat the grapes, don’t run'],
+ reunion:['La vida que recuperaste','The life you recovered','Nadie se borró. El milagro no fue el reloj: fue que esta vez te quedaste.','No one faded. The miracle wasn’t the watch: it was that this time you stayed.','No pierdas a nadie','Lose no one'],
+ merged:['El origen de ECOS','The origin of ECOS','El otro viajero eras tú. Al fin entiendes quién te llamaba en 1989.','The other traveller was you. At last you understand who called you in 1989.','Descubre quién es el viajero de 2090','Find out who the 2090 traveller is'],
+ alternate:['La vida que no recuerdas','The life you don’t remember','Leo te espera con tus ojos. Alba solo existe en tu memoria.','Leo waits for you with your eyes. Alba only exists in your memory.','Acepta otra vida','Accept another life'],
+ wealthy:['El precio del éxito','The price of success','Todo es tuyo. Nadie te espera.','Everything is yours. No one is waiting for you.','Acepta la oferta del viajero','Take the traveller’s offer'],
+ wanderer:['El viajero eterno','The eternal traveller','Puedes ir a cualquier año. A ninguno perteneces.','You can go to any year. You belong to none.','Quédate el reloj para siempre','Keep the watch forever'],
+ sacrifice:['El último acto de amor','The final act of love','Rompiste el reloj. Ya no puedes cambiar nada… y por eso todo es real.','You broke the watch. You can’t change anything anymore… and that’s why it’s all real.','Renuncia al reloj','Give up the watch'],
+ broken:['La línea fracturada','The fractured timeline','Las fotos cambian solas cada noche. Nada es seguro.','The photos change on their own every night. Nothing is certain.','Juega con el tiempo sin calibrarlo','Play with time without calibrating it'],
+ erased:['Nadie te recuerda','No one remembers you','Llamas a casa de tu madre. Abre una mujer que no te reconoce: «¿Se ha equivocado de puerta?»','You knock at your mother’s door. A woman who doesn’t know you opens: “Wrong door?”','Piérdelos a todos','Lose them all'],
+ albaonly:['Solo quedó ella','Only she remained','Alba está aquí. Pero en la mesa sobran tres sillas.','Alba is here. But there are three empty chairs at the table.','Salva solo a Alba','Save only Alba'],
+ friends:['Los que se quedaron','The ones who stayed','Alba nunca nació. Pero esta Nochebuena Clara y Dani llaman a la vez.','Alba was never born. But this Christmas Eve Clara and Dani call at the same time.','Salva a tus amigos, no a Alba','Save your friends, not Alba'],
+ quiet:['La vida que elegiste','The life you chose','Algunos se fueron, otros llegaron. Esta vida lleva tus huellas.','Some left, others arrived. This life carries your fingerprints.','Una vida a medias','A life halfway']};
+const EORD=['perfect','reunion','merged','alternate','wealthy','wanderer','sacrifice','broken','erased','albaonly','friends','quiet'];
+function endKey(f){const k=[f.clara,f.dani,f.alba,f.family].filter(Boolean).length,all=k===4;
+ if(all&&f.fate==='merged'&&(P.f.grapes||0)>=10&&(P.f.scares||0)>=3)return 'perfect';
+ if(['merged','alternate','wealthy','wanderer','sacrifice','broken'].includes(f.fate))return f.fate;
+ if(k===0)return 'erased';if(all)return 'reunion';if(f.alba&&!f.clara&&!f.dani)return 'albaonly';if(f.clara&&f.dani&&!f.alba)return 'friends';return 'quiet'}
+function endsGot(){try{return JSON.parse(localStorage.getItem('ecos-finales')||'[]')}catch(e){return []}}
+function endAdd(k){track('end',k);const g=endsGot();if(!g.includes(k)){g.push(k);try{localStorage.setItem('ecos-finales',JSON.stringify(g))}catch(e){}}return g}
+function endsHTML(cur){const g=endsGot();return `<div style="margin-top:16px;font-family:Inter,system-ui;font-size:11px;letter-spacing:.14em;color:#e8c07d;font-weight:800;text-align:center">${TT('ÁRBOL DE DESTINOS','TREE OF DESTINIES')} ${g.length}/12</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;max-width:360px;width:100%">${EORD.map(k=>{const e=ENDS[k],has=g.includes(k),c=k===cur;return `<div style="border-radius:10px;padding:7px 6px;font-family:Inter,system-ui;font-size:10.5px;line-height:1.25;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center;background:${c?'#e8c07d':has?'#e8c07d2a':'#ffffff0d'};color:${c?'#1b130a':has?'#f6efe3':'#fff8'};border:1px solid ${has?'#e8c07d88':'#ffffff1a'}">${has?TT(e[0],e[1]):'🔒 '+TT(e[4],e[5])}</div>`}).join('')}</div>`}
+function echoes(f){const F=P.f,out=[],A=(y,es,en,res,ren)=>out.push([y,TT(es,en),TT(res,ren)]);
+ if(F.mumResponse==='promise')A(1989,'Prometiste a tu madre que siempre volverías a casa.','You promised your mum you’d always come home.',f.family?'Lo cumpliste. Esta noche su silla está ocupada.':'No lo cumpliste. Su silla está vacía y nadie se atreve a moverla.',f.family?'You kept it. Tonight her chair is taken.':'You didn’t. Her chair is empty and nobody dares move it.');
+ else if(F.mumResponse==='question')A(1989,'Le enseñaste a tu madre el reloj del abuelo.','You showed your mum grandad’s watch.','Ella lo supo siempre. Guardó una nota: «Cuando vuelvas, avísame».','She always knew. She kept a note: “When you come back, tell me.”');
+ else if(F.mumResponse==='quiet')A(1989,'Abrazaste a tu madre sin decir nada.','You hugged your mum without a word.','Treinta y seis años después todavía habla de aquel abrazo.','Thirty-six years later she still talks about that hug.');
+ if(F.grapes!==undefined)A(1989,`Te comiste ${F.grapes} de 12 uvas.`,`You ate ${F.grapes} of 12 grapes.`,F.grapes>=10?'Fue el año de la suerte: nadie en casa enfermó.':'La abuela pasó aquel invierno en el hospital. Se curó, pero no volvió a bailar.',F.grapes>=10?'It was the lucky year: no one at home fell ill.':'Grandma spent that winter in hospital. She recovered, but never danced again.');
+ if(F.expoChoice==='memory')A(1992,'En la Expo os hicisteis una foto con Dani.','At the Expo you took a photo with Dani.',f.dani?'Esa foto sigue pegada en su nevera.':'Es la última foto en la que salís juntos.',f.dani?'That photo is still on his fridge.':'It’s the last photo of you two together.');
+ if(F.adult==='career')A(2005,'Firmaste el contrato y te fuiste lejos.','You signed the contract and moved far away.','Tienes un despacho con vistas. Tu madre aprendió a hablarte por videollamada.','You have an office with a view. Your mum learnt to talk to you by video call.');
+ else if(F.adult==='family')A(2005,'Rompiste el contrato para quedarte cerca.','You tore up the contract to stay close.','Nunca fuiste rico. Pero los domingos hay croquetas.','You were never rich. But on Sundays there are croquetas.');
+ else if(F.adult==='balance')A(2005,'Buscaste el equilibrio entre trabajo y familia.','You looked for balance between work and family.','No lo tienes todo. Tienes lo suficiente.','You don’t have everything. You have enough.');
+ if(F.called===false)A(2005,'No cogiste la llamada de tu madre.','You didn’t pick up your mum’s call.','Llamaba para decirte que estaba orgullosa. Lo descubres esta noche, en un mensaje de voz.','She was calling to say she was proud. You find out tonight, in a voicemail.');
+ return out.slice(0,4)}
+function butterfly(f){const ev=echoes(f);if(!ev.length)return Promise.resolve();return new Promise(res=>{const o=ov(`<h3>${TT('EFECTO MARIPOSA','BUTTERFLY EFFECT')}</h3><div id="c1bf" style="width:min(88vw,380px);display:flex;flex-direction:column;gap:12px"></div><button class="c1btn" id="c1bfgo" style="margin-top:18px;opacity:0;pointer-events:none;transition:opacity .5s">${TT('Ver el álbum →','See the album →')}</button>`);const box=o.querySelector('#c1bf'),b=o.querySelector('#c1bfgo');
+ (async()=>{for(const [y,d,r] of ev){const c=document.createElement('div');c.style.cssText='opacity:0;transform:translateY(10px);transition:all .7s;border-left:2px solid #e8c07d;padding:4px 0 4px 14px;text-align:left';c.innerHTML=`<div style="font-family:Inter,system-ui;font-size:11px;letter-spacing:.18em;color:#e8c07d;font-weight:800">${y} → 2025</div><div style="font-family:Georgia,serif;font-size:16px;color:#f6efe3cc;margin-top:3px">${d}</div><div style="font-family:Georgia,serif;font-size:17px;color:#fff;margin-top:4px"><b>${r}</b></div>`;box.append(c);void c.offsetWidth;c.style.opacity=1;c.style.transform='none';SFX.glint();await wait(2300)}b.style.opacity=1;b.style.pointerEvents='auto'})();
+ b.onclick=e=>{e.stopPropagation();SFX.click();o.remove();res()}})}
+async function twoLives(oldImg,newImg){const n=CALM()?2:5;for(let i=0;i<n;i++){await scene(i%2?newImg:oldImg,.7,.45,false);if(!CALM())SFX.reel();await wait(CALM()?1100:i<2?700:420)}await scene(newImg,.7,.45)}
 async function act12(){
  const fate=P.f.fate;
  // resolve the fate with the main game's own rules, without its film (we show ours)
@@ -681,7 +727,7 @@ async function act12(){
  const f=(typeof s!=='undefined'&&s.flags)||{};const info=(()=>{try{return fateInfo()}catch(e){return null}})();
  await travel(2090,2025);music('mus/q/2025.mp3');ambience('rain');dust=0;rainOn=1;
  const img=(()=>{try{return A[futureArt()]}catch(e){return 'img/timeline/empty2025.webp'}})();
- await scene(img||'img/timeline/empty2025.webp',.7,.45);year(2025,'NOCHEBUENA · 23:54','CHRISTMAS EVE · 11:54 PM');
+ await scene('img/timeline/alba.jpg',.78,.4);year(2025,'NOCHEBUENA · 23:54','CHRISTMAS EVE · 11:54 PM');await wait(900);await twoLives('img/timeline/alba.jpg',img||'img/timeline/empty2025.webp');if(img&&!/empty/.test(img))rainOn=0;
  await say('La misma noche. La misma lluvia. El mismo salón… pero no es el mismo.','The same night. The same rain. The same living room… but it isn’t the same.');await next();
  if(f.fate==='alternate'){await say('Un niño de diez años te tira de la manga. <i>«¿Ya has vuelto?»</i> Se llama Leo. Tiene tus ojos. No recuerdas haberlo visto nacer.','A ten-year-old boy tugs your sleeve. <i>“Are you back already?”</i> His name is Leo. He has your eyes. You don’t remember him being born.');await next()}
  else if(f.alba){await say('Alguien te coge la mano. <i>«'+PW()+', mírame.»</i> Esta vez, cuando la miras, no se borra.','Someone takes your hand. <i>“'+(PW()==='Mamá'?'Mum':'Dad')+', look at me.”</i> This time, when you look, she doesn’t fade.');await voice('finlook','ALBA','Mírame. Esta vez no me voy.','Look at me. This time I’m not leaving.');await next();
@@ -693,7 +739,9 @@ async function act12(){
   {key:'dani',who:{es:'Dani',en:'Dani'},img:'img/timeline/videoclub.jpg',p:'62% 30%',name:'Dani · 1995',kept:!!f.dani,yes:TT('Dani sigue llamándote los domingos.','Dani still calls you on Sundays.'),no:TT('Dani y tú os perdisteis la pista.','You and Dani lost touch.')},
   {key:'alba',who:{es:'Alba',en:'Alba'},img:'img/timeline/alba.jpg',p:'80% 25%',name:'Alba · 2025',kept:!!f.alba,yes:TT('Alba ha nacido. Y está aquí.','Alba was born. And she’s here.'),no:TT('Alba nunca nació en esta vida.','Alba was never born in this life.')},
   {key:'family',who:{es:'mi familia',en:'my family'},img:'img/timeline/morning.jpg',p:'72% 30%',name:TT('Familia','Family'),kept:!!f.family,yes:TT('La familia sigue cerca. La puerta siempre abierta.','Family stays close. The door always open.'),no:TT('La casa de mamá quedó lejos.','Mum’s house was left far behind.')}];
- await albumFinal(rows,info?TT(info.name[0],info.name[1]):'');
+ const EK=endKey(f),EN=ENDS[EK];P.f.ending=EK;saveP();endAdd(EK);if(EK==='erased'){await say(TT(EN[2],EN[3]),'');await next()}
+ await butterfly(f);
+ await albumFinal(rows,TT(EN[0],EN[1]));
  const wi=await whatIf(rows);if(wi==='again')P.again=1;
  const all=f.clara&&f.dani&&f.alba&&f.family;if(all)logro('all');
  if(all&&f.fate==='merged'&&(P.f.grapes||0)>=10&&(P.f.scares||0)>=3){
@@ -704,7 +752,7 @@ async function act12(){
   P.secret=1;saveP()}
  else if(all)toast(TT('Existe un final secreto… salva a todos, cómete las uvas y no huyas de ningún susto.','There’s a secret ending… save everyone, eat the grapes and don’t run from any scare.'),6500);
 
- if(info){await say('<b>'+TT(info.name[0],info.name[1])+'</b><br>'+TT(info.line[0],info.line[1]),'<b>'+info.name[1]+'</b><br>'+info.line[1]);await next()}
+ {const e=ENDS[P.f.ending]||ENDS.quiet;await say('<b>'+TT('FINAL','ENDING')+' '+(EORD.indexOf(P.f.ending)+1)+'/12 · '+TT(e[0],e[1])+'</b><br>'+TT(e[2],e[3])+(info?'<br><small style="opacity:.7">'+TT(info.line[0],info.line[1])+'</small>':''),'');await next()}
  rainOn=0;P.act=13;saveP();return ok}
 
 /* ===== handoff to the main game (after chapter 2, at the 1995 decision) ===== */
@@ -740,7 +788,7 @@ function handoff(mode){
 }
 
 /* ===== start ===== */
-async function start(){build();initAudio();initLook();drawInv();requestAnimationFrame(particles);try{stopAudio()}catch(e){}
+async function start(){track('play');try{sdkStart()}catch(e){}build();initAudio();initLook();drawInv();requestAnimationFrame(particles);try{stopAudio()}catch(e){}
  root.style.opacity=1;
  try{
   if(P.act<=0){P={act:0,inv:[],f:{}};saveP();drawInv();await act0()}
