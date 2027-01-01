@@ -110,14 +110,14 @@ function sizeCanv(){['c1fx','c1dark'].forEach(id=>{const c=$(id);if(!c)return;c.
 /* ---------- audio (Web Audio: volume works on iPhone) ---------- */
 let CFG={mus:1,voz:1,fx:1,calm:false};try{CFG=Object.assign(CFG,JSON.parse(localStorage.getItem('ecos-cfg')||'{}'));if(localStorage.getItem('ecos-cfg')===null&&matchMedia('(prefers-reduced-motion: reduce)').matches)CFG.calm=true}catch(e){}
 const CALM=()=>!!CFG.calm;function saveCfg(){try{localStorage.setItem('ecos-cfg',JSON.stringify(CFG))}catch(e){}applyCfg()}
-function applyCfg(){if(root)root.classList.toggle('calm',CALM());if(mGain&&AC)mGain.gain.setTargetAtTime(SND()?MVv():0,AC.currentTime,.05);if(fxBus&&AC)fxBus.gain.setTargetAtTime(CFG.fx,AC.currentTime,.05);if(vBus&&AC)vBus.gain.setTargetAtTime(CFG.voz,AC.currentTime,.05);if(VAel&&!VAel._src)VAel.volume=Math.min(1,CFG.voz)}
-let AC,master,mGain,mEl,mName='',vEl=null,staticG=null,fxBus=null,vBus=null;const MV=.55,MVv=()=>MV*CFG.mus;
-function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);mGain=AC.createGain();mGain.gain.value=SND()?MVv():0;mGain.connect(master);fxBus=AC.createGain();fxBus.gain.value=CFG.fx;fxBus.connect(master);vBus=AC.createGain();vBus.gain.value=CFG.voz;vBus.connect(master)}catch(e){}}
+function applyCfg(){if(root)root.classList.toggle('calm',CALM());if(mGain&&AC)mGain.gain.setTargetAtTime(SND()?MVv():0,AC.currentTime,.05);if(fxBus&&AC)fxBus.gain.setTargetAtTime(CFG.fx,AC.currentTime,.05);if(vBus&&AC)vBus.gain.setTargetAtTime(VG(),AC.currentTime,.05);if(VAel&&!VAel._src)VAel.volume=Math.min(1,CFG.voz)}
+let AC,master,mGain,mEl,mName='',vEl=null,staticG=null,fxBus=null,vBus=null;const MV=.55,MVv=()=>MV*CFG.mus,VG=()=>1.9*CFG.voz;
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);mGain=AC.createGain();mGain.gain.value=SND()?MVv():0;mGain.connect(master);fxBus=AC.createGain();fxBus.gain.value=CFG.fx;fxBus.connect(master);vBus=AC.createGain();vBus.gain.value=VG();const vc=AC.createDynamicsCompressor();vc.threshold.value=-20;vc.ratio.value=3;vc.knee.value=12;vBus.connect(vc).connect(master)}catch(e){}}
 function music(name,vol=1){if(name===mName)return;mName=name;const old=mEl;if(old){const g=old._g;if(g&&AC)g.gain.setTargetAtTime(0,AC.currentTime,.4);setTimeout(()=>old.pause(),1500)}
  if(!name){mEl=null;return}const a=new Audio(name);a.loop=true;a.crossOrigin='anonymous';mEl=a;
  try{if(AC){const src=AC.createMediaElementSource(a),g=AC.createGain();g.gain.value=0;src.connect(g).connect(mGain);g.gain.setTargetAtTime(vol,AC.currentTime,1.2);a._g=g;a._v=vol}else a.volume=.25}catch(e){a.volume=.25}
  a.play().catch(()=>{})}
-function duck(on){if(mGain&&AC)mGain.gain.setTargetAtTime(SND()?(on?MVv()*.25:MVv()):0,AC.currentTime,.25)}
+function duck(on){if(!AC)return;if(mGain)mGain.gain.setTargetAtTime(SND()?(on?MVv()*.2:MVv()):0,AC.currentTime,.25);if(fxBus)fxBus.gain.setTargetAtTime(on?CFG.fx*.25:CFG.fx,AC.currentTime,on?.15:.6)}
 function tone(f,d,type='sine',v=.12,when=0,slide){if(!AC||!SND())return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(fxBus||master);o.start(t);o.stop(t+d+.05)}
 function noiseBuf(sec){const len=AC.sampleRate*sec,b=AC.createBuffer(1,len,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<len;i++)c[i]=Math.random()*2-1;return b}
 function burst(d,v=.35,freq=900,when=0){if(!AC||!SND())return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+when;s.buffer=noiseBuf(d);f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(fxBus||master);s.start(t)}
@@ -324,7 +324,7 @@ let amb=null;
 function ambience(kind){if(!AC)return;if(amb){const a=amb;a.g.gain.setTargetAtTime(0,AC.currentTime,.6);setTimeout(()=>{a.nodes.forEach(n=>{try{n.stop()}catch(e){}})},2500);amb=null}if(!kind)return;
  const g=AC.createGain();g.gain.value=0;g.connect(fxBus||master);const nodes=[];const nz=(freq,type,q,vol)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(2);s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const v=AC.createGain();v.gain.value=vol;s.connect(f).connect(v).connect(g);s.start();nodes.push(s);return v};
  const osc=(fr,type,vol)=>{const o=AC.createOscillator();o.type=type;o.frequency.value=fr;const v=AC.createGain();v.gain.value=vol;o.connect(v).connect(g);o.start();nodes.push(o);return v};
- if(kind==='rain'){nz(1200,'lowpass',.3,.35);nz(5000,'highpass',.2,.05)}
+ if(kind==='rain'){nz(1000,'lowpass',.3,.14);nz(5000,'highpass',.2,.018)}
  if(kind==='tv'){osc(60,'sine',.04);osc(15700,'sine',.006);nz(3000,'bandpass',.8,.03)}
  if(kind==='crowd'){const v=nz(600,'bandpass',.7,.18);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.35;lg.gain.value=.08;l.connect(lg).connect(v.gain);l.start();nodes.push(l)}
  if(kind==='tape'){nz(6000,'highpass',.3,.03);osc(50,'sine',.02)}
